@@ -1,0 +1,8 @@
+.page {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.page input[type="file"] {
+  max-width: 100%;
+  width: 100%;
+}

@@ -8,6 +8,7 @@ import { resolveSiteUrl } from "@/config/env";
 import { logger } from "@/lib/logger";
 import { SECTIONS, ENGINES, ENGINE_LABELS, OFFICIAL, FIELD_LABELS, STATUS_LABELS, aggregate, dateRange, parseFilters, classify, type Metric, type Engine, type JournalStatus } from "@/seo/model";
 import { FieldForm, JournalForm, SyncForm } from "../Forms";
+import { Diagnostics } from "../Diagnostics";
 import styles from "../../../admin.module.css";
 
 export const maxDuration = 300;
@@ -18,6 +19,7 @@ export default async function SeoPage({ params, searchParams }: { params: Promis
   const admin = await requireAdmin();
   const { section } = await params;
   if (!Object.hasOwn(SECTIONS, section)) notFound();
+  if (section === "diagnostics") return Diagnostics({ admin, params: await searchParams });
   const filters = parseFilters(await searchParams);
   const range = dateRange(filters.days, new Date(), section === "journal");
   const origin = resolveSiteUrl(process.env).url.origin;
@@ -86,7 +88,6 @@ export default async function SeoPage({ params, searchParams }: { params: Promis
       <p className={styles.note}>일간 작업 정의: 04:00 UTC (13:00 KST). Vercel 스케줄 실제 활성화·실행은 배포 후 확인해야 합니다. 키 교체와 폐기는 각 공식 도구에서 수행합니다.</p><FieldForm fields={data.fields} />
     </>}
     {section === "indexing" && <><h2 className={styles.h2}>수집·색인 상태는 아직 자동 조회하지 않습니다</h2><p className={styles.note}>성과가 0이거나 없는 것만으로 색인 실패를 판단할 수 없습니다. 공식 도구에서 URL을 확인한 뒤 점검 일지에 근거를 남겨 주세요.</p><OfficialLinks /><p><Link href="/admin/seo/journal">수집·색인 점검 기록하기</Link></p><p className={styles.note}>Phase 3 예정: 사이트맵 URL 목록, Google URL Inspection·사이트맵 제출, Bing 공식 지원 제출·IndexNow, 네이버 수동 기록. 일반 페이지 Google 색인 요청은 공식 도구에서 직접 하며 제한된 Indexing API를 사용하지 않습니다.</p></>}
-    {section === "diagnostics" && <><h2 className={styles.h2}>기술 진단 결과 미확인</h2><p className={styles.note}>자동 검사를 실행하지 않았습니다. 현재는 확인한 문제를 점검 일지로 관리할 수 있습니다.</p><Link href="/admin/seo/journal">기술 점검 기록하기</Link><p className={styles.note}>Phase 4 예정: robots, sitemap, HTTP, canonical, meta, H1, ALT, 내부 링크, 구조화 데이터, PageSpeed. Phase 5 예정: GA4 문의 전환, 분야별 성과·전환, 주간·월간 요약.</p></>}
   </>;
 }
 function OfficialLinks() { return <ul>{ENGINES.map(e => <li key={e}><a href={OFFICIAL[e]} target="_blank" rel="noopener noreferrer">{ENGINE_LABELS[e]} 공식 도구</a></li>)}</ul>; }

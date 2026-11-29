@@ -4,6 +4,8 @@
 
 ## 후속 통합 현황
 
+**1-3 구현 (2026-11-29, dev 검증 단계):** #80 병합 `d4e9b16`에서 진단 가져오기·저장/조회를 추가했다. `seo/diagnostics/import.ts`가 파일 상한/정규화를 담당하고 `data/seo/diagnostics.ts`가 CMS 공개 범위 대조, 원자 저장·중복 처리·조회, `diagnosticActions.ts`가 기존 인증을 담당한다. 새 0010은 진단 테이블 3개만 추가한다. 서비스 API/크론과 일지 자동 연결은 추가하지 않는다. 아래 최초 "미구현" 설명은 역사적 기준점이며 현재 계약은 [SEO-ADMIN 1-3](SEO-ADMIN.md#진단-보고서-가져오기--intelligence-1-3-0750)과 [실행 기록](../operations/2026-11-29-seo-diagnostic-storage.md)을 따른다.
+
 **운영 반영 완료 (2026-11-28):** PR #78 병합 main `671fed2`의 Production Ready 및 운영 0009 적용(10/10)을 확인했다. SEO 6개 화면과 기존 콘텐츠·설정 읽기가 정상이다. Google/Bing 성과 API는 미연동이며 자동 진단 보고서 수신은 아직 구현 전이다. [운영 조치·검증·후속 순서](../operations/2026-11-28-seo-admin-production.md).
 
 사용자가 #77을 병합한 뒤 기존 어드민 통합을 승인했다. `feat/seo-admin-integration`은 main `313d643`을 기준으로 아래 `51eaeb0`을 통합하며, 원래 `concept-review` 작업 트리는 유지한다. 공통 문서 충돌에서는 페이지 SEO와 어드민 요구사항을 모두 보존했다. 0009 세 파일(SQL/스냅샷/저널)은 기준 커밋과 동일하다. 이 문서 아래의 "로컬 공유/미구현"은 최초 기준점 기록이며, 현재 검증과 API 구현 여부는 [후속 기록](../operations/2026-11-28-seo-admin-integration.md)을 확인한다.

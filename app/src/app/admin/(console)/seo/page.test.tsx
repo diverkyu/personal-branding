@@ -8,6 +8,8 @@ vi.mock("next/navigation", () => ({ notFound: () => { throw new Error("NOT_FOUND
 vi.mock("@/lib/auth/session", () => ({ requireAdmin: vi.fn(async () => ({ userId: "test", name: "가상 관리자", email: "test@example.com" })) }));
 vi.mock("@/data/admin/dbServer", () => ({ adminDb: vi.fn(() => ({})) }));
 vi.mock("@/data/seo/store", () => ({ readSeo: vi.fn() }));
+vi.mock("@/data/seo/diagnostics", () => ({ listDiagnostics: vi.fn(async () => ({ items: [], total: 0, page: 1, pageSize: 20 })), diagnosticDetail: vi.fn(async () => null) }));
+vi.mock("./diagnosticActions", () => ({ diagnosticImportAction: vi.fn() }));
 vi.mock("./actions", () => ({ journalAction: vi.fn(), fieldAction: vi.fn(), syncAction: vi.fn() }));
 import SeoPage from "./[section]/page";
 import { AdminNav } from "../AdminNav";

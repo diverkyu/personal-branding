@@ -21,5 +21,6 @@ artifacts/
 /.media-dev
 /.next-dev
 /.next-lhci/
+/.next-seo-dev/
 /.lighthouseci/
 /AGENTS.md

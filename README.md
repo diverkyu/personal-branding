@@ -12,7 +12,7 @@
 
 [SEO Intelligence 1-1 운영 반영](docs/operations/2026-11-28-seo-admin-production.md): PR #78의 운영 배포와 운영 DB 0009 적용을 확인했으며, 6개 SEO 화면이 정상적으로 열립니다. [dev 일지·로그인 검증](docs/operations/2026-11-28-seo-admin-integration.md)과 운영 읽기 검증을 구분합니다. Google/Bing 성과 API는 미연동입니다. [후속 구현 순서](docs/phase1/SEO-INTELLIGENCE.md)는 진단 보고서 → 저장 → 일지 연결 → 정기 자동화입니다.
 
-[1-2 검사 계약 통합](docs/operations/2026-11-29-seo-diagnostic-contract.md): 서버 HTML·렌더링 DOM·Lighthouse의 공통 JSON 출력과 출처/범위 검증을 구현했습니다. 어드민 파일 가져오기와 진단 저장은 다음 1-3 단계입니다.
+[1-2 검사 계약 통합](docs/operations/2026-11-29-seo-diagnostic-contract.md): 서버 HTML·렌더링 DOM·Lighthouse의 공통 JSON 출력과 출처/범위 검증을 구현했습니다. [1-3 진단 가져오기·저장/조회](docs/operations/2026-11-29-seo-diagnostic-storage.md)는 기존 기술 진단 메뉴에 연결하며 dev에서 검증합니다. 운영 반영 전 별도 승인과 0010 적용이 필요합니다.
 
 ## 전체 페이지 SEO 보완 (2026-11-28)
 

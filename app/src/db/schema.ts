@@ -7,6 +7,35 @@ import { sql } from "drizzle-orm";
 import type { Snapshot } from "@/seo/model";
 import { boolean, check, date, index, integer, jsonb, pgTable, text, timestamp, unique, uniqueIndex, uuid } from "drizzle-orm/pg-core";
 
+/** Imported observations are separate from search performance and human journal decisions. */
+export const seoDiagnosticRuns = pgTable("seo_diagnostic_runs", {
+  id: uuid("id").defaultRandom().primaryKey(), batchId: uuid("batch_id").notNull(),
+  site: text("site").notNull(), environment: text("environment").notNull(),
+  toolId: text("tool_id").notNull(), runId: text("run_id").notNull(), digest: text("digest").notNull(),
+  targetUrl: text("target_url").notNull(), source: text("source").notNull(), ruleSetVersion: text("rule_set_version"),
+  checkedAt: timestamp("checked_at", { withTimezone: true }).notNull(),
+  receivedAt: timestamp("received_at", { withTimezone: true }).defaultNow().notNull(),
+  receivedBy: text("received_by").notNull(), checkCount: integer("check_count").notNull(),
+  coverage: text("coverage").notNull().default("unknown"),
+}, t => [unique("seo_diagnostic_run_key").on(t.site, t.environment, t.toolId, t.runId),
+  check("seo_diagnostic_environment", sql`${t.environment} in ('production','preview','local')`),
+  check("seo_diagnostic_coverage", sql`${t.coverage} = 'unknown'`),
+  index("seo_diagnostic_received").on(t.site, t.environment, t.receivedAt)]);
+
+export const seoFindings = pgTable("seo_findings", {
+  fingerprint: text("fingerprint").primaryKey(), site: text("site").notNull(), environment: text("environment").notNull(),
+  targetUrl: text("target_url").notNull(), ruleId: text("rule_id").notNull(), source: text("source").notNull(), toolId: text("tool_id").notNull(),
+  firstSeen: timestamp("first_seen", { withTimezone: true }).notNull(), lastSeen: timestamp("last_seen", { withTimezone: true }).notNull(),
+});
+export const seoFindingObservations = pgTable("seo_finding_observations", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  runId: uuid("run_id").notNull().references(() => seoDiagnosticRuns.id),
+  fingerprint: text("fingerprint").notNull().references(() => seoFindings.fingerprint),
+  ruleId: text("rule_id").notNull(), outcome: text("outcome").notNull(), summary: text("summary").notNull(), evidenceUrl: text("evidence_url").notNull(),
+}, t => [unique("seo_observation_run_rule").on(t.runId, t.ruleId),
+  check("seo_observation_outcome", sql`${t.outcome} in ('pass','warn','fail','unknown')`),
+  index("seo_observation_finding").on(t.fingerprint)]);
+
 /** 엔진·속성별 마지막 성공 자료. API 수집 완료 후 한 행으로 교체하여 부분 실패를 격리한다. */
 export const seoSync = pgTable("seo_sync", {
   scope: text("scope").primaryKey(),
