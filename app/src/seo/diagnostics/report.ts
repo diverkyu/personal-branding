@@ -13,6 +13,8 @@ export interface DiagnosticReport {
   checkedAt: string;
   targetUrl: string;
   checks: DiagnosticCheck[];
+  source?: "server-html" | "rendered-dom" | "lighthouse-lab";
+  ruleSetVersion?: string;
 }
 
 const LIMIT = { bytes: 128 * 1024, checks: 100, summary: 1000, url: 2048 };
@@ -58,5 +60,10 @@ export function parseDiagnosticReport(json: string, trustedOrigin: string, now =
     return { ruleId, outcome: check.outcome as DiagnosticCheck["outcome"], summary: text(check.summary, LIMIT.summary), evidenceUrl: publicReportUrl(check.evidenceUrl, trustedOrigin) };
   });
   // Return only the known fields; uploaded cookies/HTML/extra keys are never propagated.
-  return { schemaVersion: 1, toolId: identifier(input.toolId, 80), runId: identifier(input.runId, 128), checkedAt, targetUrl: publicReportUrl(input.targetUrl, trustedOrigin), checks };
+  const source = input.source;
+  if (source !== undefined && source !== "server-html" && source !== "rendered-dom" && source !== "lighthouse-lab") throw new Error("Invalid observation source");
+  return { schemaVersion: 1, toolId: identifier(input.toolId, 80), runId: identifier(input.runId, 128), checkedAt, targetUrl: publicReportUrl(input.targetUrl, trustedOrigin), checks,
+    ...(source === undefined ? {} : { source }),
+    ...(input.ruleSetVersion === undefined ? {} : { ruleSetVersion: identifier(input.ruleSetVersion, 40) }),
+  };
 }
