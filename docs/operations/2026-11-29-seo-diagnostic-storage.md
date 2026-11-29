@@ -2,6 +2,8 @@
 
 2026-11-29 KST. 기준 main `d4e9b16` (#80 사람 병합), 작업 브랜치 `feat/seo-diagnostic-storage`. 운영 반영 전 기록이다.
 
+후속 상태: PR #81 병합 후 사용자 승인으로 운영 0010 적용과 배포 확인을 완료했다. 아래는 당시 dev 검증 기록이며, 최신 적용 결과와 운영 검증의 한계는 [운영 반영 기록](2026-11-29-seo-diagnostic-production.md)을 따른다.
+
 ## 구현과 보존 범위
 
 PRD A-10-D, SCREEN-SPEC ADM-SEO-D, SEO Intelligence 1-3을 구현했다. 기존 SEO 기술 진단 메뉴 안에서 JSON 파일을 가져오고 실행별 근거를 다시 조회한다. 기존 공개 사이트·로그인/TOTP·수동 일지·성과 동기화·크론은 유지한다.
