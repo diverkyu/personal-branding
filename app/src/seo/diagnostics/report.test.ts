@@ -6,6 +6,11 @@ const parse = (input: unknown) => parseDiagnosticReport(JSON.stringify(input), o
 test("accepts the agreed contract, drops unrecognized payload fields without fetching", () => {
   expect(parse({ ...base, cookie: "not-retained", html: "not-retained" })).toEqual(base);
 });
+test("keeps optional observation provenance while accepting old reports", () => {
+  expect(parse({ ...base, source: "rendered-dom", ruleSetVersion: "1.2.0" })).toMatchObject({ source: "rendered-dom", ruleSetVersion: "1.2.0" });
+  expect(() => parse({ ...base, source: "real-user" })).toThrow();
+  expect(() => parse({ ...base, ruleSetVersion: "bad version" })).toThrow();
+});
 test("rejects admin/API, external, ambiguous, credentialed and query URLs", () => {
   for (const targetUrl of ["https://example.com", `${origin}/admin`, `${origin}/api/auth`, `${origin}/dev/components`, `${origin}/films/%61dmin`, `${origin}/story/x?token=x`, `https://user:pw@www.diverkyu.com/films`, "file:///tmp/x"]) {
     expect(() => parse({ ...base, targetUrl })).toThrow();

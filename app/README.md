@@ -61,7 +61,15 @@ tests/e2e/        # Playwright 시나리오
 
 `data/`는 콘텐츠를 읽는 유일한 입구다. `DATABASE_URL`이 있으면 Neon DB의 공개 콘텐츠(태그 캐시 최대 5분)를, 없으면 로컬 개발·시험 전용 가상 데이터(`fixtures.ts`)를 돌려준다(배포 환경에서는 가상 데이터를 쓰지 않는다). 어드민 코드는 `data/admin/`, 콘텐츠 유형·본문 검사기는 `content/`, 사이트 설정·동의는 `settings/`, 알림 메일은 `mail/`, 어드민 화면은 `app/admin/`에 있다. `types/`는 콘텐츠 스키마다.
 
-## 환경변수
+## SEO 진단 파일 (1-2)
+
+`npm run seo:audit -- https://www.diverkyu.com --expect-on --max-pages=20`은 공개 사이트맵의 서버 HTML을 읽고 `artifacts/seo-audit/diagnostics.json`(보고서 배열)과 `summary.json`(실행 범위)을 생성한다. 기존 표 출력과 실패 종료 코드를 유지한다. 기본 최대 100개, 문서 2 MiB, 요청 20초·전체 10분, 리디렉션·재시도 0회다. `--expect-off`는 로컬/Preview 차단 기대값이며 HTTPS 외에는 명시한 loopback만 허용한다. 사이트 루트 주소만 입력하고 비밀 값·쿠키를 전달하지 않는다.
+
+`npm run test:e2e -- tests/e2e/seo.spec.ts`는 DB 없는 기존 로컬 fixture에서 서버 HTML과 렌더링 DOM을 같은 규칙으로 비교한다. 각 화면 폭의 `test-results/.../seo-diagnostics.json`, `seo-summary.json`과 첨부 파일이 남는다. `npm run seo:lhci -- local`의 별도 실험실 보고서는 기존 `artifacts/lighthouse/`에 남는다. CI의 기존 Lighthouse 작업에 DOM 검사와 결과 파일 보관을 추가했다. 정기 검사나 운영 보고서 수신은 아직 아니다.
+
+세 출처는 `parseDiagnosticReport` 계약을 공유한다. `source`와 `ruleSetVersion`은 새 출력에 포함되며 기존 필드만 있는 보고서도 읽는다. `complete`는 계획한 범위의 검사 완료이지 SEO 오류 없음·색인 완료가 아니다. `partial`/`failed`, 실패/생략 수와 개별 `unknown`을 함께 읽는다. 파일 가져오기·DB 저장은 다음 단계다. 자세한 규칙·제약은 [1-2 검증 기록](../docs/operations/2026-11-29-seo-diagnostic-contract.md)에 있다.
+
+## 환경변수 설정
 
 [.env.example](.env.example) 참고. 문의·소식 신청 저장소(`INQUIRY_STORE`)는 운영·프리뷰에서 `postgres`로 둔다(비어 있으면 폼은 저장하지 않고 실패 안내를 보여 준다). 핵심은 `SITE_URL`(사이트 주소 단일 출처)과 `SITE_INDEXING`(공개 전에는 색인 금지, 기본 꺼짐).
 

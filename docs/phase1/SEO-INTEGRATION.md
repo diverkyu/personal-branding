@@ -30,6 +30,8 @@
 
 ## 외부 진단 보고서 계약 — 제안, 아직 구현된 API 아님
 
+2026-11-29의 1-2 구현에서 아래 파일 계약을 서버 HTML·렌더링 DOM·Lighthouse 출력에 연결했다. 새 출력은 선택 필드 `source`(`server-html`/`rendered-dom`/`lighthouse-lab`)와 `ruleSetVersion`을 보존한다. 기존 보고서는 그대로 유효하다. **파일 출력과 검증은 구현됐지만, 인증된 가져오기 API·DB 저장은 여전히 1-3 대상**이다. 원본 보고서와 범위 요약 파일을 함께 읽으며 `complete`를 모든 규칙 통과로 해석하지 않는다. [실행·검증 근거](../operations/2026-11-29-seo-diagnostic-contract.md).
+
 외부 스킬은 우선 보고서를 파일로 출력한다. 이후 관리자에 붙일 때 다음 필드를 맞추면 수동 가져오기 또는 인증된 수집 API를 별도로 설계할 수 있다.
 
 ```json

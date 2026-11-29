@@ -44,7 +44,7 @@ export function summarizeLighthouse(reports: LighthouseRun[], { mode, expectedUr
     });
     checks.push({ ruleId: "field.inp", outcome: "unknown", summary: "실사용자 INP는 측정하지 않았습니다. Lighthouse TBT로 대신하지 않습니다.", evidenceUrl: page.url });
     // Per-page run IDs avoid losing pages under the future unique(toolId, runId) key.
-    return { schemaVersion: 1, toolId: `lighthouse-lab-${mode}`, runId: `${runId}:${index}`, checkedAt: finishedAt, targetUrl: page.url, checks };
+    return { schemaVersion: 1, toolId: `lighthouse-lab-${mode}`, runId: `${runId}:${index}`, checkedAt: finishedAt, targetUrl: page.url, source: "lighthouse-lab", ruleSetVersion: "1.2.0", checks };
   });
   return {
     schemaVersion: 1, source: "lighthouse-ci", measurement: "laboratory", mode, environment, runId, status,
