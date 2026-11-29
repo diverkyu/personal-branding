@@ -17,6 +17,10 @@ npm run dev                  # http://localhost:3000
 
 ## 명령
 
+SEO 진단 파일은 관리자 > SEO 현황 > SEO 기술 진단에서 가져옵니다. 현재 환경의 `SITE_URL`로 검사한 `diagnostics.json`을 선택하세요. 서버 HTML/DOM/Lighthouse 관찰을 구분하며 전체 검사 범위는 미확인으로 표시합니다. [입력·저장 계약](../docs/phase1/SEO-ADMIN.md#진단-보고서-가져오기--intelligence-1-3-0750).
+
+`npm run seo:diagnostics-dev`는 확인된 Neon dev 전용 실제 DB·브라우저 검증입니다. 기존 `SEO_TEST_DB_BRANCH=dev` 확인 후 사용하며, 필요한 경우 `-- --migrate`로 검토된 0010만 적용합니다. 기존 계정·키 대신 프로세스 내부 임시 인증 키와 로컬 시험 계정을 사용합니다. 테스트 후 해당 계정·진단·활동 기록만 정리하고 기존 데이터 건수를 확인합니다. 결과/캡처는 Git에서 제외된 `artifacts/seo-diagnostics-dev/`에 둡니다. 운영 DB에는 실행하지 않습니다.
+
 | 명령 | 하는 일 |
 | --- | --- |
 | `npm run typecheck` | TypeScript strict 검사 |

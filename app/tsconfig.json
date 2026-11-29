@@ -40,7 +40,9 @@
     ".next-dev/types/**/*.ts",
     ".next-dev/dev/types/**/*.ts",
     ".next-lhci/types/**/*.ts",
-    ".next-lhci/dev/types/**/*.ts"
+    ".next-lhci/dev/types/**/*.ts",
+    ".next-seo-dev/types/**/*.ts",
+    ".next-seo-dev/dev/types/**/*.ts"
   ],
   "exclude": [
     "node_modules",
