@@ -30,7 +30,7 @@
     "seo:audit": "tsx scripts/seo-audit.mjs",
     "seo:scheduled": "tsx scripts/seo-scheduled.mjs",
     "seo:lhci": "tsx scripts/seo-lighthouse.mjs",
-    "test:seo-tools": "vitest run src/seo/diagnostics"
+    "test:seo-tools": "vitest run src/seo/diagnostics scripts/seo-deployment-check.test.mjs"
   },
   "dependencies": {
     "@neondatabase/serverless": "^1.2.0",
