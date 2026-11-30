@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/Button";
 import type { ContactProps } from "@/settings/social";
 import pages from "@/app/pages.module.css";
 import { profile } from "@/config/profile";
-import { HeroArt } from "./HeroArt";
+import { AboutPortrait } from "./AboutPortrait";
 import styles from "./AboutView.module.css";
 
 /** 헤드라인의 줄바꿈(최대 2줄)을 화면의 줄바꿈으로 */
@@ -68,10 +68,7 @@ export function AboutView({ headline, signature, photo, children, contact }: Abo
           </div>
           <figure className={styles.visual}>
             <div className={styles.image}>
-              {photo ? (
-                // eslint-disable-next-line @next/next/no-img-element -- 기존 About 미디어의 최적화된 이미지
-                <img src={photo.url} alt={photo.alt} width={photo.width} height={photo.height} fetchPriority="high" decoding="async" />
-              ) : <HeroArt />}
+              <AboutPortrait key={photo?.url ?? "default"} photo={photo} />
             </div>
             {!photo ? <figcaption>바다와 상상 사이, KYU</figcaption> : null}
           </figure>
