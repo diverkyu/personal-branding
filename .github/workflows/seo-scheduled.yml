@@ -23,7 +23,10 @@ jobs:
     if: >-
       vars.SEO_AUTOMATION_ENABLED == 'true' &&
       (github.event_name != 'workflow_dispatch' || github.ref == 'refs/heads/main') &&
-      (github.event_name != 'deployment_status' || github.event.deployment_status.state == 'success')
+      (github.event_name != 'deployment_status' ||
+        (github.event.deployment_status.state == 'success' &&
+         vars.SEO_DEPLOYMENT_ENVIRONMENT != '' &&
+         github.event.deployment.environment == vars.SEO_DEPLOYMENT_ENVIRONMENT))
     runs-on: ubuntu-latest
     timeout-minutes: 20
     defaults:
