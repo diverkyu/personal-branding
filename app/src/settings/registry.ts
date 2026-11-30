@@ -42,6 +42,9 @@ import { travelConfig } from "@/config/travel";
 import { siteConfig } from "@/config/site";
 import { legacyHomeSeo } from "@/config/pageSeo";
 
+/** 첫 주소의 기존 키를 유지해 운영 설정을 그대로 읽는다. */
+export const INSTAGRAM_KEYS = ["social.instagram", "social.instagram2", "social.instagram3"] as const;
+
 export const SETTINGS: SettingDef[] = [
   {
     key: "home.slogan",
@@ -175,17 +178,25 @@ export const SETTINGS: SettingDef[] = [
     default: "프리다이빙 문의부터 새로운 크리에이티브 협업까지.\n당신의 이야기를 들려주세요.",
     hint: "최대 2줄, 한 줄 40자까지",
   },
-  {
-    key: "social.instagram",
+  ...INSTAGRAM_KEYS.map((key, index): SettingDef => ({
+    key,
     group: "contact",
-    label: "인스타그램 주소",
-    usedAt: "Contact 영역(홈·/contact·About 하단)과 푸터의 인스타그램 로고 링크 (CONTACT-07, ABOUT-07, GL-F3)",
+    label: `인스타그램 ${index + 1} 주소`,
+    usedAt: "Contact 영역(홈·/contact·About 하단)과 푸터 (CONTACT-07, ABOUT-07, GL-F3)",
     type: "url",
     maxLength: 200,
     hosts: ["instagram.com", "www.instagram.com"],
     default: "",
-    hint: "예: https://www.instagram.com/계정이름 — 비우면 로고가 보이지 않습니다. 누르면 새 탭으로 열립니다.",
-  },
+    hint: "프로필 주소를 넣으면 @계정명으로 표시합니다. 빈 주소는 공개하지 않습니다.",
+  })),
+  ...([
+    { key: "social.facebook", label: "페이스북", hosts: ["facebook.com", "www.facebook.com", "m.facebook.com"] },
+    { key: "social.linkedin", label: "링크드인", hosts: ["linkedin.com", "www.linkedin.com"] },
+  ]).map(({ key, label, hosts }): SettingDef => ({
+    key, group: "contact", label: `${label} 주소`, type: "url", maxLength: 200, hosts, default: "",
+    usedAt: "Contact 영역과 푸터 (CONTACT-07, ABOUT-07, GL-F3)",
+    hint: "프로필 또는 페이지 주소를 넣어 주세요. 비우면 사이트에 표시하지 않습니다.",
+  })),
   {
     key: "social.youtube",
     group: "contact",
@@ -354,6 +365,14 @@ function validateUrl(def: SettingDef, value: string): Validation {
   if (url.username || url.password) return { ok: false, error: "주소 형식이 올바르지 않습니다." };
   if (def.hosts && !def.hosts.includes(url.hostname.toLowerCase())) return { ok: false, error: `${site} 주소만 쓸 수 있습니다.` };
   if (url.pathname === "/" && !url.search) return { ok: false, error: "계정이나 채널 주소까지 넣어 주세요." };
+  if (INSTAGRAM_KEYS.some((key) => key === def.key)) {
+    const handle = url.pathname.split("/").filter(Boolean);
+    if (handle.length !== 1 || !/^[A-Za-z0-9._]{1,30}$/.test(handle[0]!) || ["p", "reel", "reels", "stories", "explore", "accounts", "direct", "tv"].includes(handle[0]!.toLowerCase())) {
+      return { ok: false, error: "게시물 주소가 아닌 인스타그램 프로필 주소를 넣어 주세요." };
+    }
+    url.search = "";
+    url.hash = "";
+  }
   const clean = url.toString();
   if (clean.length > def.maxLength) return { ok: false, error: `${def.maxLength}자까지 쓸 수 있습니다.` };
   return { ok: true, value: clean };

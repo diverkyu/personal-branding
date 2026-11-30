@@ -44,9 +44,16 @@ it("시간 초과 실행은 중단 기록을 남기고 다음 실행을 허용, 
   expect(rows.filter(r=>r.runId.startsWith("winner-"))).toHaveLength(1);
 });
 it("일간 한도 및 월간 KST 집계는 관측 수를 순위·고유 문제 수로 부풀리지 않는다",async()=>{
-  const summary=await monthlyDiagnosticSummary(db,scope);
+  // 월초 31분 동안 앞 테스트의 만료 작업은 실제로 전월에 속한다. 집계는 독립된 범위와 월 경계로 시험한다.
+  const monthlyScope={...scope,origin:"https://monthly.example.com"};
+  await db.execute(sql`insert into seo_diagnostic_jobs(site,environment,execution_id,trigger,status,started_at,finished_at)
+    values (${monthlyScope.origin},'local','previous-month','manual','failed',
+      (date_trunc('month',now() at time zone 'Asia/Seoul')-interval '1 second') at time zone 'Asia/Seoul',now()),
+      (${monthlyScope.origin},'local','this-month','manual','failed',
+      date_trunc('month',now() at time zone 'Asia/Seoul') at time zone 'Asia/Seoul',now())`);
+  const summary=await monthlyDiagnosticSummary(db,monthlyScope);
   expect(summary.start).toMatch(/^\d{4}-\d{2}-01$/); expect(summary.endExclusive).toMatch(/^\d{4}-\d{2}-01$/);
-  expect(summary.jobs).toBe(0); expect(summary.problemObservations).toBe(0);
+  expect(summary.jobs).toBe(1); expect(summary.reports).toBe(0); expect(summary.problemObservations).toBe(0);
   await db.execute(sql`insert into seo_diagnostic_jobs(site,environment,execution_id,trigger,status,finished_at) select ${scope.origin},'local','quota-'||i,'manual','failed',now() from generate_series(1,10) i`);
   await expect(start("over-quota")).rejects.toThrow("한도");
 });

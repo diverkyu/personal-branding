@@ -103,10 +103,13 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: var(--kyu-touch);
-  height: var(--kyu-touch);
+  gap: 8px;
+  min-height: var(--kyu-touch);
+  padding: 8px 16px;
+  font-size: 14px;
+  overflow-wrap: anywhere;
   border: 1px solid var(--kyu-line-dark-strong);
-  border-radius: 50%;
+  border-radius: var(--kyu-radius-pill);
   color: var(--kyu-paper);
 }
 

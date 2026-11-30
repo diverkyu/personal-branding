@@ -2,7 +2,7 @@
 
 | 문서 버전 | 최종 수정 | 상태 | 작성 |
 | --- | --- | --- | --- |
-| **0.76.1** | 2026-11-30 | 초안 (규강 확인 대기, §12 결정 9개 확정 · **Films 화면(§5.14·5.15) 결정 9개(§12.1)는 Lucia가 확정, 규강 확인 대기**) | 규강 + Claude + Codex |
+| **0.78.0** | 2026-12-01 | 초안 (규강 확인 대기, §12 결정 9개 확정 · **Films 화면(§5.14·5.15) 결정 9개(§12.1)는 Lucia가 확정, 규강 확인 대기**) | 규강 + Claude + Codex |
 
 변경 이력: [CHANGELOG.md](CHANGELOG.md) · 상위: [PRD.md](PRD.md) · [CONCEPT.md](CONCEPT.md) · 시각: [DESIGN-SYSTEM.md](DESIGN-SYSTEM.md) · 화면 시안: [mockup/](mockup/README.md) · 지침: [DEVELOPMENT.md](DEVELOPMENT.md) · [SECURITY.md](SECURITY.md)
 
@@ -128,7 +128,7 @@ PRD 요구사항 ID(S-, T-, E-, R-, A-, W-)를 함께 적는다. 이 문서가 P
 | --- | --- | --- | --- | --- |
 | GL-F1 | 로고 | F, B | — | 홈으로 이동 |
 | GL-F2 | 저작권 `© {연도} KYU · 이동규` | A + S | 연도 A(현재 연도), 이름 S | — |
-| GL-F3 | SNS 로고 링크 (인스타그램·유튜브) | S, B | 사이트 설정 > 연락 > 인스타그램 주소·유튜브 주소 (0.61.0) | 새 탭으로 열기 (`rel="noopener noreferrer"`). 주소가 있는 것만 로고로, 이름은 `aria-label` |
+| GL-F3 | SNS 아이콘·이름 링크 | S, B | 사이트 설정 > 연락: 인스타그램 최대 3개, 유튜브·페이스북·링크드인 (0.78.0, W-8) | 주소가 있는 것만 새 탭(`rel="noopener noreferrer"`). 인스타그램은 @계정명, 다른 플랫폼은 이름 표시. CONTACT-07·ABOUT-07도 동일 |
 | GL-F4 | 수강 후기 전체 보기 링크 | F, B | — | `/freediving/reviews` |
 | GL-F5 | 개인정보 처리방침 링크 | F, B | — | `/privacy` |
 | GL-F6 | BACK TO TOP + `arrow-up` | F, B | — | 페이지 맨 위로 스크롤 (동작 줄이기 설정에서는 즉시 이동) |

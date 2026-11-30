@@ -5,6 +5,8 @@ import { Button } from "@/components/ui/Button";
 import { Checkbox, Messages, TextField, Textarea, describedBy } from "@/components/ui/Field";
 import { saveSettingsGroupAction, type SettingsState } from "../../siteActions";
 import styles from "../../admin.module.css";
+import { INSTAGRAM_KEYS } from "@/settings/registry";
+import { InstagramFields } from "./InstagramFields";
 
 export interface SettingField {
   key: string;
@@ -43,6 +45,11 @@ export function SettingsGroupForm({ group, title, fields }: { group: string; tit
         </p>
       ) : null}
       {fields.map((f) => {
+        if (INSTAGRAM_KEYS.some((key) => key === f.key)) {
+          if (f.key !== INSTAGRAM_KEYS[0]) return null;
+          const accounts = fields.filter((field) => INSTAGRAM_KEYS.some((key) => key === field.key)).map((field) => ({ ...field, value: shown(field) }));
+          return <InstagramFields key={JSON.stringify(accounts.map(({ value, version }) => [value, version]))} fields={accounts} errors={errors} pending={pending} />;
+        }
         const reset = f.type === "choice" ? "" : f.isDefault ? " · 지금은 기본값입니다. 비우면 기본값으로 돌아갑니다." : " · 비우면 기본값으로 돌아갑니다.";
         const hint = `${f.usedAt}${f.hint ? ` · ${f.hint}` : ""}${reset}`;
         return (

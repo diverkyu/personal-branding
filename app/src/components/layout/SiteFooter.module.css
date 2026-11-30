@@ -85,7 +85,9 @@
 
 .links a.socialLink {
   justify-content: center;
-  width: var(--kyu-touch);
+  gap: 8px;
+  padding: 4px 8px;
+  overflow-wrap: anywhere;
   color: var(--kyu-teal-text);
 }
 
