@@ -7,10 +7,11 @@
 }
 
 .bar {
-  max-width: var(--kyu-max-width);
+  width: calc(100% - 2 * var(--kyu-section-x));
+  max-width: var(--kyu-container);
   height: 92px;
   margin: 0 auto;
-  padding: 0 var(--kyu-header-x);
+  padding: 0;
   display: grid;
   grid-template-columns: 1fr auto 1fr;
   align-items: center;
