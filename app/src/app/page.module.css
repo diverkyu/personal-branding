@@ -72,6 +72,8 @@
 .band {
   background: var(--kyu-lime);
   color: var(--kyu-navy);
+  display: flex;
+  justify-content: center;
   overflow: hidden;
   white-space: nowrap;
   padding: 24px var(--kyu-header-x);
