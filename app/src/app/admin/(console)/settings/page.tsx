@@ -28,6 +28,7 @@ export default async function SettingsPage() {
           value: stored[s.key]?.value ?? s.default,
           version: stored[s.key]?.version ?? 0,
           isDefault: !stored[s.key],
+          emptyBehavior: s.emptyBehavior,
         }));
         return (
           <section key={group.id} className={styles.panel} style={{ marginBottom: 16 }} aria-labelledby={`g-${group.id}`}>

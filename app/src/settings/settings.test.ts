@@ -92,6 +92,38 @@ describe("설정 규칙", () => {
 });
 
 describe("설정 저장 (PGlite)", () => {
+  it("Story 소개는 첫 저장에서 비워도 숨김이 유지되며 재입력·재삭제할 수 있다", async () => {
+    const key = "story.subtitle";
+    const options = { confirmBrandCore: false };
+    expect((await loadSettings(db))[key]).toBe(def(key).default);
+    expect(await saveSettings(db, admin, [{ key, value: def(key).default, version: 0 }], options)).toEqual({ ok: true, changed: 0 });
+    expect(await saveSettings(db, admin, [{ key, value: "   ", version: 0 }], options)).toEqual({ ok: true, changed: 1 });
+    expect((await listStoredSettings(db, admin))[key]).toMatchObject({ value: "", version: 1 });
+    expect((await loadSettings(db))[key]).toBe("");
+    expect(await saveSettings(db, admin, [{ key, value: "", version: 1 }], options)).toEqual({ ok: true, changed: 0 });
+    expect(await saveSettings(db, admin, [{ key, value: "  오늘의 기록  ", version: 1 }], options)).toEqual({ ok: true, changed: 1 });
+    expect((await loadSettings(db))[key]).toBe("오늘의 기록");
+    expect(await saveSettings(db, admin, [{ key, value: "", version: 2 }], options)).toEqual({ ok: true, changed: 1 });
+    expect((await loadSettings(db))[key]).toBe("");
+    expect(await saveSettings(db, admin, [{ key, value: def(key).default, version: 3 }], options)).toEqual({ ok: true, changed: 1 });
+    expect((await loadSettings(db))[key]).toBe(def(key).default);
+  });
+
+  it("Story 숨김은 동시 저장 충돌·길이 검사를 유지하고 다른 설정의 빈 값 복원은 바꾸지 않는다", async () => {
+    const key = "story.subtitle";
+    const options = { confirmBrandCore: false };
+    await saveSettings(db, admin, [{ key, value: "", version: 0 }], options);
+    expect(await saveSettings(db, admin, [{ key, value: "오래된 화면의 입력", version: 0 }], options)).toMatchObject({ ok: false, conflict: true });
+    expect(await saveSettings(db, admin, [{ key, value: "가".repeat(101), version: 1 }], options)).toMatchObject({ ok: false });
+    expect((await loadSettings(db))[key]).toBe("");
+    await saveSettings(db, admin, [{ key: "footer.owner", value: "다른 이름", version: 0 }], options);
+    await saveSettings(db, admin, [{ key: "footer.owner", value: "", version: 1 }], options);
+    expect((await listStoredSettings(db, admin))["footer.owner"]).toBeUndefined();
+    expect((await loadSettings(db))["footer.owner"]).toBe(def("footer.owner").default);
+    expect(resolveSettings({ [key]: "\n\t", "films.subtitle": "" })[key]).toBe("");
+    expect(resolveSettings({ [key]: "\n\t", "films.subtitle": "" })["films.subtitle"]).toBe(def("films.subtitle").default);
+  });
+
   it("기존 계정을 보존하면서 추가 소셜을 저장하고 선택한 슬롯만 제거한다", async () => {
     const keys = ["social.instagram", "social.instagram2", "social.instagram3", "social.facebook", "social.linkedin"];
     const values = ["https://instagram.com/example.one", "https://instagram.com/example.two", "https://instagram.com/example.three", "https://facebook.com/example", "https://linkedin.com/in/example"];
