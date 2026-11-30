@@ -2,11 +2,11 @@
 .hero {
   background: var(--kyu-navy);
   color: var(--kyu-paper);
-  padding: 80px var(--kyu-header-x) 0;
+  padding: 80px var(--kyu-section-x) 0;
 }
 
 .heroInner {
-  max-width: var(--kyu-max-width);
+  max-width: var(--kyu-container);
   margin: 0 auto;
   display: grid;
   grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);

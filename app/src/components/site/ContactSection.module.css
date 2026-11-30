@@ -1,3 +1,12 @@
+.grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 48px;
+}
+
+.details { min-width: 0; }
+
 .title {
   font-size: clamp(52px, 7.3vw, 105px);
   font-weight: 500;
@@ -10,7 +19,7 @@
 }
 
 .intro {
-  margin-top: 56px;
+  margin-top: 0;
   color: var(--kyu-teal-text);
   line-height: 1.9;
 }
@@ -116,4 +125,8 @@
 .socialLink:hover {
   color: var(--kyu-lime);
   border-color: var(--kyu-lime);
+}
+
+@media (max-width: 1000px) {
+  .grid { grid-template-columns: minmax(0, 1fr); gap: 40px; }
 }

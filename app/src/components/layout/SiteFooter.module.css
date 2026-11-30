@@ -5,9 +5,10 @@
 }
 
 .inner {
-  max-width: var(--kyu-max-width);
+  width: calc(100% - 2 * var(--kyu-section-x));
+  max-width: var(--kyu-container);
   margin: 0 auto;
-  padding: 40px var(--kyu-header-x);
+  padding: 40px 0;
   display: flex;
   flex-wrap: wrap;
   align-items: center;

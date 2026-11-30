@@ -2,7 +2,7 @@
 
 | 문서 버전 | 최종 수정 | 상태 | 작성 |
 | --- | --- | --- | --- |
-| **0.78.0** | 2026-12-01 | 초안 (규강 확인 대기, §12 결정 9개 확정 · **Films 화면(§5.14·5.15) 결정 9개(§12.1)는 Lucia가 확정, 규강 확인 대기**) | 규강 + Claude + Codex |
+| **0.79.0** | 2026-12-01 | 초안 (규강 확인 대기, §12 결정 9개 확정 · **Films 화면(§5.14·5.15) 결정 9개(§12.1)는 Lucia가 확정, 규강 확인 대기**) | 규강 + Claude + Codex |
 
 변경 이력: [CHANGELOG.md](CHANGELOG.md) · 상위: [PRD.md](PRD.md) · [CONCEPT.md](CONCEPT.md) · 시각: [DESIGN-SYSTEM.md](DESIGN-SYSTEM.md) · 화면 시안: [mockup/](mockup/README.md) · 지침: [DEVELOPMENT.md](DEVELOPMENT.md) · [SECURITY.md](SECURITY.md)
 
@@ -213,7 +213,7 @@ PRD 요구사항 ID(S-, T-, E-, R-, A-, W-)를 함께 적는다. 이 문서가 P
 | ABOUT-01 | ~~섹션 라벨~~ | — | — | — | 0.68.0 에서 뺌. 하위 페이지는 메뉴가 현재 위치를 보여 준다 (디자인 점검 D4) |
 | ABOUT-02 | `h1` 헤드라인 | C | 어드민 > About | — | 기본값 "서로 다른 두 세계. 하나의 호기심." |
 | ABOUT-03 | 본문 | C | 어드민 > About (리치 텍스트, 이미지 가능) | — | **실제 이력·자격은 규강이 확인한 내용만** ([CONCEPT §7.5](CONCEPT.md)) |
-| ABOUT-04 | 프로필 사진 | C | 어드민 > About (선택) | — | alt 텍스트 필수. 없으면 영역 숨김 |
+| ABOUT-04 | 프로필 사진 | C | 어드민 > About (선택) | — | alt 텍스트 필수. PC는 소개 오른쪽, 1000px 이하는 아래. 사진이 없으면 기존 브랜드 수중 일러스트(0.79.0) |
 | ABOUT-05 | 서명 | C | 어드민 > About | — | |
 | ABOUT-06 | 영역 링크 카드: Story 보기 / Freediving 보기 | F, B | — | 해당 페이지로 이동 | |
 | ABOUT-07 | 하단 Contact 영역 (이메일·SNS 로고) | S, B | 사이트 설정 > 연락 (홈·/contact 와 같은 값, 0.61.0) | 메일 앱 / 새 탭 | |

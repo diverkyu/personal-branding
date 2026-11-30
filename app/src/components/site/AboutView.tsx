@@ -1,10 +1,13 @@
 import { Fragment, type ReactNode } from "react";
 import { ContactSection } from "@/components/site/ContactSection";
-import { PageIntro } from "@/components/layout/PageIntro";
+import { Section } from "@/components/ui/Section";
+import { SectionHeader } from "@/components/ui/SectionHeader";
 import { Button } from "@/components/ui/Button";
 import type { ContactProps } from "@/settings/social";
 import pages from "@/app/pages.module.css";
 import { profile } from "@/config/profile";
+import { AboutPortrait } from "./AboutPortrait";
+import styles from "./AboutView.module.css";
 
 /** 헤드라인의 줄바꿈(최대 2줄)을 화면의 줄바꿈으로 */
 function Headline({ text }: { text: string }) {
@@ -35,38 +38,42 @@ export interface AboutViewProps {
 export function AboutView({ headline, signature, photo, children, contact }: AboutViewProps) {
   return (
     <>
-      {/* 같은 색 Section 을 따로 두면 위아래 여백이 겹쳐 제목 아래가 크게 빈다 → PageIntro 안에 넣는다 (DESIGN-SYSTEM §3.1) */}
-      <PageIntro tone="light" title={<Headline text={headline} />}>
-        <div className={pages.after}>
-          {photo ? (
-            <p style={{ margin: "0 0 32px" }}>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={photo.url} alt={photo.alt} width={photo.width} height={photo.height} style={{ maxWidth: 320, width: "100%", height: "auto" }} />
-            </p>
-          ) : null}
-          <div className={pages.prose}>
-            {children}
-            <section aria-labelledby="about-credentials">
-              <h2 id="about-credentials">프리다이빙 강사로서</h2>
-              <p>{profile.teachingSince}년부터 프리다이빙을 가르치고 있습니다.</p>
-              <ul>{profile.credentials.map((credential) => <li key={credential}>{credential}</li>)}</ul>
-            </section>
-            {signature ? (
-              <p className={pages.signature} style={{ color: "var(--kyu-navy)" }}>
-                {signature}
-              </p>
-            ) : null}
+      <Section tone="light" sub labelledBy="about-title">
+        <div className={styles.grid}>
+          <div className={styles.copy}>
+            <SectionHeader as="h1" size="h1" titleId="about-title" title={<Headline text={headline} />} surface="light" />
+            <div className={pages.after}>
+              <div className={pages.prose}>
+                {children}
+                <section aria-labelledby="about-credentials">
+                  <h2 id="about-credentials">프리다이빙 강사로서</h2>
+                  <p>{profile.teachingSince}년부터 프리다이빙을 가르치고 있습니다.</p>
+                  <ul>{profile.credentials.map((credential) => <li key={credential}>{credential}</li>)}</ul>
+                </section>
+                {signature ? (
+                  <p className={pages.signature} style={{ color: "var(--kyu-navy)" }}>
+                    {signature}
+                  </p>
+                ) : null}
+              </div>
+              <div className={pages.chips}>
+                <Button href="/story" variant="outline" surface="light" size="S">
+                  Story 보기
+                </Button>
+                <Button href="/freediving" variant="outline" surface="light" size="S">
+                  Freediving 보기
+                </Button>
+              </div>
+            </div>
           </div>
-          <div className={pages.chips}>
-            <Button href="/story" variant="outline" surface="light" size="S">
-              Story 보기
-            </Button>
-            <Button href="/freediving" variant="outline" surface="light" size="S">
-              Freediving 보기
-            </Button>
-          </div>
+          <figure className={styles.visual}>
+            <div className={styles.image}>
+              <AboutPortrait key={photo?.url ?? "default"} photo={photo} />
+            </div>
+            {!photo ? <figcaption>바다와 상상 사이, KYU</figcaption> : null}
+          </figure>
         </div>
-      </PageIntro>
+      </Section>
       <ContactSection {...contact} />
     </>
   );

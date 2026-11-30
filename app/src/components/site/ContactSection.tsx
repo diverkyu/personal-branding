@@ -18,46 +18,50 @@ export function ContactSection({ asPage = false, label, email = contactConfig.em
   return (
     <Section tone="teal" id="contact" labelledBy="contact-title">
       {label ? <SectionLabel>{label}</SectionLabel> : null}
-      <Title id="contact-title" className={styles.title}>
-        다음 탐험은,
-        <br />
-        <span className={styles.accent}>함께.</span>
-      </Title>
-      <p className={styles.intro}>
-        {intro.map((line, i) => (
-          <span key={i}>
-            {line}
-            {i < intro.length - 1 ? <br /> : null}
-          </span>
-        ))}
-      </p>
-      {/* 복사 버튼은 이메일 바로 옆에 둔다 — 무엇을 복사하는지 짝으로 보이게 (CONTACT-04) */}
-      <div className={styles.emailRow}>
-        <a className={styles.email} href={`mailto:${email}`}>
-          {email}
-          <Icon name="arrow-up-right" size={24} />
-        </a>
-        <CopyEmailButton email={email} />
+      <div className={styles.grid}>
+        <Title id="contact-title" className={styles.title}>
+          다음 탐험은,
+          <br />
+          <span className={styles.accent}>함께.</span>
+        </Title>
+        <div className={styles.details}>
+          <p className={styles.intro}>
+            {intro.map((line, i) => (
+              <span key={i}>
+                {line}
+                {i < intro.length - 1 ? <br /> : null}
+              </span>
+            ))}
+          </p>
+          {/* 복사 버튼은 이메일 바로 옆에 둔다 — 무엇을 복사하는지 짝으로 보이게 (CONTACT-04) */}
+          <div className={styles.emailRow}>
+            <a className={styles.email} href={`mailto:${email}`}>
+              {email}
+              <Icon name="arrow-up-right" size={24} />
+            </a>
+            <CopyEmailButton email={email} />
+          </div>
+          <ul className={styles.subjects}>
+            {subjects.map((s) => (
+              <li key={s.label}>
+                <a href={`mailto:${email}?subject=${encodeURIComponent(s.subject)}`}>
+                  {s.label}
+                  <Icon name="arrow-up-right" size={16} />
+                </a>
+              </li>
+            ))}
+            {withFilms ? (
+              <li>
+                <a href={filmsMailto(email)}>
+                  AI 영상 특강 소식 요청하기
+                  <Icon name="arrow-up-right" size={16} />
+                </a>
+              </li>
+            ) : null}
+          </ul>
+          <SocialLinks links={social} className={styles.social} itemClassName={styles.socialLink} />
+        </div>
       </div>
-      <ul className={styles.subjects}>
-        {subjects.map((s) => (
-          <li key={s.label}>
-            <a href={`mailto:${email}?subject=${encodeURIComponent(s.subject)}`}>
-              {s.label}
-              <Icon name="arrow-up-right" size={16} />
-            </a>
-          </li>
-        ))}
-        {withFilms ? (
-          <li>
-            <a href={filmsMailto(email)}>
-              AI 영상 특강 소식 요청하기
-              <Icon name="arrow-up-right" size={16} />
-            </a>
-          </li>
-        ) : null}
-      </ul>
-      <SocialLinks links={social} className={styles.social} itemClassName={styles.socialLink} />
     </Section>
   );
 }
