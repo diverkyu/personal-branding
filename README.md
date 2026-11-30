@@ -8,11 +8,11 @@
 - **현재 단계:** **[www.diverkyu.com](https://www.diverkyu.com)** 운영 중입니다. 2026-11-28 운영 응답에서 검색 수집 허용을 확인했으며, 검색엔진의 실제 색인 완료 여부는 별도로 확인합니다. 페이지별 SEO 보완은 아래 검토 기록을 참고하세요. 진행 현황은 [문서 변경 이력](docs/phase1/CHANGELOG.md), 운영 기록은 [docs/operations](docs/operations/)에 있습니다.
 - **도메인:** `diverkyu.com`(가비아 등록, 규강 소유). 사이트 주소는 `SITE_URL` 설정 하나로 정하므로 바뀌어도 코드 수정이 필요 없습니다. 상태와 남은 일은 [INFRASTRUCTURE §11](docs/phase1/INFRASTRUCTURE.md).
 
-## SEO 어드민 통합 (2026-11-28)
+## SEO 어드민 통합 (2026-11-29)
 
 [SEO Intelligence 1-1 운영 반영](docs/operations/2026-11-28-seo-admin-production.md): PR #78의 운영 배포와 운영 DB 0009 적용을 확인했으며, 6개 SEO 화면이 정상적으로 열립니다. [dev 일지·로그인 검증](docs/operations/2026-11-28-seo-admin-integration.md)과 운영 읽기 검증을 구분합니다. Google/Bing 성과 API는 미연동입니다. [후속 구현 순서](docs/phase1/SEO-INTELLIGENCE.md)는 진단 보고서 → 저장 → 일지 연결 → 정기 자동화입니다.
 
-[1-2 검사 계약 통합](docs/operations/2026-11-29-seo-diagnostic-contract.md): 서버 HTML·렌더링 DOM·Lighthouse의 공통 JSON 출력과 출처/범위 검증을 구현했습니다. [1-3 진단 가져오기·저장/조회](docs/operations/2026-11-29-seo-diagnostic-storage.md)는 기존 기술 진단 메뉴에 연결하며 dev에서 검증합니다. 운영 반영 전 별도 승인과 0010 적용이 필요합니다.
+[1-2 검사 계약 통합](docs/operations/2026-11-29-seo-diagnostic-contract.md): 서버 HTML·렌더링 DOM·Lighthouse의 공통 JSON 출력과 출처/범위 검증을 구현했습니다. [1-3 진단 가져오기·저장/조회](docs/operations/2026-11-29-seo-diagnostic-storage.md)는 dev 검증 후 PR #81로 병합됐습니다. [운영 반영 기록](docs/operations/2026-11-29-seo-diagnostic-production.md): 운영 배포 Ready, DB 0010 적용 및 개발·운영 이력 11/11, 공개 URL 14개 정상 응답을 확인했습니다. 운영 로그인 상태의 가져오기·조회 화면 조작은 미검증입니다. 다음 구현은 1-4 일지·대시보드 연결입니다.
 
 ## 전체 페이지 SEO 보완 (2026-11-28)
 
