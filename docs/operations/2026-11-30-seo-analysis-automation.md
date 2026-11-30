@@ -42,9 +42,9 @@
 
 로컬 공통 게이트: 타입·린트 통과, 77개 파일/702개 테스트 통과, Next 운영 빌드 통과. CI 결과는 PR 검증란에 별도로 적는다. 실행하지 않은 운영/스케줄 시험을 dev 성공으로 대체하지 않는다.
 
-## 운영 반영 — 승인 후 순서
+## 운영 반영 — 승인 및 DB 적용 완료, 코드 병합 대기
 
-1. **PR을 병합하기 전에** 승인된 운영 DB에 0011·0012를 적용하고 dev/production `db:status`를 확인한다. DB를 초기화하거나 기존 키를 재설정하지 않는다.
+1. **완료 (2026-11-30 22:29 KST):** 사용자 승인 후 production 기본 브랜치를 확인하고 0011·0012를 한 트랜잭션으로 적용했다. dev/production 13개 이력의 시각·SQL 해시가 원문 또는 LF 기준으로 모두 일치한다. Neon 공식 CLI의 읽기 전용 SQL로 검증했으며 `npm run db:status`를 실행했다고 표현하지 않는다. DB 초기화·기존 키 재설정은 없다.
 2. 사람이 PR 병합 → Vercel 운영 Ready 및 관리자 로그인/기존 기능 확인. 문제 시 이전 배포로 되돌리고 추가 테이블은 남겨 기존 자료를 보존한다.
 3. Naver 공동 작업자 태그를 사이트 설정의 추가 필드에 저장한다. Lucia가 제공한 화면의 값은 계정별 공개 확인값이므로 새로 추정하지 않는다. 운영 홈에 기존+추가 태그가 실제 렌더링되는지 확인한다.
 4. Lucia가 **본인 `lucia1407` 계정**, `https://www.diverkyu.com`에서 **HTML 태그**를 선택하고 **소유확인**을 누른다. 보안문자는 본인이 입력한다. 이 단계가 성공하기 전 관리자 등록 완료로 표시하지 않는다. 여러 태그 방식이 콘솔에서 거부되면 기존 태그를 교체하지 말고 Lucia가 내려받은 계정별 HTML 확인 파일을 별도로 추가한다.
@@ -75,3 +75,13 @@
 | 390 | [이전](assets/seo-analysis-2026-11-30/overview-before-390.png) | [개선](assets/seo-analysis-2026-11-30/overview-after-390.png) | [항목별 분석](assets/seo-analysis-2026-11-30/diagnostics-390.png) | [수동 확인 상태](assets/seo-analysis-2026-11-30/naver-390.png) |
 | 768 | [이전](assets/seo-analysis-2026-11-30/overview-before-768.png) | [개선](assets/seo-analysis-2026-11-30/overview-after-768.png) | [항목별 분석](assets/seo-analysis-2026-11-30/diagnostics-768.png) | [수동 확인 상태](assets/seo-analysis-2026-11-30/naver-768.png) |
 | 1440 | [이전](assets/seo-analysis-2026-11-30/overview-before-1440.png) | [개선](assets/seo-analysis-2026-11-30/overview-after-1440.png) | [항목별 분석](assets/seo-analysis-2026-11-30/diagnostics-1440.png) | [수동 확인 상태](assets/seo-analysis-2026-11-30/naver-1440.png) |
+
+
+## 운영 DB 적용 검증 (PR #84 병합 전)
+
+- 적용 전 0000~0010 이력 11개를 저장소 SQL 해시와 대조했다. 이력 테이블 잠금, 이력/대상 테이블 사전 조건, lock timeout 5초·statement timeout 60초를 두고 원본 0011·0012와 이력 행을 함께 적용했다.
+- 적용 후 production/dev **13/13**, 신규 테이블 3개, analysis 열, 관련 CHECK·FK·고유 제약 및 인덱스 유효 상태를 확인했다. 기존 SQL/마이그레이션 해시는 변경하지 않았다.
+- 기존 운영 행 수: 콘텐츠 17→17, 계정 2→2, 사이트 설정 9→9, SEO 일지 0→0, 성과 동기화 2→2, 진단 보고서 20→20, 진단 항목/관찰 각각 453→453. 전체 필드 체크섬 검증과는 구분한다.
+- 연결 문자열·DB 비밀번호를 출력하거나 파일로 저장하지 않았다. 기존 인증 계정/키, 공개 설정, 성과 수집 값은 변경하지 않았다.
+- [PR #84](https://github.com/diverkyu/personal-branding/pull/84)의 앱 코드 커밋 `c98bf7a`: [GitHub Lighthouse CI](https://github.com/diverkyu/personal-branding/actions/runs/46427448315), Vercel 두 Preview 상태 success 확인. 이후 변경은 이 운영 기록뿐이다.
+- 다음: 사람이 PR 병합 → 운영 배포 확인 → Naver 실제 기록·Lucia 추가 인증 태그·전용 자동 저장 설정 및 실제 수신 검증. 해당 단계는 승인됐으며 병합을 기다린다.
