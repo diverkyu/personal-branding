@@ -113,11 +113,13 @@
   font-size: 11px;
   color: var(--kyu-muted);
 }
-.seoMobileNav { display: none; }
+.mobileNav { display: none; }
 @media (max-width: 760px) {
-  .seoDesktopNav { display: none; }
-  .seoMobileNav { display: block; }
-  .seoMobileNav summary { padding: 12px; min-height: var(--kyu-touch); cursor: pointer; }
+  .desktopNav { display: none; }
+  .mobileNav { display: block; flex: 1; min-width: 0; }
+  .mobileNav summary { padding: 10px 12px; min-height: var(--kyu-touch); cursor: pointer; font-size: 14px; }
+  .mobileNav summary:focus-visible { outline: 2px solid var(--kyu-focus); outline-offset: 2px; }
+  .mobileNavItems { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 .navLink {
   display: block;
@@ -200,6 +202,7 @@
 @media (max-width: 760px) {
   .shell {
     grid-template-columns: 1fr;
+    grid-template-rows: auto 1fr;
   }
   .side {
     flex-direction: row;

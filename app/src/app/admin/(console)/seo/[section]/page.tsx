@@ -1,3 +1,4 @@
+import { SeoNav } from "../SeoNav";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { requireAdmin } from "@/lib/auth/session";
@@ -32,7 +33,7 @@ export default async function SeoPage({ params, searchParams }: { params: Promis
   try { data = await readSeo(adminDb(), admin, configs.map(c => c.scope)); }
   catch {
     logger.warn("seo.read", { outcome: "failed" });
-    return <><h1 className={styles.h1}>SEO 현황</h1><p role="alert" className={styles.alert}>SEO 저장소를 읽지 못했습니다. DB 연결과 SEO 마이그레이션 적용 여부를 확인해 주세요. 미연동이나 성과 0을 의미하지 않습니다.</p></>;
+    return <><h1 className={styles.h1}>SEO 현황</h1><SeoNav section={section} /><p role="alert" className={styles.alert}>SEO 저장소를 읽지 못했습니다. DB 연결과 SEO 마이그레이션 적용 여부를 확인해 주세요. 미연동이나 성과 0을 의미하지 않습니다.</p></>;
   }
   const selected = filters.engine === "all" ? ENGINES : [filters.engine];
   const technicalOnly = section === "journal" && (await searchParams).engine === "technical";
@@ -42,9 +43,10 @@ export default async function SeoPage({ params, searchParams }: { params: Promis
   const automation = section === "connections" ? await AutomationStatus({ admin }) : null;
   return <>
     <h1 className={styles.h1}>{SECTIONS[section as keyof typeof SECTIONS]}</h1>
+    <SeoNav section={section} />
     <p className={styles.note}>검색엔진별 원본과 점검 기록을 확인합니다. 문의 전환: 미확인 (GA4 미연동).</p>
     {technicalSummary}
-    <nav className={styles.row} aria-label="SEO 메뉴">{Object.entries(SECTIONS).map(([key, label]) => <Link className={styles.rowLink} key={key} href={`/admin/seo/${key}`} aria-current={key === section ? "page" : undefined}>{label}</Link>)}</nav>
+
     <h2 className={styles.h2}>조회 조건</h2>
     <form className={styles.filters} method="get"><label className={styles.filterItem}>기간<select className={styles.select} name="days" defaultValue={filters.days}>{[7, 28, 90].map(n => <option key={n} value={n}>최근 {n}일</option>)}</select></label><label className={styles.filterItem}>{section === "journal" ? "점검 출처" : "검색엔진"}<select name="engine" className={styles.select} defaultValue={technicalOnly ? "technical" : filters.engine}><option value="all">전체 (엔진별 표시)</option>{ENGINES.map(e => <option key={e} value={e}>{ENGINE_LABELS[e]}</option>)}{section === "journal" && <option value="technical">기술 SEO 진단</option>}</select></label><button className={styles.smallButton}>적용</button></form>
     <p className={styles.note}>{range.start} ~ {range.end} · {section === "journal" ? "확인일 기준, 오늘 UTC 달력일 포함." : "어제 UTC 달력일까지. Google 날짜는 PT 기준, Bing은 원본 날짜 기준입니다. 데이터 지연으로 최근 날짜가 없을 수 있습니다."}</p>

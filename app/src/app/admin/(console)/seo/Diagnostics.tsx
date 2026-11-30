@@ -1,10 +1,10 @@
+import { SeoNav } from "./SeoNav";
 import Link from "next/link";
 import { adminDb } from "@/data/admin/dbServer";
 import { listDiagnostics, diagnosticDetail } from "@/data/seo/diagnostics";
 import type { AdminSession } from "@/lib/auth/types";
 import { resolveSiteUrl } from "@/config/env";
 import { logger } from "@/lib/logger";
-import { SECTIONS } from "@/seo/model";
 import { diagnosticEnvironment, SOURCE_LABELS } from "@/seo/diagnostics/import";
 import { findingContexts, type FindingContext } from "@/data/seo/findingJournal";
 import { readSeo } from "@/data/seo/store";
@@ -32,13 +32,13 @@ export async function Diagnostics({ admin, params }: { admin: AdminSession; para
     }
   } catch {
     logger.warn("seo.diagnostic.read", { outcome: "failed" });
-    return <><h1 className={styles.h1}>SEO 기술 진단</h1><p role="alert" className={styles.alert}>진단 저장소를 읽지 못했습니다. DB 연결과 진단 마이그레이션 적용 여부를 확인해 주세요.</p><Link href="/admin/seo/overview">SEO 종합 대시보드</Link></>;
+    return <><h1 className={styles.h1}>SEO 기술 진단</h1><SeoNav section="diagnostics" /><p role="alert" className={styles.alert}>진단 저장소를 읽지 못했습니다. DB 연결과 진단 마이그레이션 적용 여부를 확인해 주세요.</p><Link href="/admin/seo/overview">SEO 종합 대시보드</Link></>;
   }
   const pageHref = (page: number) => `/admin/seo/diagnostics?${new URLSearchParams({ source, page: String(page) })}`;
   const automation = await AutomationStatus({ admin });
   return <div className={view.page}>
-    <h1 className={styles.h1}>SEO 기술 진단</h1>
-    <nav className={styles.row} aria-label="SEO 메뉴">{Object.entries(SECTIONS).map(([key, label]) => <Link className={styles.rowLink} key={key} href={`/admin/seo/${key}`} aria-current={key === "diagnostics" ? "page" : undefined}>{label}</Link>)}</nav>
+    <h1 className={styles.h1}>SEO 기술 진단</h1><SeoNav section="diagnostics" />
+
     <p className={styles.note}>현재 사이트: {scope.origin} · 저장 환경: {scope.environment}. 가져온 파일의 관찰 기록입니다. 검색 순위·색인 성공이나 실제 사용자 Core Web Vitals를 의미하지 않습니다.</p>
     <details className={styles.panel}><summary>보고서 파일 가져오기</summary><DiagnosticImportForm /></details>
     {automation}
