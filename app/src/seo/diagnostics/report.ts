@@ -1,4 +1,5 @@
-/** File exchange contract from SEO-INTEGRATION.md at 51eaeb0. No network or DB writes. */
+import { parseAnalysis, type Analysis } from "./analysis";
+/** Version 1 remains readable; version 2 adds bounded public facts and coverage. */
 export const OUTCOMES = ["pass", "warn", "fail", "unknown"] as const;
 export interface DiagnosticCheck {
   ruleId: string;
@@ -7,7 +8,7 @@ export interface DiagnosticCheck {
   evidenceUrl: string;
 }
 export interface DiagnosticReport {
-  schemaVersion: 1;
+  schemaVersion: 1 | 2;
   toolId: string;
   runId: string;
   checkedAt: string;
@@ -15,6 +16,7 @@ export interface DiagnosticReport {
   checks: DiagnosticCheck[];
   source?: "server-html" | "rendered-dom" | "lighthouse-lab";
   ruleSetVersion?: string;
+  analysis?: Analysis;
 }
 
 const LIMIT = { bytes: 128 * 1024, checks: 100, summary: 1000, url: 2048 };
@@ -46,7 +48,7 @@ export function publicReportUrl(value: unknown, trustedOrigin: string) {
 export function parseDiagnosticReport(json: string, trustedOrigin: string, now = new Date()): DiagnosticReport {
   if (new TextEncoder().encode(json).byteLength > LIMIT.bytes) throw new Error("Report exceeds size limit");
   const input = object(JSON.parse(json));
-  if (input.schemaVersion !== 1 || !Array.isArray(input.checks) || input.checks.length > LIMIT.checks || !input.checks.length) throw new Error("Unsupported report shape");
+  if (![1, 2].includes(Number(input.schemaVersion)) || typeof input.schemaVersion !== "number" || !Array.isArray(input.checks) || input.checks.length > LIMIT.checks || !input.checks.length) throw new Error("Unsupported report shape");
   const checkedAt = text(input.checkedAt, 40);
   if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{3})?Z$/.test(checkedAt) || !Number.isFinite(Date.parse(checkedAt)) || Date.parse(checkedAt) > now.getTime() + 300_000) throw new Error("Invalid observation time");
   const canonicalTime = checkedAt.includes(".") ? checkedAt : checkedAt.replace("Z", ".000Z");
@@ -62,8 +64,9 @@ export function parseDiagnosticReport(json: string, trustedOrigin: string, now =
   // Return only the known fields; uploaded cookies/HTML/extra keys are never propagated.
   const source = input.source;
   if (source !== undefined && source !== "server-html" && source !== "rendered-dom" && source !== "lighthouse-lab") throw new Error("Invalid observation source");
-  return { schemaVersion: 1, toolId: identifier(input.toolId, 80), runId: identifier(input.runId, 128), checkedAt, targetUrl: publicReportUrl(input.targetUrl, trustedOrigin), checks,
+  return { schemaVersion: input.schemaVersion as 1 | 2, toolId: identifier(input.toolId, 80), runId: identifier(input.runId, 128), checkedAt, targetUrl: publicReportUrl(input.targetUrl, trustedOrigin), checks,
     ...(source === undefined ? {} : { source }),
     ...(input.ruleSetVersion === undefined ? {} : { ruleSetVersion: identifier(input.ruleSetVersion, 40) }),
+    ...(input.schemaVersion === 2 && input.analysis !== undefined ? { analysis: parseAnalysis(input.analysis) } : {}),
   };
 }

@@ -4,6 +4,8 @@ export const ENGINES = ["google", "bing", "naver"] as const;
 export type Engine = typeof ENGINES[number];
 export type AutoEngine = Exclude<Engine, "naver">;
 export const ENGINE_LABELS = { google: "Google", bing: "Bing", naver: "Naver" };
+export const JOURNAL_ENGINES = [...ENGINES, "technical"] as const;
+export const JOURNAL_SOURCE_LABELS = { ...ENGINE_LABELS, technical: "기술 진단" };
 export const SECTIONS = { overview: "종합 대시보드", performance: "검색 성과", indexing: "수집 및 색인 관리", diagnostics: "SEO 기술 진단", journal: "SEO 점검 일지", connections: "검색엔진 연동 설정" };
 export const OFFICIAL = { google: "https://search.google.com/search-console", bing: "https://www.bing.com/webmasters", naver: "https://searchadvisor.naver.com/console/board" };
 export const STATUS_LABELS = { needed: "조치 필요", fixed: "수정 완료", retest: "재검사 대기", resolved: "해결 완료", further: "추가 조치" };
@@ -51,12 +53,12 @@ export function aggregate(rows: Metric[]) {
 }
 export interface JournalInput { title: string; engine: string; url: string; observedOn: string; sourceUrl: string; note: string; periodStart: string; periodEnd: string; clicks: string; impressions: string }
 export function cleanJournal(i: JournalInput, origin: string) {
-  if (!i.title.trim() || i.title.length > 160 || i.note.length > 5000 || !ENGINES.includes(i.engine as Engine) || !validDate(i.observedOn) || i.observedOn > new Date().toISOString().slice(0, 10)) throw new AppError("validation", "제목(160자), 메모(5,000자), 검색엔진과 확인일을 확인해 주세요.");
+  if (!i.title.trim() || i.title.length > 160 || i.note.length > 5000 || !JOURNAL_ENGINES.includes(i.engine as typeof JOURNAL_ENGINES[number]) || !validDate(i.observedOn) || i.observedOn > new Date().toISOString().slice(0, 10)) throw new AppError("validation", "제목(160자), 메모(5,000자), 출처와 확인일을 확인해 주세요.");
   const count = (v: string) => { if (!v.trim()) return null; if (!/^\d+$/.test(v) || !Number.isSafeInteger(Number(v))) throw new AppError("validation", "수치는 0 이상의 정수여야 합니다."); return Number(v); };
   const clicks = count(i.clicks), impressions = count(i.impressions);
   const manual = clicks !== null || impressions !== null || !!i.periodStart || !!i.periodEnd;
   const sourceUrl = i.sourceUrl ? safeUrl(i.sourceUrl) : null;
   if (manual && (i.engine !== "naver" || !validDate(i.periodStart) || !validDate(i.periodEnd) || i.periodStart > i.periodEnd || i.periodEnd > i.observedOn || !sourceUrl || new URL(sourceUrl).hostname !== "searchadvisor.naver.com")) throw new AppError("validation", "네이버 수동 성과는 조회 기간과 Search Advisor 원본 링크가 필요합니다.");
   if (clicks !== null && impressions !== null && clicks > impressions) throw new AppError("validation", "클릭이 노출보다 많습니다. 원본을 확인해 주세요.");
-  return { title: i.title.trim(), engine: i.engine as Engine, url: safeUrl(i.url, origin), observedOn: i.observedOn, sourceUrl, note: i.note.trim(), periodStart: manual ? i.periodStart : null, periodEnd: manual ? i.periodEnd : null, clicks, impressions };
+  return { title: i.title.trim(), engine: i.engine as typeof JOURNAL_ENGINES[number], url: safeUrl(i.url, origin), observedOn: i.observedOn, sourceUrl, note: i.note.trim(), periodStart: manual ? i.periodStart : null, periodEnd: manual ? i.periodEnd : null, clicks, impressions };
 }

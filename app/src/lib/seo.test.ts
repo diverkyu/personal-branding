@@ -17,6 +17,10 @@ describe("페이지 메타 (pageMeta)", () => {
 });
 
 describe("검색엔진 소유 확인 (verificationOf)", () => {
+  it("공동 작업자 네이버 태그를 추가해도 기존 소유자 태그를 보존한다", () => {
+    expect(verificationOf({ NAVER_SITE_VERIFICATION: "owner" }, { "seo.verify.naver.collaborator": "colleague" })).toEqual({ other: { "naver-site-verification": ["owner", "colleague"] } });
+    expect(verificationOf({ NAVER_SITE_VERIFICATION: "owner", NAVER_COLLABORATOR_VERIFICATION: "owner" })).toEqual({ other: { "naver-site-verification": ["owner"] } });
+  });
   it("값이 없으면 태그를 만들지 않는다", () => {
     expect(verificationOf({})).toBeUndefined();
     expect(verificationOf({ GOOGLE_SITE_VERIFICATION: "  " })).toBeUndefined();

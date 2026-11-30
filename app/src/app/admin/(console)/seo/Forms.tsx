@@ -1,7 +1,7 @@
 "use client";
 import { useActionState, useState } from "react";
 import { journalAction, fieldAction, syncAction, type SeoFormState } from "./actions";
-import { ENGINE_LABELS, FIELD_LABELS, STATUS_LABELS, TRANSITIONS, type JournalStatus } from "@/seo/model";
+import { JOURNAL_SOURCE_LABELS, FIELD_LABELS, STATUS_LABELS, TRANSITIONS, type JournalStatus } from "@/seo/model";
 import styles from "../../admin.module.css";
 import type { seoJournal } from "@/db/schema";
 
@@ -27,7 +27,7 @@ export function JournalForm({ row }: { row?: JournalView }) {
   return <form action={action} className={styles.form}>
     <input type="hidden" name="id" value={row?.id ?? ""} /><input type="hidden" name="version" value={row?.version ?? 0} />
     {field("title", "점검 제목", row?.title, "text", true, 160)}
-    <label className={styles.filterItem}>검색엔진<select name="engine" {...bind("engine", row?.engine ?? "google")} className={styles.select}>{Object.entries(ENGINE_LABELS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></label>
+    <label className={styles.filterItem}>점검 출처<select name="engine" {...bind("engine", row?.engine ?? "google")} className={styles.select}>{Object.entries(JOURNAL_SOURCE_LABELS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></label>
     {field("url", "대상 URL 또는 현재 사이트 경로", row?.url ?? "/", "text", true)}
     {field("observedOn", "확인일", row?.observedOn ?? new Date().toISOString().slice(0, 10), "date", true)}
     {field("sourceUrl", "원본·근거 링크 (선택)", row?.sourceUrl ?? "", "url")}

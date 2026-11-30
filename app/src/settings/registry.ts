@@ -270,6 +270,16 @@ export const SETTINGS: SettingDef[] = [
     hint: "서치어드바이저 > 소유확인 > HTML 태그의 한 줄을 통째로 붙여 넣어도 됩니다.",
   },
   {
+    key: "seo.verify.naver.collaborator",
+    group: "seo",
+    label: "네이버 공동 작업자 소유 확인 (추가)",
+    usedAt: "기존 소유자 태그를 유지하며 naver-site-verification 태그 추가",
+    type: "verification",
+    maxLength: 300,
+    default: "",
+    hint: "공동 작업자 본인 계정에서 발급된 HTML 태그를 붙여 넣으세요. 기존 소유 확인 값을 덮어쓰지 않습니다. 저장 후 본인 계정의 소유확인 버튼을 눌러야 합니다.",
+  },
+  {
     key: "seo.verify.bing",
     group: "seo",
     label: "빙 웹마스터 소유 확인",

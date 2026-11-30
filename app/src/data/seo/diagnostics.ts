@@ -14,6 +14,13 @@ const scopeWhere = (scope: DiagnosticScope) => and(eq(runs.site, new URL(scope.o
 /** One parameterized PostgreSQL statement = one atomic transaction, including audit.
  * Neon HTTP does not support interactive transactions. Do not split these writes. */
 export async function importDiagnostics(db: AdminDb, admin: AdminSession, json: string, scope: DiagnosticScope, now = new Date()) {
+  return storeReports(db, admin.userId, json, scope, now);
+}
+/** Only called after the dedicated service credential has been checked. Not an admin session. */
+export async function importServiceDiagnostics(db: AdminDb, json: string, scope: DiagnosticScope, now = new Date()) {
+  return storeReports(db, "service:seo-diagnostics", json, scope, now);
+}
+async function storeReports(db: AdminDb, actorId: string, json: string, scope: DiagnosticScope, now: Date) {
   const site = new URL(scope.origin).origin;
   const reports = parseDiagnosticImport(json, site, now);
   const allowed = await diagnosticPublicScope(db, site, now);
@@ -24,6 +31,7 @@ export async function importDiagnostics(db: AdminDb, admin: AdminSession, json: 
   const input = reports.map(report => ({
     id: randomUUID(), digest: hash(report), tool: report.toolId, run: report.runId, target: report.targetUrl,
     source: report.source ?? "unspecified", version: report.ruleSetVersion ?? null, checked: report.checkedAt,
+    analysis: report.analysis ?? null, coverage: report.analysis?.coverage?.status ?? "unknown",
     checks: report.checks.map(check => ({ ...check,
       fingerprint: hash([site, scope.environment, report.toolId, report.source ?? "unspecified", report.targetUrl, check.ruleId]),
     })),
@@ -31,10 +39,10 @@ export async function importDiagnostics(db: AdminDb, admin: AdminSession, json: 
   try {
     const result = await db.execute(sql`
       with input as (select * from jsonb_to_recordset(${JSON.stringify(input)}::jsonb)
-        as x(id uuid, digest text, tool text, run text, target text, source text, version text, checked timestamptz, checks jsonb)),
+        as x(id uuid, digest text, tool text, run text, target text, source text, version text, checked timestamptz, checks jsonb, analysis jsonb, coverage text)),
       saved_runs as (
-        insert into seo_diagnostic_runs (id,batch_id,site,environment,tool_id,run_id,digest,target_url,source,rule_set_version,checked_at,received_by,check_count)
-        select id,${batchId}::uuid,${site},${scope.environment},tool,run,digest,target,source,version,checked,${admin.userId},jsonb_array_length(checks) from input order by tool,run
+        insert into seo_diagnostic_runs (id,batch_id,site,environment,tool_id,run_id,digest,target_url,source,rule_set_version,checked_at,received_by,check_count,analysis,coverage)
+        select id,${batchId}::uuid,${site},${scope.environment},tool,run,digest,target,source,version,checked,${actorId},jsonb_array_length(checks),analysis,coverage from input order by tool,run
         on conflict (site,environment,tool_id,run_id) do update set digest =
           case when seo_diagnostic_runs.digest = excluded.digest then seo_diagnostic_runs.digest else null end
         returning id
@@ -53,7 +61,7 @@ export async function importDiagnostics(db: AdminDb, admin: AdminSession, json: 
         from new_checks n join saved_findings f on f.fingerprint=n.item->>'fingerprint' returning id
       ), saved_audit as (
         insert into audit_log (actor_id,action,target_type,target_id,meta)
-        select ${admin.userId},'seo.diagnostic.import','seo_diagnostic_batch',${batchId},
+        select ${actorId},'seo.diagnostic.import','seo_diagnostic_batch',${batchId},
           jsonb_build_object('reports',count(distinct id),'checks',count(*)) from new_checks having count(*)>0 returning id
       ) select (select count(*)::int from input i join saved_runs r on r.id=i.id) as imported,
         (select count(*)::int from saved_observations) as checks, (select count(*)::int from saved_audit) as audits
