@@ -25,7 +25,8 @@ function db(): AdminDb | null {
 
 const shouldUseFixtures = () => !process.env.DATABASE_URL?.trim() && !process.env.VERCEL;
 
-const cachedList = unstable_cache(async () => queryLiveTours(db() as AdminDb), ["tours-live-list"], { tags: [TOURS_TAG], revalidate: STORIES_MAX_AGE_SECONDS });
+// 사진 필드가 없는 이전 배포의 목록 캐시를 재사용하지 않는다. 발행·미디어 변경 태그는 유지한다.
+const cachedList = unstable_cache(async () => queryLiveTours(db() as AdminDb), ["tours-live-list-with-cover"], { tags: [TOURS_TAG], revalidate: STORIES_MAX_AGE_SECONDS });
 const cachedDetail = unstable_cache(async (slug: string) => queryLiveTour(db() as AdminDb, slug), ["tours-live-detail"], { tags: [TOURS_TAG], revalidate: STORIES_MAX_AGE_SECONDS });
 
 async function all(): Promise<Tour[]> {

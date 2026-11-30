@@ -22,8 +22,6 @@ export interface TourItem extends Tour {
   media?: BodyMedia[];
   seoTitle?: string;
   seoDescription?: string;
-  /** 상세 위의 큰 이미지(갤러리 첫 장) */
-  cover?: { src: string; alt: string };
 }
 
 const SUMMARY_FALLBACK_CHARS = 160;
@@ -82,6 +80,11 @@ export async function queryLiveTours(db: AdminDb, now: Date = new Date()): Promi
     .from(contents)
     .where(liveTours(now))
     .orderBy(desc(contents.createdAt));
+
+  // 상세와 같은 갤러리 순서를 사용한다. 목록 전체의 이미지를 한 번에 읽어 N+1 조회를 피한다.
+  const galleryIds = [...new Set(rows.filter((r) => isShown(readTourFields(r.fields))).flatMap((r) => readTourFields(r.fields).gallery.map((g) => g.mediaId)))];
+  const coverRows = galleryIds.length > 0 ? await db.select({ id: media.id, url: media.url, alt: media.alt }).from(media).where(and(inArray(media.id, galleryIds), isNull(media.deletedAt))) : [];
+  const coverById = new Map(coverRows.map((m) => [m.id, { src: m.url, alt: m.alt ?? "" }]));
   const today = kstDate(now);
   const items: TourItem[] = [];
   for (const r of rows) {
@@ -92,7 +95,8 @@ export async function queryLiveTours(db: AdminDb, now: Date = new Date()): Promi
       if (!body.ok) continue;
       summary = plainTextFromBody(body.doc).slice(0, SUMMARY_FALLBACK_CHARS);
     }
-    items.push(toItem(r, today, summary));
+    const cover = readTourFields(r.fields).gallery.map((g) => coverById.get(g.mediaId)).find((image) => image !== undefined);
+    items.push({ ...toItem(r, today, summary), ...(cover ? { cover } : {}) });
   }
   return items;
 }
