@@ -14,9 +14,9 @@
 
 [1-2 검사 계약 통합](docs/operations/2026-11-29-seo-diagnostic-contract.md): 서버 HTML·렌더링 DOM·Lighthouse의 공통 JSON 출력과 출처/범위 검증을 구현했습니다. [1-3 진단 가져오기·저장/조회](docs/operations/2026-11-29-seo-diagnostic-storage.md)는 dev 검증 후 PR #81로 병합됐습니다. [운영 반영 기록](docs/operations/2026-11-29-seo-diagnostic-production.md): 운영 배포 Ready, DB 0010 적용 및 개발·운영 이력 11/11, 공개 URL 14개 정상 응답을 확인했습니다. 운영 로그인 상태의 가져오기·조회 화면 조작은 미검증입니다. 후속 1-4·1-5 구현 상태는 아래 기록을 따릅니다.
 
-## SEO Page Analysis와 정기 검사 (2026-11-30, 운영 반영 대기)
+## SEO Page Analysis와 정기 검사 (2026-11-30, 운영 반영)
 
-1-4·1-5에 항목별 분석, 진단·일지 연결, 네이버 수동 확인 상태, 주간·배포 후 검사와 전용 인증 자동 저장을 추가했습니다. [검증 및 운영 반영 순서](docs/operations/2026-11-30-seo-analysis-automation.md)를 따라 마이그레이션과 설정을 확인한 뒤 활성화합니다. PR 병합만으로 실제 스케줄 수신 성공을 뜻하지 않습니다.
+PR #84를 운영에 반영했습니다. 항목별 분석·네이버 수동 기록을 운영 화면에서 확인했고, GitHub에서 공개 16페이지와 Lighthouse 3페이지를 검사해 새 보고서 20개를 자동 저장했습니다. Lucia의 네이버 소유확인도 사용자 확인으로 완료 기록했습니다. [운영 검증·일정·남은 작업](docs/operations/2026-11-30-seo-analysis-production.md)을 참고하세요. 주간·월간 예약은 활성화했으며, 배포 직후 검사는 실제 Vercel 이벤트 형식에 맞춘 후속 수정 병합·실행 검증이 남았습니다. 기존 Google/Bing 일간 성과 크론은 아직 미활성입니다.
 
 ## 전체 페이지 SEO 보완 (2026-11-28)
 
