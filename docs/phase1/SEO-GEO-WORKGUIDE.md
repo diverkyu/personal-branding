@@ -2,7 +2,7 @@
 
 | 문서 버전 | 최종 수정 | 상태 | 작성 |
 | --- | --- | --- | --- |
-| **0.72.0** | 2026-11-28 | 페이지별 SEO 보완 구현·배포 대기 | Lucia + Claude + Codex |
+| **0.77.0** | 2026-11-30 | 작업 가이드 · AI PR 병합 위임 반영 | Lucia + Claude + Codex |
 
 검색 노출(SEO)·생성형 검색 노출(GEO) 작업을 **어느 기기에서든 같은 방식으로 이어 가기 위한** 문서다. 무엇을 왜 하는지(계획)는 [SEO-GEO.md](SEO-GEO.md), 규강이 따라 하는 등록 순서는 [검색엔진 등록 안내](../operations/2026-11-28-search-engine-registration.md)에 있다. 이 문서는 그 둘 사이의 **작업 방법·현재 상태·할 일·다음 순서**를 모은다.
 
@@ -40,7 +40,7 @@ npm ci
 
 ### 1.3 GitHub 작업 방식
 
-- `main` 에 직접 푸시하지 않는다. 최신 `main` 에서 브랜치(`feat/seo-…`, `docs/seo-…`, `fix/seo-…`) → PR → **병합은 사람이**(규강·Lucia). 한 단계 = PR 하나, 앞 PR 이 병합된 뒤 다음 브랜치를 판다(AGENTS §7).
+- `main` 에 직접 푸시하지 않는다. 최신 `main` 에서 브랜치(`feat/seo-…`, `docs/seo-…`, `fix/seo-…`) → PR → 검증·검토 → 병합. **2026-11-30부터 맡긴 작업은 AI가 병합까지 수행**한다. 최종 head의 검사와 충돌·리뷰 확인, 운영 검증은 [AGENTS §7](../../AGENTS.md#7-git과-pr)을 따르며 매번 허락을 다시 묻지 않는다. 한 단계 = PR 하나, 앞 PR 이 병합된 뒤 다음 브랜치를 판다.
 - `gh` CLI 를 쓰지 않는 기기면 브라우저의 compare 화면에서 PR 을 연다: `https://github.com/diverkyu/personal-branding/compare/main...<브랜치>?expand=1`
 - PR 본문에는 **통과 / 실패 / 미검증 / 대기**를 나눠 쓰고, `보안 점검(security-guidance)` 줄을 둔다. 화면이 바뀌면 390/768/1440 전후 캡처.
 - 코드가 명세를 바꾸면 같은 PR 에서 `docs/phase1/` 문서와 [CHANGELOG](CHANGELOG.md)·문서 세트 버전을 함께 올린다.
