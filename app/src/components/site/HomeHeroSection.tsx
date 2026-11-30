@@ -3,9 +3,10 @@ import { Button } from "@/components/ui/Button";
 import { splitSlogan, type ResolvedSettings } from "@/settings/registry";
 import styles from "@/app/page.module.css";
 import { HeroVisual } from "./HeroVisual";
+import { HeroSlideshow } from "./HeroSlideshow";
 
 /** 홈 히어로 (HOME-01~07). 홈과 어드민 미리보기가 같은 모양을 쓰도록 나눠 두었다 */
-export function HomeHeroSection({ settings, image }: { settings: ResolvedSettings; image: HeroImage | null }) {
+export function HomeHeroSection({ settings, image, images = [], rotate = false }: { settings: ResolvedSettings; image: HeroImage | null; images?: HeroImage[]; rotate?: boolean }) {
   const slogan = splitSlogan(settings["home.slogan"] ?? "");
   const headline = (settings["home.headline"] ?? "").split("\n");
   const lead = (settings["home.lead"] ?? "").split("\n");
@@ -39,7 +40,7 @@ export function HomeHeroSection({ settings, image }: { settings: ResolvedSetting
           </p>
         </div>
         <div className={styles.art}>
-          <HeroVisual image={image} />
+          {rotate && images.length > 1 ? <HeroSlideshow images={images} /> : <HeroVisual key={image?.url ?? "default"} image={image} />}
         </div>
       </div>
     </section>

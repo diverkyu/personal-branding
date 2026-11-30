@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { adminDb } from "@/data/admin/dbServer";
 import { discardHeroDraft, publishHero, resetHeroToDefault, saveHeroDraft } from "@/data/admin/homeHero";
 import { cleanHeroMediaId } from "@/home/heroImage";
+import { searchHeroMedia, type HeroLibraryPage } from "@/data/admin/media";
 import { AppError, errorKindOf } from "@/lib/errors";
 import { requireAdmin } from "@/lib/auth/session";
 import { logger } from "@/lib/logger";
@@ -49,7 +50,21 @@ async function run(name: string, done: string, publicChange: boolean, work: () =
 
 export async function saveHeroAction(formData: FormData): Promise<void> {
   const admin = await requireAdmin();
-  await run("save", "saved", false, async () => saveHeroDraft(adminDb(), admin, versionOf(formData), cleanHeroMediaId(text(formData, "media", 64))));
+  await run("save", "saved", false, async () => saveHeroDraft(adminDb(), admin, versionOf(formData), cleanHeroMediaId(text(formData, "media", 64)), formData.get("curated") === "1" ? {
+    candidates: formData.getAll("candidate").map((value) => typeof value === "string" ? value : "invalid"),
+    rotate: formData.get("rotate") === "on",
+  } : undefined));
+}
+
+export type HeroSearchResult = { ok: true; result: HeroLibraryPage } | { ok: false; error: string };
+export async function searchHeroMediaAction(query: string, page: number): Promise<HeroSearchResult> {
+  const admin = await requireAdmin();
+  if (typeof query !== "string" || query.length > 80 || typeof page !== "number" || !Number.isFinite(page)) return { ok: false, error: "검색어와 페이지를 다시 확인해 주세요." };
+  try { return { ok: true, result: await searchHeroMedia(adminDb(), admin, query, page) }; }
+  catch (error) {
+    logger.warn("admin.hero.search", { outcome: "failed", errorKind: errorKindOf(error) });
+    return { ok: false, error: "목록을 불러오지 못했습니다. 다시 시도해 주세요." };
+  }
 }
 
 export async function publishHeroAction(formData: FormData): Promise<void> {

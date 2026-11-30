@@ -8,25 +8,29 @@ import { HOME_HERO_TAG, STORIES_MAX_AGE_SECONDS } from "@/content/cacheTags";
 import { getDb } from "@/db/client";
 import type { AdminDb } from "@/data/admin/db";
 import { logger } from "@/lib/logger";
-import { queryPublicHeroImage, type HeroImage } from "./homeHeroQuery";
+import { queryPublicHero, type HeroImage, type PublicHero } from "./homeHeroQuery";
 
 export type { HeroImage } from "./homeHeroQuery";
 
 const cached = unstable_cache(
   async () => {
     const url = process.env.DATABASE_URL?.trim();
-    return url ? queryPublicHeroImage(getDb(url) as unknown as AdminDb) : null;
+    return url ? queryPublicHero(getDb(url) as unknown as AdminDb) : { images: [], rotate: false };
   },
-  ["home-hero-public"],
+  ["home-hero-public-curated"],
   { tags: [HOME_HERO_TAG], revalidate: STORIES_MAX_AGE_SECONDS },
 );
 
 export async function getPublicHeroImage(): Promise<HeroImage | null> {
-  if (!process.env.DATABASE_URL?.trim()) return null;
+  return (await getPublicHero()).images[0] ?? null;
+}
+
+export async function getPublicHero(): Promise<PublicHero> {
+  if (!process.env.DATABASE_URL?.trim()) return { images: [], rotate: false };
   try {
     return await cached();
   } catch (error) {
     logger.error("home_hero.read_failed", { errorType: error instanceof Error ? error.name : typeof error });
-    return null;
+    return { images: [], rotate: false };
   }
 }
