@@ -81,6 +81,20 @@ export const seoNaverChecks = pgTable("seo_naver_checks", {
   check("seo_naver_collection", sql`${t.collection} in ('requested','unknown')`),
   check("seo_naver_performance", sql`${t.performance} in ('available','empty','unknown')`)]);
 
+/** Bounded CI runs. A missing finish remains visible as interrupted, never successful. */
+export const seoDiagnosticJobs = pgTable("seo_diagnostic_jobs", {
+  id: uuid("id").defaultRandom().primaryKey(), site: text("site").notNull(), environment: text("environment").notNull(),
+  executionId: text("execution_id").notNull(), trigger: text("trigger").notNull(),
+  status: text("status").notNull().default("running"), startedAt: timestamp("started_at", { withTimezone: true }).defaultNow().notNull(),
+  finishedAt: timestamp("finished_at", { withTimezone: true }), digest: text("digest"),
+  reports: integer("reports").notNull().default(0), errorCode: text("error_code"),
+}, t => [unique("seo_job_execution").on(t.site,t.environment,t.executionId),
+  uniqueIndex("seo_job_running_key").on(t.site,t.environment).where(sql`${t.status} = 'running'`),
+  check("seo_job_status", sql`${t.status} in ('running','complete','partial','failed')`),
+  check("seo_job_trigger", sql`${t.trigger} in ('weekly','deployment','manual')`),
+  check("seo_job_environment", sql`${t.environment} in ('production','preview','local')`),
+  index("seo_job_started").on(t.site,t.environment,t.startedAt)]);
+
 export const seoFields = pgTable("seo_fields", {
   path: text("path").primaryKey(), field: text("field").notNull(), updatedBy: text("updated_by").notNull(),
 }, t => [check("seo_fields_field", sql`${t.field} in ('freediving','ai','brand','unknown')`)]);

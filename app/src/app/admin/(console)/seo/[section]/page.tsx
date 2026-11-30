@@ -11,6 +11,7 @@ import { FieldForm, JournalForm, SyncForm } from "../Forms";
 import { Diagnostics } from "../Diagnostics";
 import { NaverStatus } from "../NaverStatus";
 import { DiagnosticOverview } from "../DiagnosticOverview";
+import { AutomationStatus } from "../AutomationStatus";
 import { JOURNAL_SOURCE_LABELS } from "@/seo/model";
 import styles from "../../../admin.module.css";
 
@@ -38,6 +39,7 @@ export default async function SeoPage({ params, searchParams }: { params: Promis
   const records = data.journal.filter(r => technicalOnly ? r.engine === "technical" : filters.engine === "all" || selected.includes(r.engine as Engine));
   const naverCard = (section === "overview" || section === "connections") && selected.includes("naver") ? await NaverStatus({ admin, editable: section === "connections" }) : null;
   const technicalSummary = section === "overview" ? await DiagnosticOverview({ admin }) : null;
+  const automation = section === "connections" ? await AutomationStatus({ admin }) : null;
   return <>
     <h1 className={styles.h1}>{SECTIONS[section as keyof typeof SECTIONS]}</h1>
     <p className={styles.note}>검색엔진별 원본과 점검 기록을 확인합니다. 문의 전환: 미확인 (GA4 미연동).</p>
@@ -91,6 +93,7 @@ export default async function SeoPage({ params, searchParams }: { params: Promis
       {!records.some(r => r.observedOn >= range.start) && <p>해당 기간 점검 기록이 없습니다.</p>}
     </>}
     {section === "connections" && <>
+      {automation}
       <h2 className={styles.h2}>서버 연동 설정</h2><p className={styles.note}>키·토큰은 이 화면에 입력하거나 표시하지 않습니다. 배포 환경의 서버 시크릿에 설정한 뒤 동기화하세요. 설정 존재는 인증 성공을 의미하지 않습니다.</p>
       {configs.map(c => <section key={c.engine} className={styles.panel}><h3>{ENGINE_LABELS[c.engine]}</h3><ul>{c.keys.map(k => <li key={k.name}><code>{k.name}</code>: {k.present ? "설정 있음" : "미설정"}</li>)}</ul></section>)}
       <ol><li>Google Search Console에서 정확한 사이트 속성 접근 권한을 확인합니다. OAuth 클라이언트로 webmasters.readonly 범위의 갱신 토큰을 발급합니다. 토큰 갱신 실패 시 재인증하세요.</li><li>Bing에서 사이트 소유 확인 후 Settings → API Access의 키를 서버에 등록합니다. 키는 사용자 전체 사이트 범위이므로 가능한 전용 계정의 최소 권한을 사용하세요. 이 앱은 조회 API만 호출합니다.</li><li>Naver는 공식 도구에서 직접 사이트를 등록하고, 원본 확인 후 점검 일지에 기록합니다. 로그인 자동 수집은 하지 않습니다.</li><li>검색 성과는 기존 동기화 버튼으로 수집합니다. 일간 자동 수집은 별도 운영 설정이 필요합니다. 공용 크론을 켜면 예약 발행·영구 삭제에도 영향을 주므로 활성화 범위를 먼저 확인합니다. 기술 진단 자동 저장은 위의 전용 설정을 사용합니다.</li></ol>

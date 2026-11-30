@@ -1,0 +1,52 @@
+import { PGlite } from "@electric-sql/pglite";
+import { drizzle } from "drizzle-orm/pglite";
+import { migrate } from "drizzle-orm/pglite/migrator";
+import { eq, sql } from "drizzle-orm";
+import path from "node:path";
+import { afterAll,beforeAll,expect,it } from "vitest";
+import type { AdminDb } from "@/data/admin/db";
+import { seoDiagnosticJobs,seoDiagnosticRuns } from "@/db/schema";
+import { receiveAutomation,monthlyDiagnosticSummary } from "./automation";
+const scope = { origin:"https://example.com",environment:"local" as const };
+let client:PGlite,db:AdminDb;
+beforeAll(async()=>{ client=new PGlite(); const d=drizzle({client}); await migrate(d,{migrationsFolder:path.resolve(__dirname,"../../../drizzle")}); db=d as unknown as AdminDb; });
+afterAll(async()=>{await client.close();});
+const report = (id:string,toolId="site-seo-discovery")=>({schemaVersion:2,toolId,runId:id,checkedAt:new Date().toISOString(),targetUrl:scope.origin+"/",source:toolId.startsWith("lighthouse") ? "lighthouse-lab" : "server-html",ruleSetVersion:"1.4.0",analysis:{coverage:{status:"complete",scope:"selected-pages",planned:1,checked:1,failed:0,skipped:0}},checks:[{ruleId:"http.status",outcome:"pass",summary:"가상 응답",evidenceUrl:scope.origin+"/"}]});
+const start = (executionId:string)=>receiveAutomation(db,scope,{operation:"start",executionId,trigger:"manual"});
+it("동시 실행은 하나만 시작하고 중복 결과는 관찰을 복제하지 않는다",async()=>{
+  const results=await Promise.allSettled([start("one"),start("two")]);
+  expect(results.filter(r=>r.status==="fulfilled")).toHaveLength(1);
+  const job=(await db.select().from(seoDiagnosticJobs))[0]!;
+  const payload={operation:"finish" as const,executionId:job.executionId,trigger:"manual" as const,reports:[report("one"),report("lh","lighthouse-lab-public")]};
+  expect(await receiveAutomation(db,scope,payload)).toMatchObject({status:"complete",reports:2});
+  expect(await receiveAutomation(db,scope,payload)).toMatchObject({duplicate:true});
+  expect(await db.select().from(seoDiagnosticRuns)).toHaveLength(2);
+  await expect(receiveAutomation(db,scope,{...payload,reports:[report("changed")]})).rejects.toThrow("덮어쓸");
+  expect(await db.select().from(seoDiagnosticRuns)).toHaveLength(2);
+});
+it("일부 수집 실패를 성공으로 표시하지 않고 실패·재시도·출처를 검증한다",async()=>{
+  await start("partial");
+  expect(await receiveAutomation(db,scope,{operation:"finish",executionId:"partial",trigger:"manual",reports:[report("partial")],errorCode:"runner_failed"})).toMatchObject({status:"partial"});
+  await start("failure");
+  await expect(receiveAutomation(db,scope,{operation:"finish",executionId:"failure",trigger:"manual",reports:[report("fake","unknown-tool")]})).rejects.toThrow("출처");
+  expect(await receiveAutomation(db,scope,{operation:"finish",executionId:"failure",trigger:"manual",reports:[],errorCode:"runner_failed"})).toMatchObject({status:"failed"});
+  await expect(receiveAutomation(db,{...scope,environment:"production"},{operation:"finish",executionId:"failure",trigger:"manual",reports:[]})).rejects.toThrow("시작 기록");
+});
+it("시간 초과 실행은 중단 기록을 남기고 다음 실행을 허용, 다른 결과의 병렬 완료는 단 하나",async()=>{
+  await start("expired");
+  await db.update(seoDiagnosticJobs).set({startedAt:new Date(Date.now()-31*60*1000)}).where(eq(seoDiagnosticJobs.executionId,"expired"));
+  await start("fresh");
+  expect((await db.select().from(seoDiagnosticJobs).where(eq(seoDiagnosticJobs.executionId,"expired")))[0]!.status).toBe("failed");
+  const finish={operation:"finish" as const,executionId:"fresh",trigger:"manual" as const};
+  const results=await Promise.allSettled([receiveAutomation(db,scope,{...finish,reports:[report("winner-a")]}),receiveAutomation(db,scope,{...finish,reports:[report("winner-b")]})]);
+  expect(results.filter(r=>r.status==="fulfilled")).toHaveLength(1);
+  const rows=await db.select().from(seoDiagnosticRuns);
+  expect(rows.filter(r=>r.runId.startsWith("winner-"))).toHaveLength(1);
+});
+it("일간 한도 및 월간 KST 집계는 관측 수를 순위·고유 문제 수로 부풀리지 않는다",async()=>{
+  const summary=await monthlyDiagnosticSummary(db,scope);
+  expect(summary.start).toMatch(/^\d{4}-\d{2}-01$/); expect(summary.endExclusive).toMatch(/^\d{4}-\d{2}-01$/);
+  expect(summary.jobs).toBe(0); expect(summary.problemObservations).toBe(0);
+  await db.execute(sql`insert into seo_diagnostic_jobs(site,environment,execution_id,trigger,status,finished_at) select ${scope.origin},'local','quota-'||i,'manual','failed',now() from generate_series(1,10) i`);
+  await expect(start("over-quota")).rejects.toThrow("한도");
+});

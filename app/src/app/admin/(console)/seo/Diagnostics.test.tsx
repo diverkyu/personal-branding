@@ -8,6 +8,7 @@ vi.mock("./diagnosticActions", () => ({ diagnosticImportAction: vi.fn() }));
 vi.mock("@/data/seo/findingJournal", () => ({ findingContexts: vi.fn(async () => []) }));
 vi.mock("@/data/seo/store", () => ({ readSeo: vi.fn(async () => ({ journal: [] })) }));
 vi.mock("./findingAction", () => ({ findingLinkAction: vi.fn() }));
+vi.mock("@/data/seo/automation", () => ({ listAutomation: vi.fn(async () => []) }));
 import { listDiagnostics, diagnosticDetail } from "@/data/seo/diagnostics";
 import { Diagnostics } from "./Diagnostics";
 const admin = { userId: "test", name: "시험", email: "test@example.com" };

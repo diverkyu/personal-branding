@@ -14,6 +14,7 @@ vi.mock("./actions", () => ({ journalAction: vi.fn(), fieldAction: vi.fn(), sync
 vi.mock("@/data/seo/naver", () => ({ readNaver: vi.fn(async () => null) }));
 vi.mock("@/data/seo/diagnosticOverview", () => ({ diagnosticOverview: vi.fn(async () => ({ issues: [], checkedAt: null, receivedAt: null, pages: 0, recentReports: 0 })) }));
 vi.mock("./naverAction", () => ({ naverAction: vi.fn() }));
+vi.mock("@/data/seo/automation", () => ({ listAutomation: vi.fn(async () => []) }));
 import SeoPage from "./[section]/page";
 import { AdminNav } from "../AdminNav";
 import styles from "../../admin.module.css";
