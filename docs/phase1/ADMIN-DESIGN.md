@@ -1,6 +1,6 @@
 # 어드민 기술 설계
 
-> 문서 버전 **0.73.1** (PRD·CONCEPT·SCREEN-SPEC 등과 같은 세트 버전, [CHANGELOG](CHANGELOG.md)) · 상태: 검토 중
+> 문서 버전 **0.76.0** (PRD·CONCEPT·SCREEN-SPEC 등과 같은 세트 버전, [CHANGELOG](CHANGELOG.md)) · 상태: 검토 중
 
 [SCREEN-SPEC §7](SCREEN-SPEC.md)이 어드민 **화면·필드**를 정했다면, 이 문서는 그것을 **어떻게 만들지**를 정한다. 인증, 권한, 데이터 모델, 편집기, 이미지, 저장·충돌 처리, 구현 순서를 다룬다. 화면 필드와 제약은 SCREEN-SPEC을 따르고 여기서 반복하지 않는다.
 
@@ -866,3 +866,12 @@ Phase 1 범위 밖이던 AI 영상 섹션을 앞당겨 구현하는 계획이다
 ## SEO 관리자 Phase 1/2 (0.73.0)
 
 [SEO-ADMIN.md](SEO-ADMIN.md)의 A-10/ADM-SEO 계약에 따라 seo_sync, seo_journal, seo_fields를 추가한다. 기존 requireAdmin과 data 계층, 활동 기록을 재사용한다. 엔진별 원자적 스냅샷과 DB 임대 잠금으로 마지막 성공 자료를 보존하며 크론은 기존 CRON_SECRET으로 보호한다. 운영 적용 상태는 [인수인계](../operations/2026-11-28-seo-admin-phase12.md)에서 별도 확인한다.
+
+
+## SEO Intelligence 1-4·1-5 (0.76.0 · 2026-11-30)
+
+- ADM-SEO-D: 저장된 보고서를 Page Analysis·Images·Links·Technical·Schema & Sharing·Performance로 분류한다. 현재 값·판정·근거·조치·이전 관찰을 표시하고 통과/개선 권장/문제/미확인으로 필터링한다. 이전 형식의 원문·범위, 미측정 실제 사용자 지표는 미확인으로 남긴다.
+- ADM-SEO-J: 진단 문제를 같은 URL의 기존 일지 또는 새 기술 일지에 연결한다. 수동 메모·상태를 자동으로 덮어쓰지 않는다. 같은 규칙·버전의 완전한 최신 재검사 통과 후 관리자가 해결을 확인한다. 재발은 별도 표시한다.
+- ADM-SEO-N: Naver는 소유확인·사이트맵·수집 요청·원본 성과 자료·마지막 수동 확인일/근거를 표시하고 저장한다. 성과 API 자동 동기화 대기로 표시하지 않는다.
+- ADM-SEO-AUTO: 전용 수신 설정 유무, 주간·배포 후·월간 일정, 최근 12개 실행/부분 실패/중단을 표시한다. 환경 설정이 있다는 이유로 실제 자동화 성공으로 표시하지 않는다.
+- 기존 관리자 인증과 남색·라임 토큰을 유지한다. dev 로그인·TOTP·저장/재조회·390/768/1440 검증 결과와 운영 승인 순서는 [실행 기록](../operations/2026-11-30-seo-analysis-automation.md)에 둔다.

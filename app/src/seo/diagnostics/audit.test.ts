@@ -22,6 +22,16 @@ function fixture(urls = [`${origin}/`, `${origin}/films`], override: Record<stri
 }
 const check = (report: ReturnType<typeof documentReport>, id: string) => report.checks.find(c => c.ruleId === id)!;
 
+test("large multilingual pages retain bounded facts and whole-document ALT checks", () => {
+  const content = `${Array.from({ length: 120 }, () => `<h2>${"가".repeat(500)}</h2><img src="/${"a".repeat(2000)}" alt="${"나".repeat(1000)}">`).join("")}<img src="/missing-alt">`;
+  const snapshot = parseAuditHtml(html("/", content));
+  const report = documentReport(snapshot, { url: `${origin}/`, runId: "bounded", source: "server-html", indexing: true });
+  expect(report.analysis?.page).toMatchObject({ imageCount: 121, imagesTruncated: true, headingsTruncated: true });
+  expect(report.analysis?.page?.images).toHaveLength(20);
+  expect(check(report, "image.alt").summary).toContain("누락 1개");
+  expect(parseDiagnosticReport(JSON.stringify(report), origin)).toEqual(report);
+});
+
 test("full run emits validated per-page reports, explicit coverage and no private content", async () => {
   const opts = fixture();
   const result = await runSiteAudit(opts);
@@ -29,7 +39,8 @@ test("full run emits validated per-page reports, explicit coverage and no privat
   expect(result.coverage).toMatchObject({ discovered: 2, attempted: 2, checked: 2, failed: 0, skipped: 0 });
   expect(new Set(result.diagnostics.map(r => `${r.toolId}:${r.runId}`)).size).toBe(3);
   for (const report of result.diagnostics) expect(parseDiagnosticReport(JSON.stringify(report), origin)).toEqual(report);
-  expect(JSON.stringify(result)).not.toContain("각 페이지 목적");
+  expect(result.diagnostics[1]!.analysis?.page?.description).toContain("각 페이지 목적");
+  expect(JSON.stringify(result)).not.toContain("<html");
   expect(result.notMeasured).toContain("actual-indexing");
   for (const [, options] of opts.fetcher.mock.calls) expect(options).toMatchObject({ redirect: "manual", credentials: "omit" });
 });

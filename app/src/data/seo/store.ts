@@ -6,6 +6,8 @@ import type { AdminSession } from "@/lib/auth/types";
 import { AppError } from "@/lib/errors";
 import { recordAudit } from "@/data/admin/audit";
 import { isUuid } from "@/data/admin/inquiryQuery";
+import { assertLinkedResolution } from "./findingJournal";
+import { diagnosticEnvironment } from "@/seo/diagnostics/import";
 import { SYNC, cleanJournal, safeUrl, FIELD_LABELS, TRANSITIONS, type JournalInput, type JournalStatus, type ContentField, type AutoEngine, type Snapshot } from "@/seo/model";
 
 export async function readSeo(db: AdminDb, admin: AdminSession, scopes: string[]) {
@@ -30,6 +32,7 @@ export async function saveJournal(db: AdminDb, admin: AdminSession, input: Journ
   const [current] = await db.select().from(seoJournal).where(and(eq(seoJournal.id, id), isNull(seoJournal.deletedAt)));
   if (!current) throw new AppError("not_found", "점검 항목을 찾을 수 없습니다.");
   if (status !== current.status && !TRANSITIONS[current.status as JournalStatus].includes(status as JournalStatus)) throw new AppError("validation", "수정 완료 후 재검사를 거쳐 해결 여부를 기록해 주세요.");
+  await assertLinkedResolution(db, id, clean.url, status === "resolved" && current.status !== "resolved", diagnosticEnvironment(process.env), origin);
   const [row] = await db.update(seoJournal).set({ ...clean, status, version: version! + 1, updatedAt: new Date(), updatedBy: admin.userId }).where(and(eq(seoJournal.id, id), eq(seoJournal.version, version!), isNull(seoJournal.deletedAt))).returning();
   if (!row) throw new AppError("validation", "다른 곳에서 먼저 수정했습니다. 새로고침 후 다시 확인해 주세요.");
   await recordAudit(db, admin, { action: "seo.journal.save", targetType: "seo", targetId: id, meta: { status, version: row.version } });

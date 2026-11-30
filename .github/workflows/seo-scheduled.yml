@@ -1,0 +1,85 @@
+name: SEO public diagnostics
+on:
+  schedule:
+    - cron: '17 21 * * 0' # Monday 06:17 KST
+    - cron: '17 0 1 * *' # First day 09:17 KST, previous-month summary
+  deployment_status:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'Public audit or previous-month summary'
+        type: choice
+        options: [manual, monthly]
+        default: manual
+
+permissions:
+  contents: read
+concurrency:
+  group: seo-public-diagnostics
+  cancel-in-progress: false
+
+jobs:
+  public-audit:
+    if: >-
+      vars.SEO_AUTOMATION_ENABLED == 'true' &&
+      (github.event_name != 'workflow_dispatch' || github.ref == 'refs/heads/main') &&
+      (github.event_name != 'deployment_status' ||
+        (github.event.deployment_status.state == 'success' &&
+         github.event.deployment.environment == 'Production' &&
+         github.event.deployment.production_environment == true))
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+      - name: Check deployed revision
+        id: revision
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          DEPLOYED_SHA: ${{ github.event.deployment.sha }}
+        shell: bash
+        run: |
+          if [ "$EVENT_NAME" = deployment_status ] && [ "$DEPLOYED_SHA" != "$(git rev-parse HEAD)" ]; then
+            echo 'run=false' >> "$GITHUB_OUTPUT"
+          else
+            echo 'run=true' >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/setup-node@v4
+        if: steps.revision.outputs.run == 'true'
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+      - run: npm ci
+        if: steps.revision.outputs.run == 'true'
+      - name: Collect and store diagnostics
+        if: steps.revision.outputs.run == 'true'
+        env:
+          SITE_URL: ${{ vars.SEO_SITE_URL }}
+          SEO_DIAGNOSTICS_TOKEN: ${{ secrets.SEO_DIAGNOSTICS_TOKEN }}
+          SEO_MEASUREMENT_CONTEXT: github-ubuntu-mobile-public
+          EVENT_NAME: ${{ github.event_name }}
+          SCHEDULE: ${{ github.event.schedule }}
+          INPUT_MODE: ${{ inputs.mode }}
+        shell: bash
+        run: |
+          mode=manual
+          if [ "$EVENT_NAME" = deployment_status ]; then mode=deployment; fi
+          if [ "$SCHEDULE" = '17 21 * * 0' ]; then mode=weekly; fi
+          if [ "$SCHEDULE" = '17 0 1 * *' ] || [ "$INPUT_MODE" = monthly ]; then mode=monthly; fi
+          npm run seo:scheduled -- "$mode"
+      - uses: actions/upload-artifact@v4
+        if: always() && steps.revision.outputs.run == 'true'
+        with:
+          name: seo-public-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            app/artifacts/seo-scheduled/
+            app/artifacts/seo-audit/
+            app/artifacts/lighthouse/
+          retention-days: 7
+          if-no-files-found: warn

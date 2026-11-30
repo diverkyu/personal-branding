@@ -75,7 +75,9 @@ export async function runSiteAudit(options: Options) {
   const coverage = { discovered: candidates.length, eligible: unique.size, rejected, duplicates, planned: selected.length, attempted: pages.length, checked, failed: pages.length - checked, skipped: unique.size - pages.length };
   const status = !checked ? "failed" : sitemapValid && robots && !rejected && !coverage.failed && !coverage.skipped ? "complete" : "partial";
   addSiteChecks(pages, status === "complete");
-  const diagnostics = [discovery, ...pages.map(page => page.report)].map(report => parseDiagnosticReport(JSON.stringify(report), origin));
+  const diagnostics = [discovery, ...pages.map(page => page.report)].map(report => parseDiagnosticReport(JSON.stringify({ ...report, schemaVersion: 2,
+    analysis: { ...report.analysis, coverage: { status, scope: "sitemap", planned: unique.size, checked, failed: coverage.failed, skipped: coverage.skipped } },
+  }), origin));
   return {
     schemaVersion: 1, runId, ruleSetVersion: RULE_SET_VERSION, source: "server-html", environment: options.environment ?? "operator-cli", targetOrigin: origin,
     startedAt, finishedAt: new Date().toISOString(), status, expectedIndexing: options.indexing, coverage,

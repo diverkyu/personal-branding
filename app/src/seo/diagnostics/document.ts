@@ -1,11 +1,13 @@
 import { publicReportUrl, type DiagnosticCheck, type DiagnosticReport } from "./report";
+import { publicAsset, type PageAnalysis } from "./analysis";
 
-export const RULE_SET_VERSION = "1.2.0";
+export const RULE_SET_VERSION = "1.4.0";
 export interface DocumentSnapshot {
   title: string; description: string; lang: string; h1: number; headingSkips: number;
   canonical: string[]; robots: string; og: Record<string, string>;
   missingAlt: number; emptyAlt: number; jsonBlocks: number; invalidJson: number;
   schemaMissing: number; unlinkedAuthors: number; links: string[]; linksTruncated: boolean;
+  page?: PageAnalysis;
 }
 
 /** Standalone so Playwright can run the same extractor against the rendered document. */
@@ -18,6 +20,7 @@ export function snapshotDocument(doc: Document = document): DocumentSnapshot {
     previous = level;
   }
   const blocks = doc.querySelectorAll('script[type="application/ld+json"]');
+  const schemaTypes = new Set<string>();
   const required: Record<string, string[]> = { Person: ["name", "url"], Article: ["headline", "datePublished", "author"], BlogPosting: ["headline", "datePublished", "author"], VideoObject: ["name", "thumbnailUrl", "uploadDate"], Event: ["name", "startDate", "location"] };
   for (const block of blocks) {
     try {
@@ -31,6 +34,7 @@ export function snapshotDocument(doc: Document = document): DocumentSnapshot {
         const entry = value as Record<string, unknown>;
         if (entry["@graph"]) pending.push(entry["@graph"]);
         const types = Array.isArray(entry["@type"]) ? entry["@type"] : [entry["@type"]];
+        types.filter(t => typeof t === "string").forEach(t => schemaTypes.add(t.slice(0, 100)));
         for (const type of types) for (const field of required[String(type)] ?? []) {
           const fieldValue = entry[field];
           if (fieldValue == null || fieldValue === "" || (Array.isArray(fieldValue) && !fieldValue.length)) schemaMissing++;
@@ -41,6 +45,10 @@ export function snapshotDocument(doc: Document = document): DocumentSnapshot {
     } catch { invalidJson++; }
   }
   const links = Array.from(doc.querySelectorAll<HTMLAnchorElement>("a[href]"));
+  const headings = Array.from(doc.querySelectorAll("h1,h2,h3,h4,h5,h6"));
+  const images = Array.from(doc.querySelectorAll("img"));
+  const plain = (value: string, max = 500) => value.replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, "").trim().slice(0, max);
+  const dimension = (value: string | null) => value && /^\d+$/.test(value) && Number(value) <= 1_000_000 ? Number(value) : null;
   return {
     title: doc.title.trim(), description: meta("description").trim(), lang: doc.documentElement.lang,
     h1: doc.querySelectorAll("h1").length, headingSkips,
@@ -49,6 +57,14 @@ export function snapshotDocument(doc: Document = document): DocumentSnapshot {
     missingAlt: doc.querySelectorAll("img:not([alt])").length, emptyAlt: doc.querySelectorAll('img[alt=""]').length,
     jsonBlocks: blocks.length, invalidJson, schemaMissing, unlinkedAuthors,
     links: links.slice(0, 2000).map(el => el.getAttribute("href") || ""), linksTruncated: links.length > 2000,
+    page: {
+      title: plain(doc.title), description: plain(meta("description")), language: plain(doc.documentElement.lang, 40), canonical: plain(doc.querySelector('link[rel="canonical"]')?.getAttribute("href") ?? ""), robots: plain(meta("robots")),
+      headings: headings.slice(0, 40).map(el => ({ level: Number(el.tagName[1]), text: plain(el.textContent ?? "", 200) })),
+      images: images.slice(0, 20).map(el => ({ src: plain(el.getAttribute("src") ?? "", 2048), alt: el.hasAttribute("alt") ? plain(el.getAttribute("alt") ?? "", 200) : null, width: dimension(el.getAttribute("width")), height: dimension(el.getAttribute("height")), loading: plain(el.getAttribute("loading") ?? "미지정", 40) })),
+      imageCount: images.length, headingsTruncated: headings.length > 40, imagesTruncated: images.length > 20,
+      links: { total: links.length, unique: new Set(links.map(el => el.getAttribute("href"))).size, truncated: links.length > 2000 },
+      sharing: { title: plain(meta("og:title")), description: plain(meta("og:description")), image: plain(meta("og:image"), 2048) }, schemaTypes: [...schemaTypes].sort().slice(0, 50),
+    },
   };
 }
 
@@ -78,7 +94,10 @@ export function documentChecks(snapshot: DocumentSnapshot, url: string, indexing
 }
 
 export function documentReport(snapshot: DocumentSnapshot, options: { url: string; runId: string; source: "server-html" | "rendered-dom"; indexing: boolean; checkedAt?: string; xRobots?: string }): DiagnosticReport {
-  return { schemaVersion: 1, toolId: `site-seo-${options.source}`, runId: options.runId, checkedAt: options.checkedAt ?? new Date().toISOString(), targetUrl: options.url, source: options.source, ruleSetVersion: RULE_SET_VERSION, checks: documentChecks(snapshot, options.url, options.indexing, options.xRobots) };
+  const page = snapshot.page;
+  return { schemaVersion: 2, toolId: `site-seo-${options.source}`, runId: options.runId, checkedAt: options.checkedAt ?? new Date().toISOString(), targetUrl: options.url, source: options.source, ruleSetVersion: RULE_SET_VERSION, checks: documentChecks(snapshot, options.url, options.indexing, options.xRobots),
+    ...(page ? { analysis: { page: { ...page, images: page.images.map(i => ({ ...i, src: publicAsset(i.src, options.url) })), sharing: { ...page.sharing, image: publicAsset(page.sharing.image, options.url) } } } } : {}),
+  };
 }
 
 export interface PageObservation { report: DiagnosticReport; snapshot: DocumentSnapshot | null; status: number | null }

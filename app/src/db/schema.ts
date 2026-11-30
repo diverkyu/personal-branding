@@ -5,6 +5,7 @@
  */
 import { sql } from "drizzle-orm";
 import type { Snapshot } from "@/seo/model";
+import type { Analysis } from "@/seo/diagnostics/analysis";
 import { boolean, check, date, index, integer, jsonb, pgTable, text, timestamp, unique, uniqueIndex, uuid } from "drizzle-orm/pg-core";
 
 /** Imported observations are separate from search performance and human journal decisions. */
@@ -17,9 +18,10 @@ export const seoDiagnosticRuns = pgTable("seo_diagnostic_runs", {
   receivedAt: timestamp("received_at", { withTimezone: true }).defaultNow().notNull(),
   receivedBy: text("received_by").notNull(), checkCount: integer("check_count").notNull(),
   coverage: text("coverage").notNull().default("unknown"),
+  analysis: jsonb("analysis").$type<Analysis>(),
 }, t => [unique("seo_diagnostic_run_key").on(t.site, t.environment, t.toolId, t.runId),
   check("seo_diagnostic_environment", sql`${t.environment} in ('production','preview','local')`),
-  check("seo_diagnostic_coverage", sql`${t.coverage} = 'unknown'`),
+  check("seo_diagnostic_coverage", sql`${t.coverage} in ('unknown','complete','partial','failed')`),
   index("seo_diagnostic_received").on(t.site, t.environment, t.receivedAt)]);
 
 export const seoFindings = pgTable("seo_findings", {
@@ -58,7 +60,40 @@ export const seoJournal = pgTable("seo_journal", {
   clicks: jsonb("clicks").$type<number>(), impressions: jsonb("impressions").$type<number>(),
   updatedBy: text("updated_by").notNull(), updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
   deletedAt: timestamp("deleted_at", { withTimezone: true }),
-}, t => [check("seo_journal_engine", sql`${t.engine} in ('google','bing','naver')`), check("seo_journal_status", sql`${t.status} in ('needed','fixed','retest','resolved','further')`), index("seo_journal_updated").on(t.updatedAt)]);
+}, t => [check("seo_journal_engine", sql`${t.engine} in ('google','bing','naver','technical')`), check("seo_journal_status", sql`${t.status} in ('needed','fixed','retest','resolved','further')`), index("seo_journal_updated").on(t.updatedAt)]);
+
+export const seoFindingJournalLinks = pgTable("seo_finding_journal_links", {
+  fingerprint: text("fingerprint").primaryKey().references(() => seoFindings.fingerprint),
+  journalId: uuid("journal_id").notNull().references(() => seoJournal.id),
+  observationId: uuid("observation_id").notNull().references(() => seoFindingObservations.id),
+  linkedAt: timestamp("linked_at", { withTimezone: true }).defaultNow().notNull(), linkedBy: text("linked_by").notNull(),
+}, t => [index("seo_finding_journal").on(t.journalId)]);
+
+/** Manual console observations, not a simulated Naver API connection. */
+export const seoNaverChecks = pgTable("seo_naver_checks", {
+  scope: text("scope").primaryKey(), observedOn: date("observed_on").notNull(),
+  registration: text("registration").notNull(), sitemap: text("sitemap").notNull(),
+  collection: text("collection").notNull(), performance: text("performance").notNull(),
+  note: text("note").notNull().default(""), version: integer("version").notNull().default(1),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(), updatedBy: text("updated_by").notNull(),
+}, t => [check("seo_naver_registration", sql`${t.registration} in ('confirmed','missing','unknown')`),
+  check("seo_naver_sitemap", sql`${t.sitemap} in ('submitted','missing','unknown')`),
+  check("seo_naver_collection", sql`${t.collection} in ('requested','unknown')`),
+  check("seo_naver_performance", sql`${t.performance} in ('available','empty','unknown')`)]);
+
+/** Bounded CI runs. A missing finish remains visible as interrupted, never successful. */
+export const seoDiagnosticJobs = pgTable("seo_diagnostic_jobs", {
+  id: uuid("id").defaultRandom().primaryKey(), site: text("site").notNull(), environment: text("environment").notNull(),
+  executionId: text("execution_id").notNull(), trigger: text("trigger").notNull(),
+  status: text("status").notNull().default("running"), startedAt: timestamp("started_at", { withTimezone: true }).defaultNow().notNull(),
+  finishedAt: timestamp("finished_at", { withTimezone: true }), digest: text("digest"),
+  reports: integer("reports").notNull().default(0), errorCode: text("error_code"),
+}, t => [unique("seo_job_execution").on(t.site,t.environment,t.executionId),
+  uniqueIndex("seo_job_running_key").on(t.site,t.environment).where(sql`${t.status} = 'running'`),
+  check("seo_job_status", sql`${t.status} in ('running','complete','partial','failed')`),
+  check("seo_job_trigger", sql`${t.trigger} in ('weekly','deployment','manual')`),
+  check("seo_job_environment", sql`${t.environment} in ('production','preview','local')`),
+  index("seo_job_started").on(t.site,t.environment,t.startedAt)]);
 
 export const seoFields = pgTable("seo_fields", {
   path: text("path").primaryKey(), field: text("field").notNull(), updatedBy: text("updated_by").notNull(),

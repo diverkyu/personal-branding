@@ -4,6 +4,8 @@
 
 ## 후속 통합 현황
 
+**1-4·1-5 (2026-11-30):** 사용자 연속 진행 요청으로 같은 PR에서 Page Analysis, 진단-일지 연결, Naver 수동 상태 및 자동 실행/수신을 구현한다. 계약 v2는 bounded `analysis`(page/lab/coverage)만 추가하며 v1 읽기·기존 digest를 보존한다. 0011·0012를 추가하고 0009/0010은 수정하지 않는다. 기존 성과 크론과 별도 전용 토큰을 쓰는 진단 API/Actions만 연결한다. [상세 경계·검증·배포 순서](../operations/2026-11-30-seo-analysis-automation.md).
+
 **1-3 구현 (2026-11-29, dev 검증 단계):** #80 병합 `d4e9b16`에서 진단 가져오기·저장/조회를 추가했다. `seo/diagnostics/import.ts`가 파일 상한/정규화를 담당하고 `data/seo/diagnostics.ts`가 CMS 공개 범위 대조, 원자 저장·중복 처리·조회, `diagnosticActions.ts`가 기존 인증을 담당한다. 새 0010은 진단 테이블 3개만 추가한다. 서비스 API/크론과 일지 자동 연결은 추가하지 않는다. 아래 최초 "미구현" 설명은 역사적 기준점이며 현재 계약은 [SEO-ADMIN 1-3](SEO-ADMIN.md#진단-보고서-가져오기--intelligence-1-3-0750)과 [실행 기록](../operations/2026-11-29-seo-diagnostic-storage.md)을 따른다.
 
 **운영 반영 완료 (2026-11-28):** PR #78 병합 main `671fed2`의 Production Ready 및 운영 0009 적용(10/10)을 확인했다. SEO 6개 화면과 기존 콘텐츠·설정 읽기가 정상이다. Google/Bing 성과 API는 미연동이며 자동 진단 보고서 수신은 아직 구현 전이다. [운영 조치·검증·후속 순서](../operations/2026-11-28-seo-admin-production.md).

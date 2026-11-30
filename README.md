@@ -10,9 +10,13 @@
 
 ## SEO 어드민 통합 (2026-11-29)
 
-[SEO Intelligence 1-1 운영 반영](docs/operations/2026-11-28-seo-admin-production.md): PR #78의 운영 배포와 운영 DB 0009 적용을 확인했으며, 6개 SEO 화면이 정상적으로 열립니다. [dev 일지·로그인 검증](docs/operations/2026-11-28-seo-admin-integration.md)과 운영 읽기 검증을 구분합니다. Google/Bing 성과 API는 미연동입니다. [후속 구현 순서](docs/phase1/SEO-INTELLIGENCE.md)는 진단 보고서 → 저장 → 일지 연결 → 정기 자동화입니다.
+[SEO Intelligence 1-1 운영 반영](docs/operations/2026-11-28-seo-admin-production.md): PR #78의 운영 배포와 운영 DB 0009 적용을 확인했으며, 6개 SEO 화면이 정상적으로 열립니다. [dev 일지·로그인 검증](docs/operations/2026-11-28-seo-admin-integration.md)과 운영 읽기 검증을 구분합니다. 당시 Google/Bing 성과 API는 미연동이었으며, [11/30 실제 운영 수집·저장 검증](docs/operations/2026-11-30-search-api-production.md)을 완료했습니다. [후속 구현 순서](docs/phase1/SEO-INTELLIGENCE.md)는 진단 보고서 → 저장 → 일지 연결 → 정기 자동화입니다.
 
-[1-2 검사 계약 통합](docs/operations/2026-11-29-seo-diagnostic-contract.md): 서버 HTML·렌더링 DOM·Lighthouse의 공통 JSON 출력과 출처/범위 검증을 구현했습니다. [1-3 진단 가져오기·저장/조회](docs/operations/2026-11-29-seo-diagnostic-storage.md)는 dev 검증 후 PR #81로 병합됐습니다. [운영 반영 기록](docs/operations/2026-11-29-seo-diagnostic-production.md): 운영 배포 Ready, DB 0010 적용 및 개발·운영 이력 11/11, 공개 URL 14개 정상 응답을 확인했습니다. 운영 로그인 상태의 가져오기·조회 화면 조작은 미검증입니다. 다음 구현은 1-4 일지·대시보드 연결입니다.
+[1-2 검사 계약 통합](docs/operations/2026-11-29-seo-diagnostic-contract.md): 서버 HTML·렌더링 DOM·Lighthouse의 공통 JSON 출력과 출처/범위 검증을 구현했습니다. [1-3 진단 가져오기·저장/조회](docs/operations/2026-11-29-seo-diagnostic-storage.md)는 dev 검증 후 PR #81로 병합됐습니다. [운영 반영 기록](docs/operations/2026-11-29-seo-diagnostic-production.md): 운영 배포 Ready, DB 0010 적용 및 개발·운영 이력 11/11, 공개 URL 14개 정상 응답을 확인했습니다. 운영 로그인 상태의 가져오기·조회 화면 조작은 미검증입니다. 후속 1-4·1-5 구현 상태는 아래 기록을 따릅니다.
+
+## SEO Page Analysis와 정기 검사 (2026-11-30, 운영 반영 대기)
+
+1-4·1-5에 항목별 분석, 진단·일지 연결, 네이버 수동 확인 상태, 주간·배포 후 검사와 전용 인증 자동 저장을 추가했습니다. [검증 및 운영 반영 순서](docs/operations/2026-11-30-seo-analysis-automation.md)를 따라 마이그레이션과 설정을 확인한 뒤 활성화합니다. PR 병합만으로 실제 스케줄 수신 성공을 뜻하지 않습니다.
 
 ## 전체 페이지 SEO 보완 (2026-11-28)
 
@@ -175,4 +179,4 @@ npm run dev        # 저장소 루트에서 시안 실행 (http://127.0.0.1:5173
 
 ## SEO 통합 관리자 (Phase 1/2, 로컬 구현)
 
-6개 관리 메뉴, 점검 일지, Google/Bing 성과 수집 코드와 네이버 수동 기록을 추가했습니다. 운영 배포·DB 적용은 완료했고, 실제 Google/Bing API 연결은 남아 있습니다. [설계 및 검증 기준](docs/phase1/SEO-ADMIN.md) · [운영 검증 기록](docs/operations/2026-11-28-seo-admin-production.md).
+6개 관리 메뉴, 점검 일지, Google/Bing 성과 수집 코드와 네이버 수동 기록을 추가했습니다. 운영 배포·DB 적용은 완료했고, Google/Bing API의 실제 운영 수집·저장도 [11/30 검증](docs/operations/2026-11-30-search-api-production.md)을 완료했습니다. [설계 및 검증 기준](docs/phase1/SEO-ADMIN.md) · [운영 검증 기록](docs/operations/2026-11-28-seo-admin-production.md).

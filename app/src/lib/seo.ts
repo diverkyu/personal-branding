@@ -55,8 +55,10 @@ export function verificationOf(env: Record<string, string | undefined>, settings
   const google = pick("seo.verify.google", "GOOGLE_SITE_VERIFICATION");
   const naver = pick("seo.verify.naver", "NAVER_SITE_VERIFICATION");
   const bing = pick("seo.verify.bing", "BING_SITE_VERIFICATION");
-  const other: Record<string, string> = {};
+  const collaborator = pick("seo.verify.naver.collaborator", "NAVER_COLLABORATOR_VERIFICATION");
+  const other: Record<string, string | string[]> = {};
   if (naver) other["naver-site-verification"] = naver;
+  if (collaborator) other["naver-site-verification"] = [...new Set([naver, collaborator].filter(Boolean) as string[])];
   if (bing) other["msvalidate.01"] = bing;
   if (!google && Object.keys(other).length === 0) return undefined;
   return { ...(google ? { google } : {}), ...(Object.keys(other).length > 0 ? { other } : {}) };
