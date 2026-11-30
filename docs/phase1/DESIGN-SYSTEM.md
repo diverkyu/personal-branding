@@ -2,7 +2,7 @@
 
 | 문서 버전 | 최종 수정 | 상태 | 작성 |
 | --- | --- | --- | --- |
-| **0.70.0** | 2026-11-25 | 초안 (규강 검토 전) | 규강 + Claude |
+| **0.76.1** | 2026-11-30 | 초안 (규강 검토 전) | 규강 + Claude + Codex |
 
 변경 이력: [CHANGELOG.md](CHANGELOG.md) · 짝 문서: [CONCEPT.md](CONCEPT.md) · 화면 시안: [mockup/](mockup/README.md) · 시각 보기: 캔버스의 "디자인 시스템" 보드
 
@@ -124,7 +124,7 @@
 | 컴포넌트 | 구성 | 사용처 |
 | --- | --- | --- |
 | `StoryCard` | 썸네일(높이 240) → 날짜 → 제목 → 요약 | 홈, Story 목록 |
-| `StoryFeatured` | 좌 이미지 + 우 텍스트(제목, 요약, 읽기 ↗) | Story 최신 글 |
+| `StoryFeatured` | 좌 이미지 + 우 텍스트(제목, 요약). `StoryCard featured`로 구현. 홈의 `featured="desktop"`은 1001px 이상에서만 16:9 이미지·소개를 나란히 배치하며 작은 화면은 일반 카드 유지 | Story 최신 글, 홈에 글이 1건일 때 |
 | `TourCard` | `StatusBadge` + 투어명 + 일정·장소·정원 + 버튼 | 홈, Freediving. 변형: 큰 카드(좌 이미지), 홈 요약 카드 |
 | `TourArchiveCard` | 썸네일(높이 200) → 상태 문구 → 제목 | 지난 투어 |
 | `EquipmentCard` | 썸네일 → 카테고리 → 장비명 → 추천 이유 → 행동 버튼 | 행동 변형: `구매처 보기 ↗` / `문의하기` / 없음 / 제휴 고지 추가 |

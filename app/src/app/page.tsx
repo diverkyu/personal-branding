@@ -103,10 +103,10 @@ export default async function HomePage() {
           <p className={pages.empty}>아직 올린 글이 없습니다. 곧 첫 이야기를 올리겠습니다.</p>
         ) : (
           <>
-            <ul className={pages.grid3} style={{ listStyle: "none", padding: 0 }}>
+            <ul className={styles.storyGrid} data-count={stories.length}>
               {stories.map((s) => (
                 <li key={s.slug}>
-                  <StoryCard {...storyCard(s)} />
+                  <StoryCard {...storyCard(s)} featured={stories.length === 1 ? "desktop" : false} />
                 </li>
               ))}
             </ul>

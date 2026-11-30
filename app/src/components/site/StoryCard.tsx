@@ -18,8 +18,8 @@ interface StoryCardProps extends StoryCardData {
   /** 제목 수준. 화면의 위 제목이 h1 이면 2, h2 이면 3 (제목 단계를 건너뛰지 않는다) */
   headingLevel?: 2 | 3;
   surface?: Surface;
-  /** 큰 카드(좌 이미지 + 우 텍스트). Story 목록의 최신 글에 쓴다 */
-  featured?: boolean;
+  /** 큰 카드. true는 Story 목록, desktop은 홈의 한 글(모바일은 일반 카드 유지). */
+  featured?: boolean | "desktop";
   className?: string;
 }
 
@@ -32,7 +32,7 @@ export function StoryCard({ href, title, summary, dateLabel, image, thumbVariant
   return (
     <article className={cx(styles.card, className)} data-surface={surface} data-featured={featured || undefined}>
       <div className={styles.media}>
-        <Thumb height={featured ? 380 : 240} src={image?.src} alt={image?.alt} variant={thumbVariant} />
+        <Thumb height={featured === "desktop" ? "var(--story-thumb-height, 240px)" : featured ? 380 : 240} src={image?.src} alt={image?.alt} variant={thumbVariant} />
       </div>
       <div className={styles.body}>
         <p className={styles.date}>{dateLabel}</p>
