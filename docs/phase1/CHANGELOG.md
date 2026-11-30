@@ -1,5 +1,11 @@
 # Phase 1 문서 변경 이력
 
+## 0.76.1 · 2026-11-30 · SEO 운영 수신 검증·배포 이벤트 보정
+
+- PR #84 운영 배포, Naver 수동 기록·Lucia 소유확인, 실제 v2 보고서 20개 자동 수신 및 월간 집계 경로 확인.
+- ADM-SEO-AUTO: 관측된 Vercel 환경 이름·bot 생성자/발신자·최신 main SHA를 비밀 전달 전에 확인. Preview/다른 프로젝트/오래된 배포는 거부. 기존 고정 origin과 주간·월간 일정 유지.
+- [운영 결과와 미검증 항목](../operations/2026-11-30-seo-analysis-production.md). 배포 후 실제 자동 검사는 후속 PR 병합 후 확인한다.
+
 ## 0.76.0 · 2026-11-30 · SEO Intelligence 1-4·1-5
 
 - ADM-SEO-D: Page Analysis, 공개 사실·Lighthouse 세부 지표, 출처·필터·이력, 기술 상태 요약, 기존 일지 연결·재검사 후 사람의 해결 확인.
