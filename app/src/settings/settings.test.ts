@@ -92,6 +92,18 @@ describe("설정 규칙", () => {
 });
 
 describe("설정 저장 (PGlite)", () => {
+  it("기존 계정을 보존하면서 추가 소셜을 저장하고 선택한 슬롯만 제거한다", async () => {
+    const keys = ["social.instagram", "social.instagram2", "social.instagram3", "social.facebook", "social.linkedin"];
+    const values = ["https://instagram.com/example.one", "https://instagram.com/example.two", "https://instagram.com/example.three", "https://facebook.com/example", "https://linkedin.com/in/example"];
+    expect(await saveSettings(db, admin, keys.map((key, i) => ({ key, value: values[i]!, version: 0 })), { confirmBrandCore: false })).toEqual({ ok: true, changed: 5 });
+    const saved = await loadSettings(db);
+    keys.forEach((key, i) => expect(saved[key]).toBe(values[i]));
+    expect(await saveSettings(db, admin, [{ key: keys[1]!, value: "", version: 1 }], { confirmBrandCore: false })).toEqual({ ok: true, changed: 1 });
+    const removed = await loadSettings(db);
+    expect(removed[keys[1]!]).toBe("");
+    expect(removed[keys[0]!]).toBe(values[0]);
+    expect(removed[keys[2]!]).toBe(values[2]);
+  });
   it("바꾼 값만 저장하고(기본값과 같은 입력은 바뀐 것이 아님), 읽으면 기본값과 합쳐진다", async () => {
     const result = await saveSettings(db, admin, [{ key: "contact.email", value: "hello@kyu.example", version: 0 }, { key: "footer.owner", value: "KYU · 이동규", version: 0 }], { confirmBrandCore: false });
     expect(result).toEqual({ ok: true, changed: 1 });

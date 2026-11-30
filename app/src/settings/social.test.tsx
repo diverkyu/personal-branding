@@ -48,11 +48,24 @@ describe("연락처 묶음", () => {
     const social = socialLinksOf(resolveSettings({ "social.instagram": "https://www.instagram.com/kyu.test" }));
     const contact = renderToStaticMarkup(<ContactSection {...contactPropsOf(defaultSettings())} social={social} />);
     expect(contact).toContain('href="https://www.instagram.com/kyu.test"');
-    expect(contact).toContain('aria-label="인스타그램 (새 탭)"');
+    expect(contact).toContain('aria-label="인스타그램 @kyu.test (새 탭)"');
+    expect(contact).toContain('<span>@kyu.test</span>');
     expect(contact).toContain('target="_blank"');
     expect(contact).toContain('rel="noopener noreferrer"');
     expect(contact).not.toContain("유튜브");
-    expect(renderToStaticMarkup(<SiteFooter year={2026} social={social} />)).toContain('aria-label="인스타그램 (새 탭)"');
+    expect(renderToStaticMarkup(<SiteFooter year={2026} social={social} />)).toContain('aria-label="인스타그램 @kyu.test (새 탭)"');
     expect(renderToStaticMarkup(<ContactSection />)).not.toContain('aria-label="SNS"');
+  });
+  it("3개 계정을 구분하고 선택적 소셜을 포함하며 빈 슬롯·중복 계정은 숨긴다", () => {
+    const s = resolveSettings({ "social.instagram": "https://instagram.com/example.dive/", "social.instagram2": "https://www.instagram.com/example.film/?igsh=x", "social.instagram3": "https://instagram.com/example.life", "social.facebook": "https://www.facebook.com/example", "social.linkedin": "https://www.linkedin.com/in/example" });
+    expect(socialLinksOf(s).map((link) => link.displayName)).toEqual(["@example.dive", "@example.film", "@example.life", "페이스북", "링크드인"]);
+    s["social.instagram2"] = "https://instagram.com/EXAMPLE.DIVE/";
+    s["social.instagram3"] = "";
+    expect(socialLinksOf(s).filter((link) => link.kind === "instagram")).toHaveLength(1);
+    expect(validateSetting(insta, "https://instagram.com/reel/abc").ok).toBe(false);
+    for (const key of ["social.facebook", "social.linkedin"]) {
+      expect(validateSetting(SETTINGS_BY_KEY[key]!, "https://evil.example/profile").ok).toBe(false);
+      expect(validateSetting(SETTINGS_BY_KEY[key]!, "javascript:alert(1)").ok).toBe(false);
+    }
   });
 });
