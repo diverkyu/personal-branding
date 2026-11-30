@@ -18,6 +18,7 @@ vi.mock("@/data/seo/automation", () => ({ listAutomation: vi.fn(async () => []) 
 import SeoPage from "./[section]/page";
 import { AdminNav } from "../AdminNav";
 import styles from "../../admin.module.css";
+import tabStyles from "../AdminTabs.module.css";
 import { readSeo } from "@/data/seo/store";
 import { connection } from "@/data/seo/providers";
 import { dateRange, SECTIONS } from "@/seo/model";
@@ -27,6 +28,7 @@ function capture(html: string, name: string) {
   mkdirSync(output, { recursive: true });
   let css = readFileSync(path.resolve("src/app/admin/admin.module.css"), "utf8");
   css = css.replace(/\.([a-zA-Z][\w-]*)/g, (match, key: string) => styles[key] ? `.${styles[key]}` : match);
+  css += readFileSync(path.resolve("src/app/admin/(console)/AdminTabs.module.css"), "utf8").replace(/\.([a-zA-Z][\w-]*)/g, (match, key: string) => tabStyles[key] ? `.${tabStyles[key]}` : match);
   const tokens = readFileSync(path.resolve("src/styles/tokens.css"), "utf8");
   const globals = readFileSync(path.resolve("src/app/globals.css"), "utf8").replace(/^@import[^;]+;/gm, "");
   writeFileSync(path.join(output, `${name}.html`), `<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SEO UI 격리 검증</title><style>${tokens}\n${globals}\n${css}</style><body>${html}</body></html>`);

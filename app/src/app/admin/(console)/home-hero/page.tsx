@@ -32,6 +32,7 @@ export default async function HomeHeroAdminPage({ searchParams }: { searchParams
   const draftLabel = view.hasDraft ? `${editableSelection(view.state).candidates.length}장 후보 · ${editableSelection(view.state).rotate ? "자동 전환" : "고정"}` : null;
   return (
     <>
+      <p className={styles.note}><Link href="/admin/settings#g-home">사이트 설정 › Home</Link></p>
       <h1 className={styles.h1}>홈 히어로 이미지</h1>
       <p className={styles.note}>
         <Link href="/" className={styles.linkButton} target="_blank" rel="noopener noreferrer">

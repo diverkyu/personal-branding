@@ -31,6 +31,7 @@ export default async function AboutAdminPage({ searchParams }: { searchParams: S
   const done = DONE[one(params.done)];
   return (
     <>
+      <p className={styles.note}><Link href="/admin/settings#g-about">사이트 설정 › About</Link></p>
       <h1 className={styles.h1}>About</h1>
       <p className={styles.note}>
         <Link href="/about" className={styles.linkButton} target="_blank" rel="noopener noreferrer">

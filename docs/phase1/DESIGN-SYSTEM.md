@@ -2,7 +2,7 @@
 
 | 문서 버전 | 최종 수정 | 상태 | 작성 |
 | --- | --- | --- | --- |
-| **0.80.0** | 2026-12-01 | 초안 (규강 검토 전) | 규강 + Claude + Codex |
+| **0.82.0** | 2026-12-01 | 초안 (규강 검토 전) | 규강 + Claude + Codex |
 
 변경 이력: [CHANGELOG.md](CHANGELOG.md) · 짝 문서: [CONCEPT.md](CONCEPT.md) · 화면 시안: [mockup/](mockup/README.md) · 시각 보기: 캔버스의 "디자인 시스템" 보드
 
@@ -146,7 +146,8 @@
 
 | 컴포넌트 | 설명 |
 | --- | --- |
-| `AdminSidebar` | 폭 240, navy 배경, 현재 메뉴는 라임 채움 |
+| `AdminSidebar` | 구현 폭 220, navy 배경, 현재 메뉴는 라임 채움. 모바일은 현재 위치를 표시하는 접기 메뉴(0.82.0) |
+| 어드민 내부 탭 | 기존 navy/paper/line/lime/focus 토큰과 각진 버튼 사용. 최소 44px, 선택은 남색 채움·굵기·라임 하단 선. 모바일 2열로 모든 선택지 노출. SEO는 링크, 설정은 ARIA 패널 전환 |
 | `StatCard` | 라벨 + 큰 숫자 (흰 카드, 연한 테두리) |
 | `DataTable` | 헤더 12px 회색, 행 구분선, 상태는 `StatusBadge` |
 | `EditorPanel` | 툴바 + 본문 + 저장·발행 버튼 |
