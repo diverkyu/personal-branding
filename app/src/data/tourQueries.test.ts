@@ -1,4 +1,9 @@
 import { PGlite } from "@electric-sql/pglite";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { TourCard } from "@/components/site/TourCard";
+import { TourArchiveCard } from "@/components/site/TourArchiveCard";
+import { tourArchiveCard, tourCard } from "@/components/site/mappers";
 import path from "node:path";
 import { eq } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/pglite";
@@ -133,6 +138,35 @@ describe("상태 계산과 정렬", () => {
 });
 
 describe("내용", () => {
+  it("목록에서 공개 갤러리 순서의 첫 사진을 카드까지 전달하고, 삭제하면 다음 사진 또는 기본 배경으로 돌아간다", async () => {
+    const second = await createMedia(db, admin, { storage: "local", storageKey: "media/2026/11/second.webp", url: "/media-dev/second.webp", bytes: 1000, width: 800, height: 600, alt: "두 번째 사진" });
+    const first = await createMedia(db, admin, { storage: "local", storageKey: "media/2026/11/first.webp", url: "/media-dev/first.webp", bytes: 1000, width: 800, height: 600, alt: "첫 번째 바다 사진" });
+    await put("cover", { f: { gallery: [{ mediaId: first.id, caption: "" }, { mediaId: second.id, caption: "" }] }, draft: { fields: fields({ gallery: [{ mediaId: second.id, caption: "수정 중" }] }) } });
+    await put("no-cover");
+    const list = await queryLiveTours(db, NOW);
+    const tour = list.find((t) => t.slug === "cover")!;
+    expect(tour.cover).toEqual({ src: "/media-dev/first.webp", alt: "첫 번째 바다 사진" });
+    expect(tour.cover).toEqual((await queryLiveTour(db, "cover", NOW))?.cover);
+    expect(list.find((t) => t.slug === "no-cover")?.cover).toBeUndefined();
+    for (const card of [createElement(TourCard, { ...tourCard(tour), split: true }), createElement(TourArchiveCard, tourArchiveCard(tour))]) {
+      const html = renderToStaticMarkup(card);
+      expect(html).toContain('src="/media-dev/first.webp"');
+      expect(html).toContain('alt="첫 번째 바다 사진"');
+      expect(html).not.toContain("data-placeholder");
+      expect(html).not.toContain("second.webp");
+    }
+    await db.update(media).set({ deletedAt: new Date() }).where(eq(media.id, first.id));
+    const fallback = (await queryLiveTours(db, NOW)).find((t) => t.slug === "cover")!;
+    expect(fallback.cover).toEqual({ src: "/media-dev/second.webp", alt: "두 번째 사진" });
+    expect(fallback.cover).toEqual((await queryLiveTour(db, "cover", NOW))?.cover);
+    await db.update(media).set({ deletedAt: new Date() }).where(eq(media.id, second.id));
+    const empty = (await queryLiveTours(db, NOW)).find((t) => t.slug === "cover")!;
+    expect(empty.cover).toBeUndefined();
+    const html = renderToStaticMarkup(createElement(TourCard, { ...tourCard(empty), split: true }));
+    expect(html).not.toContain("<img");
+    expect(html).toContain("data-placeholder");
+  });
+
   it("요약이 비면 소개 앞부분을 쓰고, 있으면 그대로 쓴다", async () => {
     await put("no-summary", { summary: "" });
     await put("with-summary", { summary: "직접 쓴 요약" });
