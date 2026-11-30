@@ -24,11 +24,12 @@ export function tourCard(t: Tour): TourCardData {
     place: t.place,
     capacityLabel: t.capacity ? `${t.capacity}명` : undefined,
     thumbVariant: t.thumbVariant,
+    image: t.cover,
   };
 }
 
 export function tourArchiveCard(t: Tour): TourArchiveCardData {
-  return { href: tourHref(t), title: t.title, extras: t.extras, thumbVariant: t.thumbVariant };
+  return { href: tourHref(t), title: t.title, extras: t.extras, thumbVariant: t.thumbVariant, image: t.cover };
 }
 
 export function equipmentCard(e: Equipment & { cover?: { src: string; alt: string } }): EquipmentCardData {
