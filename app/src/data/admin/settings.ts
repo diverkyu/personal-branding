@@ -31,7 +31,7 @@ export async function listStoredSettings(db: AdminDb, admin: AdminSession): Prom
 export async function saveSettings(db: AdminDb, admin: AdminSession, inputs: SettingInput[], options: { confirmBrandCore: boolean }): Promise<SaveSettingsResult> {
   const stored = await listStoredSettings(db, admin);
   const errors: Record<string, string> = {};
-  const pending: { key: string; value: string; version: number; had: boolean }[] = [];
+  const pending: { key: string; value: string; version: number; had: boolean; keepEmpty: boolean }[] = [];
 
   for (const input of inputs) {
     const def = SETTINGS_BY_KEY[input.key];
@@ -42,14 +42,15 @@ export async function saveSettings(db: AdminDb, admin: AdminSession, inputs: Set
       continue;
     }
     const current = stored[input.key];
-    const currentValue = current?.value ?? "";
+    const keepEmpty = def.emptyBehavior === "hide";
+    const currentValue = current?.value ?? (keepEmpty ? def.default : "");
     if (checked.value === currentValue) continue; // 바뀐 것이 없다
     if (!current && checked.value === def.default) continue; // 저장된 값이 없을 때 기본값과 같은 입력은 바뀐 것이 아니다
     if (def.brandCore && !options.confirmBrandCore) {
       errors[input.key] = "브랜드 핵심 문구를 바꾸려면 확인 상자를 선택해 주세요.";
       continue;
     }
-    pending.push({ key: input.key, value: checked.value, version: input.version, had: Boolean(current) });
+    pending.push({ key: input.key, value: checked.value, version: input.version, had: Boolean(current), keepEmpty });
   }
   if (Object.keys(errors).length > 0) return { ok: false, errors };
 
@@ -62,7 +63,7 @@ export async function saveSettings(db: AdminDb, admin: AdminSession, inputs: Set
       conflicts[item.key] = "다른 곳에서 먼저 저장했습니다. 새로고침한 뒤 다시 확인해 주세요.";
       continue;
     }
-    if (item.value === "") {
+    if (item.value === "" && !item.keepEmpty) {
       const removed = await db.delete(siteSettings).where(and(eq(siteSettings.key, item.key), eq(siteSettings.version, item.version))).returning({ key: siteSettings.key });
       if (removed.length === 0) {
         conflicts[item.key] = "다른 곳에서 먼저 저장했습니다. 새로고침한 뒤 다시 확인해 주세요.";
@@ -87,7 +88,7 @@ export async function saveSettings(db: AdminDb, admin: AdminSession, inputs: Set
     }
     changed += 1;
     // 설정 값은 기록하지 않는다 (연락처 같은 값이 섞일 수 있다). 무엇을 바꿨는지만 남긴다
-    await recordAudit(db, admin, { action: "settings.update", targetType: "setting", targetId: item.key, meta: { reset: item.value === "" } });
+    await recordAudit(db, admin, { action: "settings.update", targetType: "setting", targetId: item.key, meta: { reset: item.value === "" && !item.keepEmpty } });
   }
   if (Object.keys(conflicts).length > 0) return { ok: false, errors: conflicts, conflict: true };
   return { ok: true, changed };

@@ -24,6 +24,7 @@ export interface SettingField {
   /** 저장된 항목의 version. 아직 저장된 적 없으면 0 */
   version: number;
   isDefault: boolean;
+  emptyBehavior?: "hide";
 }
 
 export function SettingsGroupForm({ group, title, fields }: { group: string; title: string; fields: SettingField[] }) {
@@ -50,7 +51,7 @@ export function SettingsGroupForm({ group, title, fields }: { group: string; tit
           const accounts = fields.filter((field) => INSTAGRAM_KEYS.some((key) => key === field.key)).map((field) => ({ ...field, value: shown(field) }));
           return <InstagramFields key={JSON.stringify(accounts.map(({ value, version }) => [value, version]))} fields={accounts} errors={errors} pending={pending} />;
         }
-        const reset = f.type === "choice" ? "" : f.isDefault ? " · 지금은 기본값입니다. 비우면 기본값으로 돌아갑니다." : " · 비우면 기본값으로 돌아갑니다.";
+        const reset = f.emptyBehavior === "hide" ? " · 비우고 저장하면 이 문구를 표시하지 않습니다." : f.type === "choice" ? "" : f.isDefault ? " · 지금은 기본값입니다. 비우면 기본값으로 돌아갑니다." : " · 비우면 기본값으로 돌아갑니다.";
         const hint = `${f.usedAt}${f.hint ? ` · ${f.hint}` : ""}${reset}`;
         return (
           <div key={f.key}>

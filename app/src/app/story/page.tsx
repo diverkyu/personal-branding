@@ -8,6 +8,8 @@ import { SectionHeader } from "@/components/ui/SectionHeader";
 import { listStories, listStoryTags } from "@/data/stories";
 import pages from "../pages.module.css";
 import { sectionMeta } from "@/lib/seo";
+import { getSiteSettings } from "@/settings/read";
+import { STORY_SUBTITLE_DEFAULT } from "@/settings/registry";
 
 /** 한 페이지에 보이는 글 수 (큰 카드 제외, SCREEN-SPEC STORY-05 제안값) */
 const STORY_PAGE_SIZE = 9;
@@ -21,6 +23,7 @@ export const revalidate = 300;
 
 /** STORY 목록 (SCREEN-SPEC §5.3). 최신 글은 큰 카드, 나머지는 격자. 태그 필터는 URL(?tag=)에 남는다. */
 export default async function StoryPage() {
+  const settings = await getSiteSettings();
   const stories = await listStories();
   const tags = await listStoryTags();
   const items: FilteredItem[] = stories.map((s, i) => ({
@@ -44,7 +47,7 @@ export default async function StoryPage() {
               떠오른 생각들.
             </>
           }
-          description="바다와 창작 사이에서 기록합니다."
+          description={settings["story.subtitle"] ?? STORY_SUBTITLE_DEFAULT}
         />
         <div className={pages.after}>
         {stories.length > 0 ? (

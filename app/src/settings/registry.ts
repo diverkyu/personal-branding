@@ -1,11 +1,11 @@
 /**
  * 사이트 설정 목록 (SCREEN-SPEC §7.6). 어떤 값을 어디서 고칠 수 있는지의 단일 출처다.
- * - 값은 비어 있거나 잘못되면 기본값을 쓴다 (화면이 깨지지 않게).
+ * - 잘못된 값은 기본값을 쓴다. 빈 값은 기본값 복원이 원칙이며, emptyBehavior가 hide인 선택 문구만 숨긴다.
  * - 레이아웃·색·글꼴은 설정에 없다 (SCREEN-SPEC §2: 고정 디자인은 개발 요청).
  * - 순수 코드라 서버 액션·화면·시험이 같은 규칙을 쓴다.
  */
 export type SettingType = "text" | "lines" | "email" | "url" | "choice" | "verification";
-export type SettingGroup = "home" | "films" | "travel" | "contact" | "footer" | "seo";
+export type SettingGroup = "home" | "story" | "films" | "travel" | "contact" | "footer" | "seo";
 
 export interface SettingDef {
   key: string;
@@ -19,6 +19,8 @@ export interface SettingDef {
   /** lines 일 때 최대 줄 수 */
   maxLines?: number;
   default: string;
+  /** 선택 문구: 저장된 빈 문자열은 기본값 복원이 아니라 숨김이다. 미설정은 default를 유지한다. */
+  emptyBehavior?: "hide";
   hint?: string;
   /** url 일 때 허용하는 사이트(호스트 이름). 이 밖의 주소는 거부한다 */
   hosts?: readonly string[];
@@ -30,6 +32,7 @@ export interface SettingDef {
 
 export const SETTING_GROUPS: { id: SettingGroup; title: string }[] = [
   { id: "home", title: "홈" },
+  { id: "story", title: "Story" },
   { id: "films", title: "Films (AI 영상)" },
   { id: "travel", title: "여행 추천" },
   { id: "contact", title: "연락" },
@@ -44,6 +47,7 @@ import { legacyHomeSeo } from "@/config/pageSeo";
 
 /** 첫 주소의 기존 키를 유지해 운영 설정을 그대로 읽는다. */
 export const INSTAGRAM_KEYS = ["social.instagram", "social.instagram2", "social.instagram3"] as const;
+export const STORY_SUBTITLE_DEFAULT = "바다와 창작 사이에서 기록합니다.";
 
 export const SETTINGS: SettingDef[] = [
   {
@@ -78,6 +82,17 @@ export const SETTINGS: SettingDef[] = [
     maxLines: 2,
     default: "프리다이빙 강사이자 AI 크리에이터, 이동규입니다.\n한 번의 호흡과 하나의 아이디어로 새로운 세계를 탐험합니다.",
     hint: "최대 2줄, 한 줄 40자까지",
+  },
+  {
+    key: "story.subtitle",
+    group: "story",
+    label: "Story 목록 소개 문구",
+    usedAt: "Story 목록 제목 오른쪽 (STORY-01)",
+    type: "text",
+    maxLength: 100,
+    default: STORY_SUBTITLE_DEFAULT,
+    emptyBehavior: "hide",
+    hint: "목록 페이지에 표시할 한 줄 소개입니다. 홈의 Story 소개 문구에는 영향을 주지 않습니다.",
   },
   {
     key: "films.title",
@@ -314,7 +329,7 @@ const EMAIL = /^[^\s@?&,;<>"']+@[^\s@?&,;<>"']+\.[^\s@?&,;<>"']+$/;
 
 export type Validation = { ok: true; value: string } | { ok: false; error: string };
 
-/** 입력값을 정리하고 검사한다. 빈 값은 "기본값으로 되돌리기"(value "")다 */
+/** 입력값을 정리하고 검사한다. 빈 값의 복원/숨김 의미는 각 설정의 emptyBehavior를 따른다. */
 export function validateSetting(def: SettingDef, raw: string): Validation {
   const text = raw.replace(/\r\n/g, "\n");
   if (def.type === "lines") {
@@ -390,7 +405,7 @@ export function resolveSettings(stored: Record<string, string>): ResolvedSetting
     if (def.key === "seo.title" && value === legacyHomeSeo.title) continue;
     if (def.key === "seo.description" && value === legacyHomeSeo.description) continue;
     const checked = validateSetting(def, value);
-    if (checked.ok && checked.value) result[def.key] = checked.value;
+    if (checked.ok && (checked.value || def.emptyBehavior === "hide")) result[def.key] = checked.value;
   }
   return result;
 }
