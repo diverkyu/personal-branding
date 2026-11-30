@@ -1,0 +1,14 @@
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(144px, 1fr)); gap: 16px; list-style: none; padding: 0; margin: 0; }
+.card { min-width: 0; display: grid; align-content: start; gap: 8px; }
+.choose { display: grid; gap: 8px; width: 100%; padding: 6px; border: 2px solid var(--kyu-line); background: var(--kyu-white); color: var(--kyu-navy); font: inherit; font-size: 13px; cursor: pointer; }
+.choose[aria-pressed="true"] { border-color: var(--kyu-navy); background: var(--kyu-lime); }
+.choose:disabled { cursor: default; opacity: 0.65; }
+.thumb { display: block; width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; }
+.caption { font-size: 12px; line-height: 1.6; margin: 0; overflow-wrap: anywhere; }
+.controls { display: flex; flex-wrap: wrap; gap: 8px; }
+.controls button { min-width: var(--kyu-touch); }
+.card .controls button { display: inline-flex; align-items: center; justify-content: center; padding: 0; width: var(--kyu-touch); }
+.library { display: grid; gap: 16px; padding-top: 24px; border-top: 1px solid var(--kyu-line); }
+.missing { display: grid; place-items: center; aspect-ratio: 4 / 5; background: var(--kyu-paper); }
+.option { display: flex; gap: 12px; align-items: center; min-height: var(--kyu-touch); font-size: 14px; }
+.option input { flex: none; width: 20px; height: 20px; accent-color: var(--kyu-navy); }

@@ -33,7 +33,7 @@
   position: absolute;
   left: 6.25%;
   right: 6.25%;
-  bottom: 9%;
+  bottom: var(--hero-caption-bottom, 9%);
   margin: 0;
   display: grid;
   gap: 8px;

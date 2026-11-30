@@ -2,8 +2,7 @@ import Link from "next/link";
 import { Button } from "@/components/ui/Button";
 import { getHomeHero } from "@/data/admin/homeHero";
 import { adminDb } from "@/data/admin/dbServer";
-import { listMediaForPicker } from "@/data/admin/media";
-import { HERO_RECOMMENDED } from "@/home/heroImage";
+import { editableSelection, HERO_RECOMMENDED } from "@/home/heroImage";
 import { requireAdmin } from "@/lib/auth/session";
 import { discardHeroAction, publishHeroAction, resetHeroAction, saveHeroAction } from "../../heroActions";
 import styles from "../../admin.module.css";
@@ -18,7 +17,7 @@ const DONE: Record<string, string> = {
   saved: "저장했습니다. 미리보기로 확인한 뒤 “공개 반영”을 누르면 홈이 바뀝니다.",
   published: "홈에 반영했습니다.",
   discarded: "수정 내용을 버렸습니다. 홈은 그대로입니다.",
-  reset: "홈을 기본 일러스트로 되돌렸습니다.",
+  reset: "홈을 기본 일러스트로 되돌리고 후보 목록을 비웠습니다. 원본 파일은 그대로입니다.",
 };
 
 /** 홈 히어로 이미지 (ADMIN-DESIGN §47): 고르기 → 저장 → 미리보기 → 공개 반영. 기본 일러스트로 바로 되돌릴 수 있다 */
@@ -27,11 +26,10 @@ export default async function HomeHeroAdminPage({ searchParams }: { searchParams
   const params = await searchParams;
   const db = adminDb();
   const view = await getHomeHero(db, admin);
-  const images = await listMediaForPicker(db, admin);
   const error = one(params.error).slice(0, 300);
   const done = DONE[one(params.done)];
   const publishedLabel = view.state.published ? (view.published ? `이미지 · ${view.published.alt || "대체 텍스트 없음"}` : "이미지(삭제됨 — 홈에는 기본 일러스트가 보입니다)") : "기본 일러스트";
-  const draftLabel = view.hasDraft ? (view.editableId ? "다른 이미지" : "기본 일러스트") : null;
+  const draftLabel = view.hasDraft ? `${editableSelection(view.state).candidates.length}장 후보 · ${editableSelection(view.state).rotate ? "자동 전환" : "고정"}` : null;
   return (
     <>
       <h1 className={styles.h1}>홈 히어로 이미지</h1>
@@ -57,13 +55,13 @@ export default async function HomeHeroAdminPage({ searchParams }: { searchParams
         </p>
       ) : null}
       <p className={styles.note}>
-        지금 홈: <span className={styles.statusTag}>{publishedLabel}</span>
+        지금 홈: <span className={styles.statusTag}>{publishedLabel}</span> · {view.state.rotate ? `${view.state.candidates.length}장 자동 전환` : "고정 표시"}
         {draftLabel ? ` · 수정 중: ${draftLabel}` : ""}
       </p>
       <div className={styles.twoCol}>
         <form action={saveHeroAction} className={`${styles.panel} ${styles.form}`} aria-label="히어로 이미지 고르기">
           <input type="hidden" name="version" value={view.version} />
-          <HeroPicker key={`${view.version}-${view.editableId ?? ""}`} images={images} initial={view.editableId ?? ""} />
+          <HeroPicker key={view.version} images={view.candidates} initial={editableSelection(view.state)} />
           <Button type="submit" variant="dark" surface="light" size="S">
             저장
           </Button>
@@ -98,18 +96,18 @@ export default async function HomeHeroAdminPage({ searchParams }: { searchParams
               <form action={discardHeroAction} style={{ marginTop: 12 }}>
                 <input type="hidden" name="version" value={view.version} />
                 <button type="submit" className={styles.dangerLink}>
-                  수정 내용 버리기
+                  수정 내용 버리기 (후보·전환 설정 포함)
                 </button>
               </form>
             </>
           ) : (
             <p className={styles.note}>수정 중인 내용이 없습니다. 왼쪽에서 이미지를 골라 저장하면 여기서 공개 반영할 수 있습니다.</p>
           )}
-          {view.state.published || view.hasDraft ? (
+          {view.state.published || view.hasDraft || view.state.candidates.length > 0 ? (
             <form action={resetHeroAction} style={{ marginTop: 12 }}>
               <input type="hidden" name="version" value={view.version} />
               <button type="submit" className={styles.dangerLink}>
-                기본 일러스트로 되돌리기 (바로 홈에 반영)
+                기본 일러스트로 초기화 (후보도 비움 · 바로 반영)
               </button>
             </form>
           ) : null}

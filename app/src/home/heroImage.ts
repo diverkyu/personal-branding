@@ -1,63 +1,79 @@
-/**
- * 홈 히어로 이미지 (HOME-07, ADMIN-DESIGN §47). 순수 함수 — DB 없이 시험한다.
- * - 기본은 직접 만든 수중 일러스트(HeroArt)다. 어드민에서 이미지를 정하면 그 이미지로 바뀐다.
- * - About 처럼 저장하면 "수정 중"으로만 쌓이고, **공개 반영**을 눌러야 공개 화면이 바뀐다.
- * - 저장 위치: 기존 `site_settings` 표의 한 행(`home.heroImage`). 값은 JSON 이다. **DB 마이그레이션 없음.**
- *   `{ "published": "<미디어 id>" | null, "draft": { "mediaId": "<미디어 id>" | null } | null }`
- *   - published 가 null 이면 기본 일러스트.
- *   - draft 가 null 이면 수정 중인 내용 없음. draft.mediaId 가 null 이면 "기본 일러스트로 되돌리기"를 수정 중인 것.
- */
+/** 홈 히어로의 후보·대표 이미지·전환 설정. 기존 site_settings JSON을 확장하며 이전 단일 이미지 값도 읽는다. */
 import { AppError } from "@/lib/errors";
 
 export const HERO_SETTING_KEY = "home.heroImage";
-
-/** 권장 크기: 히어로 아치(가로 640 × 세로 780 비율)를 채운다. 비율이 다르면 가운데를 기준으로 잘린다 */
 export const HERO_RECOMMENDED = { width: 1280, height: 1560 } as const;
+export const HERO_MAX_CANDIDATES = 5;
+export const HERO_INTERVAL_MS = 6000;
+export const HERO_LIBRARY_PAGE_SIZE = 12;
 
-export interface HeroState {
-  published: string | null;
-  draft: { mediaId: string | null } | null;
+export interface HeroSelection {
+  mediaId: string | null;
+  candidates: string[];
+  rotate: boolean;
 }
-
-export const EMPTY_HERO: HeroState = { published: null, draft: null };
-
+export interface HeroState {
+  /** 이전 버전도 대표 이미지는 읽을 수 있도록 같은 필드를 유지한다. */
+  published: string | null;
+  candidates: string[];
+  rotate: boolean;
+  draft: HeroSelection | null;
+}
+export const EMPTY_HERO: HeroState = { published: null, candidates: [], rotate: false, draft: null };
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-
 const idOrNull = (v: unknown): string | null => (typeof v === "string" && UUID.test(v) ? v.toLowerCase() : null);
 
-/** 저장된 값을 읽는다. 깨진 값은 던지지 않고 기본(일러스트, 수정 없음)으로 읽는다 → 공개 화면이 깨지지 않는다 */
+function readSelection(raw: Record<string, unknown>, primary: unknown): HeroSelection {
+  const mediaId = idOrNull(primary);
+  // 대표 이미지가 목록에서 빠지거나 구버전 값이어도 기존 공개 이미지를 잃지 않는다.
+  const ids = Array.isArray(raw.candidates) ? raw.candidates.map(idOrNull).filter((id): id is string => id !== null) : [];
+  const bounded = [...new Set(ids)].slice(0, HERO_MAX_CANDIDATES);
+  const candidates = mediaId && !bounded.includes(mediaId) ? [mediaId, ...bounded].slice(0, HERO_MAX_CANDIDATES) : bounded;
+  return { mediaId, candidates, rotate: raw.rotate === true && mediaId !== null && candidates.length > 1 };
+}
+
+/** 깨진 저장 값은 공개 페이지를 깨뜨리지 않는다. */
 export function readHeroState(value: string | undefined | null): HeroState {
   if (!value) return EMPTY_HERO;
   try {
     const raw: unknown = JSON.parse(value);
     if (!raw || typeof raw !== "object" || Array.isArray(raw)) return EMPTY_HERO;
     const r = raw as Record<string, unknown>;
-    const d = r.draft;
-    const draft = d && typeof d === "object" && !Array.isArray(d) ? { mediaId: idOrNull((d as Record<string, unknown>).mediaId) } : null;
-    return { published: idOrNull(r.published), draft };
-  } catch {
-    return EMPTY_HERO;
-  }
+    const selected = readSelection(r, r.published);
+    const draftRaw = r.draft;
+    const draft = draftRaw && typeof draftRaw === "object" && !Array.isArray(draftRaw) ? readSelection(draftRaw as Record<string, unknown>, (draftRaw as Record<string, unknown>).mediaId) : null;
+    return { published: selected.mediaId, candidates: selected.candidates, rotate: selected.rotate, draft };
+  } catch { return EMPTY_HERO; }
 }
-
-export function writeHeroState(state: HeroState): string {
-  return JSON.stringify({ published: state.published, draft: state.draft ? { mediaId: state.draft.mediaId } : null });
-}
-
-/** 폼에서 온 미디어 id. 빈 값은 "기본 일러스트"이고, 형식이 틀리면 거부한다 */
+export function writeHeroState(state: HeroState): string { return JSON.stringify(state); }
 export function cleanHeroMediaId(raw: string): string | null {
   const v = raw.trim();
   if (!v) return null;
   if (!UUID.test(v)) throw new AppError("validation", "히어로 이미지를 다시 골라 주세요.");
   return v.toLowerCase();
 }
-
-/** 편집 화면이 보여 줄 값: 수정 중인 것 → 공개 중인 것 */
-export function editableHero(state: HeroState): string | null {
-  return state.draft ? state.draft.mediaId : state.published;
+export function cleanHeroSelection(mediaId: string | null, candidates: string[], rotate: boolean): HeroSelection {
+  if (candidates.length > HERO_MAX_CANDIDATES) throw new AppError("validation", `히어로 후보는 최대 ${HERO_MAX_CANDIDATES}장입니다.`);
+  const ids = candidates.map((id) => cleanHeroMediaId(id));
+  if (ids.some((id) => !id) || new Set(ids).size !== ids.length) throw new AppError("validation", "비어 있거나 중복된 후보가 있습니다. 다시 골라 주세요.");
+  const cleanId = mediaId ? cleanHeroMediaId(mediaId) : null;
+  if (cleanId && !ids.includes(cleanId)) throw new AppError("validation", "대표 이미지를 후보 목록에 추가해 주세요.");
+  if (rotate && (!cleanId || ids.length < 2)) throw new AppError("validation", "자동 전환에는 대표 이미지와 후보 2장 이상이 필요합니다.");
+  return { mediaId: cleanId, candidates: ids as string[], rotate };
 }
+export function publishedHero(state: HeroState): HeroSelection {
+  return { mediaId: state.published, candidates: state.candidates, rotate: state.rotate };
+}
+export function editableSelection(state: HeroState): HeroSelection { return state.draft ?? publishedHero(state); }
+export function editableHero(state: HeroState): string | null { return editableSelection(state).mediaId; }
 
-/** 공개 반영하면 막힐 문제. 이미지가 있으면 대체 텍스트가 있어야 한다 (기본 일러스트는 점검할 것이 없다) */
+/** 대표를 첫 장으로, 나머지는 지정한 순서. 정지 모드에서는 대표 한 장만 공개한다. */
+export function visibleHeroIds(selection: HeroSelection): string[] {
+  if (!selection.mediaId) return [];
+  if (!selection.rotate) return [selection.mediaId];
+  const at = selection.candidates.indexOf(selection.mediaId);
+  return at < 0 ? [selection.mediaId] : [...selection.candidates.slice(at), ...selection.candidates.slice(0, at)];
+}
 export function heroProblems(mediaId: string | null, image: { alt: string } | undefined): string[] {
   if (!mediaId) return [];
   if (!image) return ["고른 이미지가 삭제되었거나 없습니다. 다른 이미지를 골라 주세요."];

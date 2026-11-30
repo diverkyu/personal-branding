@@ -1,0 +1,7 @@
+.root { position: relative; width: 100%; height: 100%; --hero-caption-bottom: 20%; }
+.slide { width: 100%; height: 100%; }
+.controls { position: absolute; bottom: 18px; left: 50%; transform: translateX(-50%); max-width: calc(100% - 24px); display: flex; gap: 4px; align-items: center; padding: 4px 8px; background: var(--kyu-navy); color: var(--kyu-paper); }
+.controls button { display: inline-flex; align-items: center; justify-content: center; min-height: var(--kyu-touch); min-width: var(--kyu-touch); padding: 4px 8px; border: 0; background: transparent; color: inherit; font: inherit; font-size: 12px; white-space: nowrap; cursor: pointer; }
+.controls button:hover { color: var(--kyu-lime); }
+.controls button:disabled { cursor: default; color: var(--kyu-muted); }
+.controls span { font-size: 12px; white-space: nowrap; }

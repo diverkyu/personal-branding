@@ -2,9 +2,9 @@
  * 어드민의 미디어 라이브러리 데이터 함수 (ADMIN-DESIGN §9). 모든 함수는 `admin: AdminSession`을 받고,
  * 업로드·대체 텍스트 수정·삭제는 활동 기록에 남는다 (파일명·대체 텍스트 내용은 기록하지 않는다).
  */
-import { and, count, desc, eq, inArray, isNull, or, sql } from "drizzle-orm";
+import { and, count, desc, eq, ilike, inArray, isNull, or, sql } from "drizzle-orm";
 import { about, contents, media, siteSettings, type MediaRow } from "@/db/schema";
-import { HERO_SETTING_KEY } from "@/home/heroImage";
+import { HERO_LIBRARY_PAGE_SIZE, HERO_SETTING_KEY } from "@/home/heroImage";
 import { AppError } from "@/lib/errors";
 import type { AdminSession } from "@/lib/auth/types";
 import { recordAudit } from "./audit";
@@ -107,6 +107,21 @@ export interface PickerMedia {
   alt: string;
   width: number;
   height: number;
+}
+
+export interface HeroLibraryPage { items: PickerMedia[]; total: number; page: number; pageSize: number; }
+
+/** 히어로에서 사용자가 열었을 때만 읽는 검색/페이지 목록. 전체 미디어를 클라이언트로 보내지 않는다. */
+export async function searchHeroMedia(db: AdminDb, admin: AdminSession, query: string, page: number): Promise<HeroLibraryPage> {
+  void admin;
+  const text = query.trim().slice(0, 80);
+  const escaped = text.replace(/[\\%_]/g, "\\$&");
+  const filter = and(isNull(media.deletedAt), text ? ilike(media.alt, `%${escaped}%`) : undefined);
+  const [totalRow] = await db.select({ value: count() }).from(media).where(filter);
+  const total = totalRow?.value ?? 0;
+  const safePage = Math.max(1, Math.min(Math.floor(page) || 1, 1000, Math.max(1, Math.ceil(total / HERO_LIBRARY_PAGE_SIZE))));
+  const rows = await db.select({ id: media.id, url: media.url, alt: media.alt, width: media.width, height: media.height }).from(media).where(filter).orderBy(desc(media.createdAt), desc(media.id)).limit(HERO_LIBRARY_PAGE_SIZE).offset((safePage - 1) * HERO_LIBRARY_PAGE_SIZE);
+  return { items: rows.map((row) => ({ ...row, alt: row.alt ?? "" })), total, page: safePage, pageSize: HERO_LIBRARY_PAGE_SIZE };
 }
 
 /** 편집기의 이미지 고르기 목록 (최근 60개) */

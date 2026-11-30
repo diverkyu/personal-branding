@@ -7,7 +7,7 @@ import { siteConfig } from "@/config/site";
 import { pageMeta } from "@/lib/seo";
 import { socialLinksOf } from "@/settings/social";
 import { HomeHeroSection } from "@/components/site/HomeHeroSection";
-import { getPublicHeroImage } from "@/data/homeHero";
+import { getPublicHero } from "@/data/homeHero";
 import { ContactSection } from "@/components/site/ContactSection";
 import { contactPropsOf } from "@/settings/social";
 import { StoryCard } from "@/components/site/StoryCard";
@@ -42,7 +42,7 @@ export async function generateMetadata(): Promise<Metadata> {
 /** 홈 (SCREEN-SPEC §5.1). 섹션 순서: 히어로 → 구분 띠 → About 요약 → Story → Freediving → Films(작품이 있을 때만) → Contact. Story·투어는 어드민 콘텐츠, 후기는 아직 가상 데이터. */
 export default async function HomePage() {
   const settings = await getSiteSettings();
-  const heroImage = await getPublicHeroImage();
+  const hero = await getPublicHero();
   const stories = (await listStories()).slice(0, 3);
   const tour = (await listOpenTours())[0];
   const reviews = await listFeaturedReviews(3);
@@ -54,7 +54,7 @@ export default async function HomePage() {
     <>
       <JsonLd data={websiteLd(resolveSiteUrl(process.env).url.origin)} />
       <JsonLd data={personLd(resolveSiteUrl(process.env).url.origin, socialLinksOf(settings).map((l) => l.href))} />
-      <HomeHeroSection settings={settings} image={heroImage} />
+      <HomeHeroSection settings={settings} image={hero.images[0] ?? null} images={hero.images} rotate={hero.rotate} />
 
       <div className={styles.band} aria-hidden="true">
         ONE BREATH. ∞ ENDLESS POSSIBILITIES. ∞ ONE IDEA. ∞ NEW WORLDS.
