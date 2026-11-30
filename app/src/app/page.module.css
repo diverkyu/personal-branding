@@ -115,6 +115,24 @@
   gap: 16px 32px;
 }
 
+/* HOME-15: 글 수만큼 열을 쓰고, 한 글은 PC에서 사진과 소개를 나란히 놓는다. */
+.storyGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--kyu-gap);
+  margin-top: 48px;
+  padding: 0;
+  list-style: none;
+}
+
+.storyGrid[data-count="2"] {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.storyGrid[data-count="1"] {
+  grid-template-columns: minmax(0, 1fr);
+}
+
 .fdGrid {
   display: grid;
   grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
@@ -148,6 +166,14 @@
 }
 
 @media (max-width: 1000px) {
+  .storyGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .storyGrid[data-count="1"] {
+    max-width: 480px;
+  }
+
   .heroInner,
   .aboutGrid,
   .fdGrid {
@@ -160,6 +186,12 @@
 }
 
 @media (max-width: 680px) {
+  .storyGrid,
+  .storyGrid[data-count="2"] {
+    grid-template-columns: minmax(0, 1fr);
+    max-width: 480px;
+  }
+
   .hero {
     padding-top: 48px;
   }

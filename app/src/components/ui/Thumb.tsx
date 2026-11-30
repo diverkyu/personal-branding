@@ -5,8 +5,8 @@ import styles from "./Thumb.module.css";
 export type ThumbVariant = "sea-a" | "sea-b" | "sea-c" | "sea-d";
 
 interface ThumbProps {
-  /** 높이 px. 카드 종류별로 정한다: 스토리 240, 지난 투어 200, 장비 180 */
-  height: number;
+  /** 높이 px 또는 반응형 CSS 값. 기본: 스토리 240, 지난 투어 200, 장비 180 */
+  height: number | string;
   /** 있으면 이미지를, 없으면 자리표시를 그린다 */
   src?: string;
   /** src 가 있을 때 필수. 의미 없는 장식이면 빈 문자열 */
