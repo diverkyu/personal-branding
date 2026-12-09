@@ -1,5 +1,7 @@
 "use client";
 
+import Link from "next/link";
+
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useState, type ReactNode } from "react";
 import { FilterChipGroup, type FilterOption } from "@/components/ui/FilterChip";
@@ -59,11 +61,12 @@ export function FilteredList({ label, param, options, items, surface = "dark", l
     setExtra(0);
   }
 
-  function goToPage(next: number) {
+  function pageHref(next: number) {
     const params = new URLSearchParams(search.toString());
     if (next <= 1) params.delete("page");
     else params.set("page", String(next));
-    replaceQuery(params);
+    const qs = params.toString();
+    return qs ? `${pathname}?${qs}` : pathname;
   }
 
   // 더 보기 모드에서 이미 펼친 개수 (필터를 바꾸면 처음으로)
@@ -94,17 +97,13 @@ export function FilteredList({ label, param, options, items, surface = "dark", l
       )}
       {info && info.pages > 1 ? (
         <nav className={styles.pager} aria-label="페이지 이동">
-          <button type="button" disabled={info.page <= 1} onClick={() => goToPage(info.page - 1)} data-surface={surface}>
-            이전
-          </button>
+          {info.page > 1 ? <Link href={pageHref(info.page - 1)} scroll={false} data-surface={surface}>이전</Link> : <span aria-disabled="true" data-surface={surface}>이전</span>}
           {Array.from({ length: info.pages }, (_, i) => i + 1).map((n) => (
-            <button key={n} type="button" aria-current={n === info.page ? "page" : undefined} aria-label={`${n}페이지`} onClick={() => goToPage(n)} data-surface={surface}>
+            <Link key={n} href={pageHref(n)} scroll={false} aria-current={n === info.page ? "page" : undefined} aria-label={`${n}페이지`} data-surface={surface}>
               {n}
-            </button>
+            </Link>
           ))}
-          <button type="button" disabled={info.page >= info.pages} onClick={() => goToPage(info.page + 1)} data-surface={surface}>
-            다음
-          </button>
+          {info.page < info.pages ? <Link href={pageHref(info.page + 1)} scroll={false} data-surface={surface}>다음</Link> : <span aria-disabled="true" data-surface={surface}>다음</span>}
         </nav>
       ) : null}
       {hasMore && pagination ? (

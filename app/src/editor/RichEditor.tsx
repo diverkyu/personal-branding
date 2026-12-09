@@ -3,7 +3,7 @@
 import { EditorContent, NodeViewWrapper, ReactNodeViewRenderer, useEditor, useEditorState, type NodeViewProps } from "@tiptap/react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { uploadEditorImageAction } from "@/app/admin/mediaActions";
-import { BODY_LIMITS, safeHttpsUrl } from "@/content/body";
+import { BODY_LIMITS, safeContentHref } from "@/content/body";
 import { downscaleIfLarge } from "@/media/clientDownscale";
 import { parseVideoUrl } from "@/lib/video";
 import styles from "./RichEditor.module.css";
@@ -168,9 +168,9 @@ export function RichEditor({ initial, media, name = "bodyJson", resetKey, onDirt
   );
 
   const applyLink = () => {
-    const href = safeHttpsUrl(linkValue);
+    const href = safeContentHref(linkValue);
     if (!href) {
-      setMessage("링크는 https:// 로 시작하는 주소만 쓸 수 있습니다.");
+      setMessage("링크는 / 로 시작하는 사이트 내부 경로나 https:// 주소를 써 주세요.");
       return;
     }
     editor.chain().focus().extendMarkRange("link").setLink({ href }).run();
@@ -262,9 +262,9 @@ export function RichEditor({ initial, media, name = "bodyJson", resetKey, onDirt
       {panel === "link" ? (
         <div className={styles.panel} role="group" aria-label="링크">
           <label htmlFor="editor-link" className={styles.panelLabel}>
-            링크 주소 (https://)
+            링크 주소 (/story/… 또는 https://)
           </label>
-          <input id="editor-link" type="url" value={linkValue} onChange={(e) => setLinkValue(e.target.value)} className={styles.input} placeholder="https://example.com" />
+          <input id="editor-link" type="text" value={linkValue} onChange={(e) => setLinkValue(e.target.value)} className={styles.input} placeholder="https://example.com" />
           <div className={styles.panelRow}>
             <button type="button" className={styles.apply} onClick={applyLink}>
               적용

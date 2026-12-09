@@ -1,3 +1,4 @@
+import { collectionsFor } from "@/content/relationships";
 import type { MetadataRoute } from "next";
 import { resolveSiteUrl } from "@/config/env";
 import { listEquipment } from "@/data/equipment";
@@ -25,6 +26,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...(reviews.length > 0 ? [{ url: `${origin}/freediving/reviews` }] : []),
     // Films 는 공개된 작품이 있을 때만 (메뉴·홈 구역과 같은 규칙 — 결정 10)
     ...(films.length > 0 ? [{ url: `${origin}/films` }] : []),
+    ...[...collectionsFor("story", stories), ...collectionsFor("films", films)].map(c => ({ url: `${origin}${c.href}`, lastModified: c.items.map(i => i.publishedAtIso).sort().at(-1) })),
     ...films.map((f) => ({ url: `${origin}/films/${f.slug}`, lastModified: f.publishedAtIso })),
     // 여행 추천도 공개된 글이 있을 때만 (메뉴와 같은 규칙 — 결정 T-2)
     ...(travel.length > 0 ? [{ url: `${origin}/freediving/travel` }] : []),

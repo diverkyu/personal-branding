@@ -179,3 +179,12 @@ describe("복사 상자와 표 (가이드 글용)", () => {
     expect(sanitizeBody(t.getJSON()).ok).toBe(true);
   });
 });
+
+
+it("편집기의 내부 링크 명령과 서버 저장 형식이 일치한다", () => {
+  const e = make("<p>관련 글</p>");
+  e.commands.selectAll();
+  e.commands.setLink({ href: "/story/example" });
+  expect(JSON.stringify(e.getJSON())).toContain('/story/example');
+  expect(sanitizeBody(e.getJSON()).ok).toBe(true);
+});

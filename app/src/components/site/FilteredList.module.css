@@ -6,7 +6,8 @@
   margin-top: 56px;
 }
 
-.pager button,
+.pager a,
+.pager span,
 .more button {
   min-width: var(--kyu-touch);
   min-height: var(--kyu-touch);
@@ -20,26 +21,26 @@
   cursor: pointer;
 }
 
-.pager button[data-surface="dark"],
+.pager a[data-surface="dark"],
 .more button[data-surface="dark"] {
   border-color: var(--kyu-line-dark-strong);
   color: var(--kyu-paper);
 }
 
-.pager button[aria-current="page"] {
+.pager a[aria-current="page"] {
   background: var(--kyu-navy);
   border-color: var(--kyu-navy);
   color: var(--kyu-paper);
   font-weight: 700;
 }
 
-.pager button[aria-current="page"][data-surface="dark"] {
+.pager a[aria-current="page"][data-surface="dark"] {
   background: var(--kyu-lime);
   border-color: var(--kyu-lime);
   color: var(--kyu-navy);
 }
 
-.pager button:disabled {
+.pager span[aria-disabled="true"] {
   opacity: 0.4;
   cursor: default;
 }
@@ -60,3 +61,5 @@
   text-underline-offset: 4px;
   cursor: pointer;
 }
+
+.pager a, .pager span { display: inline-flex; align-items: center; justify-content: center; text-decoration: none; }

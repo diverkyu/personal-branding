@@ -1,3 +1,4 @@
+import { connection } from "next/server";
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { FilteredList } from "@/components/site/FilteredList";
@@ -19,6 +20,7 @@ export const revalidate = 300;
 
 /** REV 전체 (SCREEN-SPEC §5.10). 후기는 원문 그대로이며 평점이 없다. 필터는 URL(?tour=)에 남는다. */
 export default async function ReviewsPage() {
+  await connection();
   const tours = await reviewTourOptions();
   const reviews = await listReviews();
   const next = (await listOpenTours())[0];

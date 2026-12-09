@@ -1,3 +1,4 @@
+import { connection } from "next/server";
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { FilteredList, type FilteredItem } from "@/components/site/FilteredList";
@@ -18,6 +19,7 @@ export const revalidate = 300;
 
 /** TOUR 목록 (SCREEN-SPEC §5.6). 필터는 URL(?status=)에 남는다. 기본은 진행 예정이 위, 지난 투어가 아래. */
 export default async function ToursPage() {
+  await connection();
   const [upcoming, past] = await Promise.all([listUpcomingTours(), listPastTours()]);
   const items: FilteredItem[] = [
     ...upcoming.map((t) => ({ id: t.slug, values: ["upcoming"], node: <TourCard {...tourCard(t)} cta="자세히 보기" headingLevel={2} /> })),

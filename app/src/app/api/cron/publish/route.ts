@@ -31,6 +31,7 @@ export async function GET(request: Request) {
     if (summary.published > 0) {
       for (const tag of PUBLIC_CONTENT_TAGS) revalidateTag(tag, { expire: 0 });
       revalidatePath("/", "layout");
+      revalidatePath("/sitemap.xml");
     }
     logger.info("cron.publish", { outcome: "success", ...summary });
     return Response.json(summary, { headers });

@@ -1,3 +1,4 @@
+import { connection } from "next/server";
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { FreedivingTabs } from "@/components/site/FreedivingTabs";
@@ -26,6 +27,7 @@ export const revalidate = 300;
  * 공개된 글이 하나도 없으면(메뉴에서는 숨겨진다) 안내 문구만 보인다 (TRAVEL-09, 결정 T-2).
  */
 export default async function TravelPage() {
+  await connection();
   const travel = await listTravel();
   const settings = await getSiteSettings();
   const copy = travelCopy(settings);

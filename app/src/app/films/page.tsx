@@ -1,3 +1,6 @@
+import { connection } from "next/server";
+import { CollectionLinks } from "@/components/site/ContentNavigation";
+import { collectionsFor } from "@/content/relationships";
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { FilmCard } from "@/components/site/FilmCard";
@@ -16,13 +19,13 @@ import { formatDate } from "@/lib/format";
 import { getSiteSettings } from "@/settings/read";
 import pages from "../pages.module.css";
 import styles from "./films.module.css";
-import { sectionMeta } from "@/lib/seo";
+import { listingMeta, type ListingProps } from "@/lib/listingMeta";
 
 /** 한 페이지에 보이는 작품 수 (대표 작품 제외, 결정 17) */
 const FILMS_PAGE_SIZE = 9;
 
-export async function generateMetadata(): Promise<Metadata> {
-  return sectionMeta("/films", (await listFilms()).length);
+export async function generateMetadata({ searchParams }: ListingProps): Promise<Metadata> {
+  return listingMeta("/films", (await listFilms()).length, await searchParams, FILMS_PAGE_SIZE);
 }
 
 /** 발행·취소·삭제 때 바로 갱신되고, 예약 시각은 최대 5분 안에 반영된다 */
@@ -33,6 +36,7 @@ export const revalidate = 300;
  * 작품이 아직 없으면 "곧 첫 작품을 공개합니다" 안내(FILMS-10).
  */
 export default async function FilmsPage() {
+  await connection(); // useSearchParams 목록도 초기 HTML에 렌더링한다. 데이터 캐시는 유지.
   const films = await listFilms();
   const featured = featuredOf(films);
   const others = films.filter((f) => f !== featured);
@@ -64,6 +68,7 @@ export default async function FilmsPage() {
           }
           description={copy.subtitle}
         />
+        <CollectionLinks collections={collectionsFor("films", films)} />
         {featured ? (
           <div className={styles.featured}>
             <FilmPlayer videoUrl={featured.videoUrl} title={featured.title} poster={featured.poster} badge={featured.cutLabel || undefined} />

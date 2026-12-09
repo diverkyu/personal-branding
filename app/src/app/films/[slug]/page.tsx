@@ -1,3 +1,5 @@
+import { collectionFor, relatedItems } from "@/content/relationships";
+import { navigationCopy } from "@/components/site/ContentNavigation";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { FilmDetailView } from "@/components/site/FilmDetailView";
@@ -39,11 +41,14 @@ export default async function FilmDetailPage({ params }: Props) {
   const { newer, older } = await getFilmNeighbors(film.slug);
   const origin = resolveSiteUrl(process.env).url.origin;
   const settings = await getSiteSettings();
+  const all = await listFilms();
+  const collection = collectionFor("films", film.slug, all);
+  const related = relatedItems(film, all, [...(collection?.items.map(i => i.slug) ?? []), older?.slug ?? "", newer?.slug ?? ""]);
   return (
     <>
       <JsonLd data={videoLd(origin, film)} />
-      <JsonLd data={breadcrumbLd(origin, [{ name: "Films", path: "/films" }, { name: film.title, path: `/films/${film.slug}` }])} />
-      <FilmDetailView film={film} newer={newer} older={older} email={settings["contact.email"] ?? contactConfig.email} copy={filmsCopy(settings)} />
+      <JsonLd data={breadcrumbLd(origin, [{ name: "Home", path: "/" }, { name: "Films", path: "/films" }, ...(collection ? [{ name: collection.title, path: collection.href }] : []), { name: film.title, path: `/films/${film.slug}` }])} />
+      <FilmDetailView collection={collection} related={related} navigation={navigationCopy(settings)} film={film} newer={newer} older={older} email={settings["contact.email"] ?? contactConfig.email} copy={filmsCopy(settings)} />
     </>
   );
 }

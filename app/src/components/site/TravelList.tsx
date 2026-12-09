@@ -1,5 +1,7 @@
 "use client";
 
+import Link from "next/link";
+
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import type { ReactNode } from "react";
 import { FilterChipGroup, type FilterOption } from "@/components/ui/FilterChip";
@@ -53,11 +55,12 @@ export function TravelList({ regions, levels, items, listClassName, pageSize, no
     params.delete("page"); // 필터를 바꾸면 첫 페이지로
     replace(params);
   }
-  function goToPage(next: number) {
+  function pageHref(next: number) {
     const params = new URLSearchParams(search.toString());
     if (next <= 1) params.delete("page");
     else params.set("page", String(next));
-    replace(params);
+    const qs = params.toString();
+    return qs ? `${pathname}?${qs}` : pathname;
   }
   const reset = () => replace(new URLSearchParams());
 
@@ -88,17 +91,13 @@ export function TravelList({ regions, levels, items, listClassName, pageSize, no
       )}
       {info.pages > 1 ? (
         <nav className={styles.pager} aria-label="페이지 이동">
-          <button type="button" disabled={info.page <= 1} onClick={() => goToPage(info.page - 1)} data-surface="light">
-            이전
-          </button>
+          {info.page > 1 ? <Link href={pageHref(info.page - 1)} scroll={false} data-surface="light">이전</Link> : <span aria-disabled="true">이전</span>}
           {Array.from({ length: info.pages }, (_, n) => n + 1).map((n) => (
-            <button key={n} type="button" aria-current={n === info.page ? "page" : undefined} aria-label={`${n}페이지`} onClick={() => goToPage(n)} data-surface="light">
+            <Link key={n} href={pageHref(n)} scroll={false} aria-current={n === info.page ? "page" : undefined} aria-label={`${n}페이지`} data-surface="light">
               {n}
-            </button>
+            </Link>
           ))}
-          <button type="button" disabled={info.page >= info.pages} onClick={() => goToPage(info.page + 1)} data-surface="light">
-            다음
-          </button>
+          {info.page < info.pages ? <Link href={pageHref(info.page + 1)} scroll={false} data-surface="light">다음</Link> : <span aria-disabled="true">다음</span>}
         </nav>
       ) : null}
     </>

@@ -9,17 +9,17 @@ test.describe("페이지 이동·더 보기", () => {
     const pager = page.getByRole("navigation", { name: "페이지 이동" });
     await expect(pager).toBeVisible();
     await expect(page.locator("main article")).toHaveCount(10); // 큰 카드 1 + 9
-    await expect(pager.getByRole("button", { name: "1페이지" })).toHaveAttribute("aria-current", "page");
-    await expect(pager.getByRole("button", { name: "이전" })).toBeDisabled();
+    await expect(pager.getByRole("link", { name: "1페이지" })).toHaveAttribute("aria-current", "page");
+    await expect(pager.locator('[aria-disabled="true"]').filter({ hasText: "이전" })).toBeVisible();
 
-    await pager.getByRole("button", { name: "다음" }).click();
+    await pager.getByRole("link", { name: "다음", exact: true }).click();
     await expect(page).toHaveURL(/page=2/);
     await expect(page.locator("main article")).toHaveCount(2); // 큰 카드는 1페이지에만
-    await expect(pager.getByRole("button", { name: "2페이지" })).toHaveAttribute("aria-current", "page");
-    await expect(pager.getByRole("button", { name: "다음" })).toBeDisabled();
+    await expect(pager.getByRole("link", { name: "2페이지" })).toHaveAttribute("aria-current", "page");
+    await expect(pager.locator('[aria-disabled="true"]').filter({ hasText: "다음" })).toBeVisible();
 
     await page.reload();
-    await expect(pager.getByRole("button", { name: "2페이지" })).toHaveAttribute("aria-current", "page");
+    await expect(pager.getByRole("link", { name: "2페이지" })).toHaveAttribute("aria-current", "page");
 
     await page.getByRole("button", { name: "창작", exact: true }).click();
     await expect(page).not.toHaveURL(/page=/);
@@ -27,9 +27,9 @@ test.describe("페이지 이동·더 보기", () => {
 
   test("범위를 벗어난 page 값은 마지막 페이지로 맞춘다", async ({ page }) => {
     await page.goto("/story?page=99");
-    await expect(page.getByRole("navigation", { name: "페이지 이동" }).getByRole("button", { name: "2페이지" })).toHaveAttribute("aria-current", "page");
+    await expect(page.getByRole("navigation", { name: "페이지 이동" }).getByRole("link", { name: "2페이지" })).toHaveAttribute("aria-current", "page");
     await page.goto("/story?page=abc");
-    await expect(page.getByRole("navigation", { name: "페이지 이동" }).getByRole("button", { name: "1페이지" })).toHaveAttribute("aria-current", "page");
+    await expect(page.getByRole("navigation", { name: "페이지 이동" }).getByRole("link", { name: "1페이지" })).toHaveAttribute("aria-current", "page");
   });
 
   test("후기: 12건씩 보이고 '더 보기'로 나머지를 펼친다", async ({ page }) => {
