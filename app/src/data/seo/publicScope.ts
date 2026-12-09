@@ -1,3 +1,4 @@
+import { collectionsFor } from "@/content/relationships";
 import type { AdminDb } from "@/data/admin/db";
 import { queryLiveFilms } from "@/data/filmQueries";
 import { queryLiveTravel } from "@/data/travelQueries";
@@ -17,6 +18,7 @@ export async function diagnosticPublicScope(db: AdminDb, origin: string, now = n
     if (rows.length) paths.push(base);
     paths.push(...rows.map(row => `${base}/${row.slug}`));
   }
+  paths.push(...collectionsFor("story", stories).map(c => c.href), ...collectionsFor("films", films).map(c => c.href));
   if (reviews.length) paths.push("/freediving/reviews");
   return new Set(paths.map(path => new URL(path, origin).href));
 }

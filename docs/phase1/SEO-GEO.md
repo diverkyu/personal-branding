@@ -2,7 +2,7 @@
 
 | 문서 버전 | 최종 수정 | 상태 | 작성 |
 | --- | --- | --- | --- |
-| **0.83.1** | 2026-12-09 | 콘텐츠 연결 구조 운영 반영·진단 경로 보완 | Lucia + Claude + Codex |
+| **0.83.2** | 2026-12-09 | 콘텐츠 연결 구조 운영 반영·진단 경로 보완 | Lucia + Claude + Codex |
 
 작업 방법·현재 상태·할 일·다음 순서는 [SEO-GEO-WORKGUIDE.md](SEO-GEO-WORKGUIDE.md)(다른 기기에서 이어 갈 때 먼저 읽기), 전체 페이지 점검 결과는 그 문서 §3.
 
@@ -126,3 +126,5 @@ PRD **W-4**(SEO: 페이지별 title/description/OG, sitemap, 구조화 데이터
 [근거·범위·검증 기록](../operations/2026-12-09-seo-navigation-renewal.md).
 
 자동 감사와 보고서 수신도 `/story/series/[slug]`, `/films/series/[slug]`를 공개 경로로 허용한다. 임의 다단계 경로·관리자·API·쿼리·외부 출처는 기존처럼 거부한다.
+
+수신기의 실제 공개 URL 집합도 모아보기 화면과 같은 `collectionsFor` 함수를 사용한다. 공개된 유효한 구성원이 2개 미만이거나 없는 시리즈의 진단은 저장하지 않는다.
