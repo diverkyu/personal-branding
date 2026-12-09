@@ -5,8 +5,11 @@ import { eq, sql } from "drizzle-orm";
 import path from "node:path";
 import { afterAll,beforeAll,expect,it } from "vitest";
 import type { AdminDb } from "@/data/admin/db";
-import { seoDiagnosticJobs,seoDiagnosticRuns } from "@/db/schema";
+import { seoDiagnosticJobs,seoDiagnosticRuns,contents,media } from "@/db/schema";
 import { receiveAutomation,monthlyDiagnosticSummary } from "./automation";
+import { bodyFromPlainText } from "@/content/body";
+import { createMedia } from "@/data/admin/media";
+import { diagnosticPublicScope } from "./publicScope";
 const scope = { origin:"https://example.com",environment:"local" as const };
 let client:PGlite,db:AdminDb;
 beforeAll(async()=>{ client=new PGlite(); const d=drizzle({client}); await migrate(d,{migrationsFolder:path.resolve(__dirname,"../../../drizzle")}); db=d as unknown as AdminDb; });
@@ -56,4 +59,29 @@ it("일간 한도 및 월간 KST 집계는 관측 수를 순위·고유 문제 �
   expect(summary.jobs).toBe(1); expect(summary.reports).toBe(0); expect(summary.problemObservations).toBe(0);
   await db.execute(sql`insert into seo_diagnostic_jobs(site,environment,execution_id,trigger,status,finished_at) select ${scope.origin},'local','quota-'||i,'manual','failed',now() from generate_series(1,10) i`);
   await expect(start("over-quota")).rejects.toThrow("한도");
+});
+
+it("공개 시리즈의 실제 DB 수신·미공개 거부·동일 제출 재시도",async()=>{
+  const collectionScope={...scope,origin:"https://collections.example.com"};
+  const actor={userId:"collection-test",name:"가상 관리자",email:"collection@example.com"};
+  const poster=await createMedia(db,actor,{storage:"local",storageKey:"media/2026/12/series.webp",url:"/media-dev/series.webp",bytes:1000,width:1280,height:720,alt:"가상 포스터"});
+  const row={body:bodyFromPlainText("가상 공개 기록") as unknown as Record<string,unknown>,publishedAt:new Date("2026-01-01T00:00:00Z"),createdBy:actor.userId,updatedBy:actor.userId};
+  await db.insert(contents).values([
+    {...row,type:"story",slug:"bohol-freediving-tour-day-1-panglao",title:"가상 첫날",status:"published"},
+    {...row,type:"story",slug:"bohol-freediving-tour-day-2",title:"가상 둘째 날",status:"draft"},
+    ...[1,2].map(n=>({...row,type:"video" as const,slug:`series-ep${n}`,title:`찬란한 보통의 날들 EP${n}`,status:"published" as const,tags:["찬란한 보통의 날들"],fields:{videoUrl:"https://www.youtube.com/watch?v=dQw4w9WgXcQ",duration:"1:00",hasCaptions:true,posterMediaId:poster.id}})),
+  ]);
+  const hubs=["/story/series/bohol-freediving","/films/series/brilliant-ordinary-days"].map(p=>collectionScope.origin+p);
+  const at=(id:string,url:string,tool="site-seo-server-html")=>({...report(id,tool),targetUrl:url,checks:[{...report(id).checks[0],evidenceUrl:url}]});
+  const payload={operation:"finish" as const,executionId:"collections",trigger:"manual" as const,reports:[at("collection-discovery",collectionScope.origin+"/","site-seo-discovery"),...hubs.map((url,i)=>at(`collection-${i}`,url)),at("collection-lh",collectionScope.origin+"/","lighthouse-lab-public")]};
+  await receiveAutomation(db,collectionScope,{operation:"start",executionId:payload.executionId,trigger:"manual"});
+  await expect(receiveAutomation(db,collectionScope,payload)).rejects.toThrow("공개 목록");
+  await db.update(contents).set({status:"published"}).where(eq(contents.slug,"bohol-freediving-tour-day-2"));
+  expect(await receiveAutomation(db,collectionScope,payload)).toMatchObject({status:"complete",reports:4});
+  expect(await receiveAutomation(db,collectionScope,payload)).toMatchObject({duplicate:true,reports:4});
+  const allowed=await diagnosticPublicScope(db,collectionScope.origin);
+  expect(hubs.every(url=>allowed.has(url))).toBe(true);
+  expect(allowed.has(collectionScope.origin+"/story/series/missing")).toBe(false);
+  await db.update(media).set({deletedAt:new Date()}).where(eq(media.id,poster.id));
+  expect((await diagnosticPublicScope(db,collectionScope.origin)).has(hubs[1]!)).toBe(false);
 });
