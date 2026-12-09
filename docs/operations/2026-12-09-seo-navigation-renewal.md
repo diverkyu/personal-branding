@@ -41,7 +41,7 @@
 
 ## 검증
 
-npm run check 통과(타입·린트·단위 750개·빌드). JavaScript 없는 Story 목록 및 페이지 이동 검증 통과. 전체 E2E 및 PR/배포 확인은 진행 중. 검색 순위·유입 개선은 아직 측정하지 않았다.
+npm run check 통과(타입·린트·단위 750개·빌드). JavaScript 없는 Story 목록 및 페이지 이동 검증 통과. 전체 E2E 438개 통과, 화면 조건 비적용 21개 skip. PR #95 병합(f2edd62) 및 두 Vercel 운영 배포 완료. 운영 27개 경로 검증에서 예상 밖 HTTP·canonical·noindex 오류 0, sitemap 24개 URL 고립 0. 보홀 5편/영상 8편과 회차 이동을 운영 화면에서 확인했다. 검색 순위·유입 개선은 아직 측정하지 않았다.
 
 ## 보안 검토
 
@@ -58,3 +58,12 @@ Codex에서는 Claude security-guidance 플러그인을 실행할 수 없어 AGE
 - 390px: [Story 변경 전](assets/2026-12-09-navigation/before-story-390.png) · [변경 후](assets/2026-12-09-navigation/after-story-390.png), [Films 변경 전](assets/2026-12-09-navigation/before-film-390.png) · [변경 후](assets/2026-12-09-navigation/after-film-390.png)
 - 768px: [Story 변경 전](assets/2026-12-09-navigation/before-story-768.png) · [변경 후](assets/2026-12-09-navigation/after-story-768.png), [Films 변경 전](assets/2026-12-09-navigation/before-film-768.png) · [변경 후](assets/2026-12-09-navigation/after-film-768.png)
 - 1440px: [Story 변경 전](assets/2026-12-09-navigation/before-story-1440.png) · [변경 후](assets/2026-12-09-navigation/after-story-1440.png), [Films 변경 전](assets/2026-12-09-navigation/before-film-1440.png) · [변경 후](assets/2026-12-09-navigation/after-film-1440.png)
+
+
+## 배포 후 자동 감사 수정
+
+자동 감사 run 48329037481의 sitemap.scope가 새 모아보기 2개를 허용 경로 밖으로 판정해 실패했다(24개 발견, 22개 검사, 거부 2개). 실제 페이지는 정상이고 Lighthouse는 통과했다. shared publicReportUrl의 기존 규칙이 Story/Films 한 단계 상세만 허용한 것이 원인이다.
+
+`/story/series/[slug]`, `/films/series/[slug]`만 추가한다. 일반 다단계 경로, 관리자/API, query·인증정보·외부 출처·인코딩 우회 차단은 유지한다. 자동 검사 제외나 실패 무시는 하지 않는다. UI/DB 변경은 없으며 별도 화면 재검사는 해당하지 않는다. 수정의 최종 검사·배포 결과는 후속 PR에 기록한다.
+
+후속 수정 로컬 검증: npm run check 통과(752개·타입·린트·빌드). 수정한 도구의 운영 공개 감사는 24개 발견·24개 검사·거부 0·실패 0으로 complete. 보안 직접 검토에서 새 미해결 발견 없음; 인증 수신·외부 출처·관리자/API 차단을 유지한다.

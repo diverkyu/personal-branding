@@ -19,8 +19,14 @@ test("keeps optional observation provenance while accepting old reports", () => 
   expect(() => parse({ ...base, source: "real-user" })).toThrow();
   expect(() => parse({ ...base, ruleSetVersion: "bad version" })).toThrow();
 });
+test("accepts collection report targets and their evidence URLs", () => {
+  for (const path of ["/story/series/bohol-freediving", "/films/series/brilliant-ordinary-days"]) {
+    const targetUrl = `${origin}${path}`;
+    expect(parse({ ...base, targetUrl, checks: [{ ...base.checks[0], evidenceUrl: targetUrl }] })).toMatchObject({ targetUrl });
+  }
+});
 test("rejects admin/API, external, ambiguous, credentialed and query URLs", () => {
-  for (const targetUrl of ["https://example.com", `${origin}/admin`, `${origin}/api/auth`, `${origin}/dev/components`, `${origin}/films/%61dmin`, `${origin}/story/x?token=x`, `https://user:pw@www.diverkyu.com/films`, "file:///tmp/x"]) {
+  for (const targetUrl of ["https://example.com", `${origin}/admin`, `${origin}/api/auth`, `${origin}/dev/components`, `${origin}/films/%61dmin`, `${origin}/story/x?token=x`, `https://user:pw@www.diverkyu.com/films`, "file:///tmp/x", `${origin}/story/private/x`, `${origin}/films/series/x/admin`, `${origin}/story/series/%61`, `${origin}/films/series/x?token=x`]) {
     expect(() => parse({ ...base, targetUrl })).toThrow();
   }
   expect(() => parse({ ...base, checks: [{ ...base.checks[0], evidenceUrl: "https://example.com" }] })).toThrow();

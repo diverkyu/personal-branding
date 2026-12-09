@@ -2,7 +2,7 @@
 
 | 문서 버전 | 최종 수정 | 상태 | 작성 |
 | --- | --- | --- | --- |
-| **0.83.0** | 2026-12-09 | 페이지별 SEO 보완 구현·배포 대기 | Lucia + Claude + Codex |
+| **0.83.1** | 2026-12-09 | 콘텐츠 연결 구조 운영 반영·진단 경로 보완 | Lucia + Claude + Codex |
 
 작업 방법·현재 상태·할 일·다음 순서는 [SEO-GEO-WORKGUIDE.md](SEO-GEO-WORKGUIDE.md)(다른 기기에서 이어 갈 때 먼저 읽기), 전체 페이지 점검 결과는 그 문서 §3.
 
@@ -124,3 +124,5 @@ PRD **W-4**(SEO: 페이지별 title/description/OG, sitemap, 구조화 데이터
 목록의 서버 렌더링·페이지별 canonical, 공개 콘텐츠만 포함한 시리즈 허브와 sitemap, 화면 Breadcrumb 일치. eTravel 공식 링크는 follow, 같은 출처 본문 링크는 내부 경로, 미분류 외부 링크는 기존 nofollow 유지.
 
 [근거·범위·검증 기록](../operations/2026-12-09-seo-navigation-renewal.md).
+
+자동 감사와 보고서 수신도 `/story/series/[slug]`, `/films/series/[slug]`를 공개 경로로 허용한다. 임의 다단계 경로·관리자·API·쿼리·외부 출처는 기존처럼 거부한다.
