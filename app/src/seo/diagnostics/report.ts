@@ -20,7 +20,7 @@ export interface DiagnosticReport {
 }
 
 const LIMIT = { bytes: 128 * 1024, checks: 100, summary: 1000, url: 2048 };
-const PUBLIC_PATH = /^(?:\/(?:about|contact|privacy)?|\/story(?:\/[^/]+)?|\/films(?:\/[^/]+)?|\/freediving(?:\/(?:tours|equipment|reviews|travel)(?:\/[^/]+)?)?)$/;
+const PUBLIC_PATH = /^(?:\/(?:about|contact|privacy)?|\/(?:story|films)(?:\/(?:series\/)?[^/]+)?|\/freediving(?:\/(?:tours|equipment|reviews|travel)(?:\/[^/]+)?)?)$/;
 function object(value: unknown): Record<string, unknown> {
   if (!value || typeof value !== "object" || Array.isArray(value)) throw new Error("Invalid report object");
   return value as Record<string, unknown>;

@@ -45,6 +45,16 @@ test("full run emits validated per-page reports, explicit coverage and no privat
   for (const [, options] of opts.fetcher.mock.calls) expect(options).toMatchObject({ redirect: "manual", credentials: "omit" });
 });
 
+test("collects series hubs from the sitemap and validates the resulting reports", async () => {
+  const urls = [`${origin}/story/series/bohol-freediving`, `${origin}/films/series/brilliant-ordinary-days`];
+  const result = await runSiteAudit(fixture(urls));
+  expect(result.status).toBe("complete");
+  expect(result.coverage).toMatchObject({ discovered: 2, eligible: 2, rejected: 0, checked: 2 });
+  expect(result.diagnostics.slice(1).map(report => report.targetUrl)).toEqual(urls);
+  expect(check(result.diagnostics[0]!, "sitemap.scope").outcome).toBe("pass");
+  for (const report of result.diagnostics) expect(parseDiagnosticReport(JSON.stringify(report), origin)).toEqual(report);
+});
+
 test("rejects off-origin/private/credentialed/query sitemap URLs without requesting or echoing them", async () => {
   const bad = [`https://external.example/story/x`, `${origin}/admin`, `${origin}/api/auth`, `${origin}/films?token=PRIVATE_TOKEN`, `https://user:PRIVATE_TOKEN@example.com/`, `${origin}/story/%61`];
   const opts = fixture([`${origin}/`, ...bad]);
