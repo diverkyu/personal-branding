@@ -73,7 +73,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
   return (
     <html lang="ko" className={`${dmSans.variable} ${notoSansKr.variable} ${lora.variable}`}>
       <body>
-        <SiteFrame skip={<SkipLink />} header={<SiteHeader showFilms={showFilms} showTravel={showTravel} />} footer={<SiteFooter owner={settings["footer.owner"]} social={socialLinksOf(settings)} />}>
+        <SiteFrame skip={<SkipLink />} header={<SiteHeader showFilms={showFilms} showTravel={showTravel} />} footer={<SiteFooter showFilms={showFilms} owner={settings["footer.owner"]} social={socialLinksOf(settings)} />}>
           {children}
         </SiteFrame>
       </body>

@@ -3,7 +3,7 @@
  * 편집기의 제한은 보안 경계가 아니다 — 서버가 이 함수로 모든 본문을 검사하고, 허용되지 않은 것은 거부하거나 버린다.
  * - 허용 노드: 문단, 제목(2·3), 목록(순서/비순서), 인용, 구분선, 줄바꿈, 이미지(미디어 id), 영상(허용 도메인),
  *   복사 상자(글자만, 프롬프트처럼 그대로 복사해 쓰는 글), 표(병합 없는 격자, 칸 안은 문단만).
- * - 허용 서식: 굵게, 기울임, 링크(https 만).
+ * - 허용 서식: 굵게, 기울임, 링크(https 또는 안전한 루트 상대 경로).
  * - 모르는 노드 종류는 **거부**하고, 모르는 속성은 **버린다**. 크기·깊이·글자 수에 상한이 있다.
  * 공개 화면은 이 문서를 React 요소로 직접 렌더링한다(HTML 문자열을 넣지 않는다).
  */
@@ -82,6 +82,18 @@ export function safeHttpsUrl(raw: unknown): string | null {
   }
 }
 
+/** 본문 내부 링크는 루트 상대 경로만 허용한다. //·역슬래시·제어문자 우회는 거부한다. */
+export function safeContentHref(raw: unknown): string | null {
+  if (typeof raw !== "string" || raw.length > BODY_LIMITS.maxLinkLength) return null;
+  const value = raw.trim();
+  if (/^[\/]/.test(value)) {
+    if (!value.startsWith("/") || value.startsWith("//") || /[\\\u0000-\u0020\u007f]/.test(value) || /%(?:2f|5c|0[0-9a-f]|1[0-9a-f]|7f)/i.test(value)) return null;
+    const origin = "https://content.invalid";
+    try { const url = new URL(value, origin); return url.origin === origin && !url.pathname.startsWith("//") ? `${url.pathname}${url.search}${url.hash}` : null; } catch { return null; }
+  }
+  return safeHttpsUrl(value);
+}
+
 function marks(raw: unknown): Mark[] | undefined {
   const out: Mark[] = [];
   for (const item of list(raw)) {
@@ -89,8 +101,8 @@ function marks(raw: unknown): Mark[] | undefined {
     if (m.type === "bold" || m.type === "italic") {
       if (!out.some((x) => x.type === m.type)) out.push({ type: m.type });
     } else if (m.type === "link") {
-      const href = safeHttpsUrl(obj(m.attrs ?? {}).href);
-      if (!href) throw new Reject("링크는 https:// 로 시작하는 주소만 쓸 수 있습니다.");
+      const href = safeContentHref(obj(m.attrs ?? {}).href);
+      if (!href) throw new Reject("링크는 / 로 시작하는 사이트 내부 경로나 https:// 주소를 써 주세요.");
       out.push({ type: "link", attrs: { href } });
     } else {
       throw new Reject("지원하지 않는 글자 서식이 있습니다.");

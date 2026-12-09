@@ -1,3 +1,5 @@
+import { resolveSiteUrl } from "@/config/env";
+import { contentLinkProps } from "./linkPolicy";
 import type { ReactNode } from "react";
 import { CopyBlock } from "@/components/site/CopyBlock";
 import { VideoPlayer } from "@/components/site/VideoPlayer";
@@ -24,11 +26,8 @@ function wrap(children: ReactNode, marks: Mark[] | undefined, key: string): Reac
   }
   const link = (marks ?? []).find((m) => m.type === "link");
   if (link && link.type === "link") {
-    node = (
-      <a key={key + "a"} href={link.attrs.href} target="_blank" rel="noopener noreferrer nofollow">
-        {node}
-      </a>
-    );
+    const props = contentLinkProps(link.attrs.href, resolveSiteUrl(process.env).url.origin);
+    if (props) node = <a key={key + "a"} {...props}>{node}</a>;
   }
   return node;
 }

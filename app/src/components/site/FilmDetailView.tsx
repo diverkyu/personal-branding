@@ -1,4 +1,5 @@
-import Link from "next/link";
+import { Breadcrumb, SeriesNavigation, RelatedContent, navigationDefaults, type NavigationCopy } from "./ContentNavigation";
+import type { ContentCollection, NavigationItem } from "@/content/relationships";
 import { AuthorByline } from "./AuthorByline";
 import { FilmPlayer } from "@/components/site/FilmPlayer";
 import { FilmsCallout } from "@/components/site/FilmsCallout";
@@ -16,16 +17,14 @@ import styles from "./FilmDetailView.module.css";
  * 작품 상세 본체 (SCREEN-SPEC §5.15). 공개 `/films/[slug]` 와 어드민 미리보기가 함께 쓴다.
  * 순서는 고정: 경로 → 영상 → AI 제작 표기 → 제목·정보 → 영상 소개와 제작 노트 → 이전·다음 → 특강 소식 띠.
  */
-export function FilmDetailView({ film, newer, older, email, copy = filmsCopy() }: { film: FilmDetail; newer: FilmItem | null; older: FilmItem | null; email: string; copy?: FilmsCopy }) {
+export function FilmDetailView({ film, newer, older, email, copy = filmsCopy(), collection, related = [], navigation = navigationDefaults }: { film: FilmDetail; newer: FilmItem | null; older: FilmItem | null; email: string; copy?: FilmsCopy; collection?: ContentCollection; related?: NavigationItem[]; navigation?: NavigationCopy }) {
   const meta = [formatDate(film.publishedAt), film.duration, film.hasCaptions ? "자막 있음" : ""].filter(Boolean).join(" · ");
   const hasIntro = film.doc !== null;
   const hasNotes = NOTE_KEYS.some((k) => film.notes[k] !== "");
   return (
     <>
       <Section tone="dark" sub>
-        <nav className={styles.crumbs} aria-label="현재 위치">
-          <Link href="/films">Films</Link> / {film.title}
-        </nav>
+        <Breadcrumb items={[{ name: "Home", path: "/" }, { name: "Films", path: "/films" }, ...(collection ? [{ name: collection.title, path: collection.href }] : []), { name: film.title, path: `/films/${film.slug}` }]} />
         <FilmPlayer videoUrl={film.videoUrl} title={film.title} poster={film.poster} badge={film.cutLabel || undefined} />
         <p className={styles.notice}>
           AI 제작 · {copy.aiNotice}
@@ -66,7 +65,8 @@ export function FilmDetailView({ film, newer, older, email, copy = filmsCopy() }
         </Section>
       ) : null}
 
-      {newer || older ? (
+      {collection || related.length ? <Section tone="light" sub>{collection ? <SeriesNavigation collection={collection} current={film.slug} copy={navigation} /> : null}<RelatedContent section="films" items={related} copy={navigation} /></Section> : null}
+      {!collection && (newer || older) ? (
         <Section tone="dark" sub>
           <nav className={styles.neighbors} aria-label="이전·다음 작품">
             {older ? <SmartLink href={`/films/${older.slug}`}>← 이전 작품 · {older.title}</SmartLink> : <span />}

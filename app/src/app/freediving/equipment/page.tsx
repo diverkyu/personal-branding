@@ -1,3 +1,4 @@
+import { connection } from "next/server";
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { EquipmentCard } from "@/components/site/EquipmentCard";
@@ -17,6 +18,7 @@ export const revalidate = 300;
 
 /** EQ 목록 (SCREEN-SPEC §5.8). 카테고리 필터는 URL(?category=)에 남는다. */
 export default async function EquipmentPage() {
+  await connection();
   const [equipment, categories] = await Promise.all([listEquipment(), listEquipmentCategories()]);
   return (
     <>

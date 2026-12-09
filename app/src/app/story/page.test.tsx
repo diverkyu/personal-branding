@@ -1,3 +1,4 @@
+vi.mock("next/server", () => ({ connection: vi.fn(async () => undefined) }));
 import { renderToStaticMarkup } from "react-dom/server";
 import { JSDOM } from "jsdom";
 import { describe, expect, it, vi } from "vitest";

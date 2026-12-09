@@ -6,7 +6,7 @@
 import { Node, mergeAttributes } from "@tiptap/core";
 import StarterKit from "@tiptap/starter-kit";
 import { Table, TableCell, TableHeader, TableRow } from "@tiptap/extension-table";
-import { safeHttpsUrl } from "@/content/body";
+import { safeContentHref } from "@/content/body";
 import { parseVideoUrl } from "@/lib/video";
 
 /** 본문에 넣은 이미지. 파일 주소가 아니라 미디어 라이브러리의 id 만 저장한다 */
@@ -78,7 +78,7 @@ export function buildExtensions() {
         protocols: ["https"],
         defaultProtocol: "https",
         // https 외 주소(javascript:, data:, http: 등)는 링크로 받지 않는다
-        isAllowedUri: (url) => safeHttpsUrl(url) !== null,
+        isAllowedUri: (url) => safeContentHref(url) !== null,
         HTMLAttributes: { rel: "noopener noreferrer nofollow", target: "_blank" },
       },
     }),

@@ -1,3 +1,4 @@
+import { NAVIGATION_COPY } from "@/config/contentNavigation";
 /**
  * 사이트 설정 목록 (SCREEN-SPEC §7.6). 어떤 값을 어디서 고칠 수 있는지의 단일 출처다.
  * - 잘못된 값은 기본값을 쓴다. 빈 값은 기본값 복원이 원칙이며, emptyBehavior가 hide인 선택 문구만 숨긴다.
@@ -50,6 +51,7 @@ export const INSTAGRAM_KEYS = ["social.instagram", "social.instagram2", "social.
 export const STORY_SUBTITLE_DEFAULT = "바다와 창작 사이에서 기록합니다.";
 
 export const SETTINGS: SettingDef[] = [
+  ...Object.entries(NAVIGATION_COPY).map(([name, value]): SettingDef => ({ key: `navigation.${name}`, group: "seo", label: `콘텐츠 탐색 · ${value}`, usedAt: "Story·Films 상세/모아보기", type: "text", maxLength: 80, default: value })),
   {
     key: "home.slogan",
     group: "home",

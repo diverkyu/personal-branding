@@ -1,3 +1,6 @@
+import { Breadcrumb, SeriesNavigation, RelatedContent, navigationCopy } from "@/components/site/ContentNavigation";
+import { collectionFor, relatedItems } from "@/content/relationships";
+import { getSiteSettings } from "@/settings/read";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -40,15 +43,18 @@ export default async function StoryDetailPage({ params }: Props) {
   const story = await getStory((await params).slug);
   if (!story) notFound();
   const { newer, older } = await getStoryNeighbors(story.slug);
+  const all = await listStories();
+  const collection = collectionFor("story", story.slug, all);
+  const related = relatedItems(story, all, [...(collection?.items.map(i => i.slug) ?? []), older?.slug ?? "", newer?.slug ?? ""]);
+  const copy = navigationCopy(await getSiteSettings());
+  const crumbs = [{ name: "Home", path: "/" }, { name: "Story", path: "/story" }, ...(collection ? [{ name: collection.title, path: collection.href }] : []), { name: story.title, path: `/story/${story.slug}` }];
   const origin = resolveSiteUrl(process.env).url.origin;
 
   return (
     <Section tone="light" sub>
       <JsonLd data={articleLd(origin, story)} />
-      <JsonLd data={breadcrumbLd(origin, [{ name: "Story", path: "/story" }, { name: story.title, path: `/story/${story.slug}` }])} />
-      <TextLink href="/story" surface="light" icon={null}>
-        Story 목록으로
-      </TextLink>
+      <JsonLd data={breadcrumbLd(origin, crumbs)} />
+      <Breadcrumb items={crumbs} />
       <div className={styles.meta} style={{ marginTop: 32 }}>
         <time dateTime={story.publishedAt}>{formatDate(story.publishedAt)}</time>
         <ul className={styles.tags} aria-label="태그">
@@ -74,7 +80,7 @@ export default async function StoryDetailPage({ params }: Props) {
           </ul>
         </details>
       ) : null}
-      <nav className={styles.nav} aria-label="이전·다음 글">
+      {collection ? <SeriesNavigation collection={collection} current={story.slug} copy={copy} /> : <nav className={styles.nav} aria-label="이전·다음 글">
         {older ? (
           <TextLink href={storyHref(older)} surface="light" icon={null}>
             이전 글 · {older.title}
@@ -87,7 +93,8 @@ export default async function StoryDetailPage({ params }: Props) {
             다음 글 · {newer.title}
           </TextLink>
         ) : null}
-      </nav>
+      </nav>}
+      <RelatedContent section="story" items={related} copy={copy} />
     </Section>
   );
 }

@@ -44,8 +44,8 @@ describe("본문 검사기 (허용 목록)", () => {
     }
   });
 
-  it("링크는 https 만: javascript·data·http·사용자 정보·상대 경로를 거부한다", () => {
-    for (const href of ["javascript:alert(1)", "data:text/html,<script>", "http://example.com", "https://user:pw@example.com", "//evil.com", "/relative", "https://localhost", "https://" + "a".repeat(600) + ".com", 5, null]) {
+  it("링크는 https 또는 루트 상대 경로: 위험 스킴·사용자 정보·프로토콜 상대 주소를 거부한다", () => {
+    for (const href of ["javascript:alert(1)", "data:text/html,<script>", "http://example.com", "https://user:pw@example.com", "//evil.com", "//evil.example", "https://localhost", "https://" + "a".repeat(600) + ".com", 5, null]) {
       expect(sanitizeBody(doc(para(text("x", [{ type: "link", attrs: { href } }])))).ok, String(href)).toBe(false);
       expect(safeHttpsUrl(href), String(href)).toBeNull();
     }

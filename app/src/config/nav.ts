@@ -42,6 +42,10 @@ export function navItems(showFilms: boolean, showTravel = false): readonly NavIt
 export const CONTACT_ITEM: NavChild = { label: "Contact", href: "/contact" };
 
 export const FOOTER_LINKS: readonly NavChild[] = [
+  { label: "About", href: "/about" },
+  { label: "Story", href: "/story" },
+  { label: "Freediving", href: "/freediving" },
+  { label: "Contact", href: "/contact" },
   { label: "수강 후기 전체 보기", href: "/freediving/reviews" },
   { label: "개인정보 처리방침", href: "/privacy" },
 ];

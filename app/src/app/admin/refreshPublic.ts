@@ -8,4 +8,5 @@ import { PUBLIC_CONTENT_TAGS } from "@/content/cacheTags";
 export function refreshPublic(): void {
   for (const tag of PUBLIC_CONTENT_TAGS) updateTag(tag);
   revalidatePath("/", "layout");
+  revalidatePath("/sitemap.xml");
 }
