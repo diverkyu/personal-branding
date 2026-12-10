@@ -2,7 +2,7 @@
 
 ## 2026-12-10 · 리뉴얼 통합 검증 및 운영 전환
 
-- v6의 공개 브라우저 회귀와 Lighthouse 전후를 검증하고 Vercel Production에 표시하는 설정을 준비했다. [검증과 복구 기준](EDITORIAL-REDESIGN-PLAN.md#r6-검증운영-반영).
+- v6를 Vercel Production에 반영하고 공개 14개 경로의 메타데이터와 세 화면 폭의 탐색을 확인했다. [검증과 복구 기준](EDITORIAL-REDESIGN-PLAN.md#r6-검증운영-반영).
 
 ## 2026-12-10 · 리뉴얼 구현 여섯째 단계 · 상태 화면과 회귀 보완
 

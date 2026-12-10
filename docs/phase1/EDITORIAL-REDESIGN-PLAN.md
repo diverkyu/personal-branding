@@ -14,9 +14,9 @@
 | R3 기준 버전 | 범위 한정 확정 | 규강이 현 시안 기준 문서화로 진행 요청. §8의 동결·미결 범위 적용 |
 | R4 재료·동작 문서화 | 현 시안 범위 완료 | [디자인 시스템](DESIGN-SYSTEM.md) · [화면·CMS·검수 기준](SCREEN-SPEC.md)의 첫 리뉴얼 절 |
 | R5 실제 앱 구현 | 완료 | ①~⑥ 병합. 새 전용 화면과 파비콘 보류는 §8 |
-| R6 통합 검증·운영 반영 | 진행 중 | 전체 E2E·Lighthouse 전후 비교 통과. 운영 전환과 공개 응답 확인 |
+| R6 통합 검증·운영 반영 | 완료 | 전체 E2E·Lighthouse 전후 비교, 운영 반영과 실제 공개 경로 확인 |
 
-**다음 행동** — 운영 전환 PR의 품질 게이트와 Preview를 확인하고 Production 빌드 배포 뒤 공개 HTML·탐색·관리자 접근 경계를 확인한다. 배포 결과와 검증은 전환 PR에 기록한다.
+**운영 상태** — 승인 범위의 v6는 운영에 반영했다. 새 아이콘과 전용 화면 등 별도 시안이 필요한 범위는 §8에 기록했다.
 
 ## 2. 작업할 때마다 확인할 순서
 
@@ -166,6 +166,12 @@ PR 절차는 AGENTS §7을 따른다. 앞 단계 PR 병합 후 최신 main에서
 - Vercel Production과 Preview 및 개발 서버에서 새 공개 화면을 활성화한다. Vercel 없는 로컬 운영 빌드는 이전 화면과의 비교 환경으로 남긴다. GitHub Actions Lighthouse 역시 새 화면을 검사한다. 운영은 Production에서 다시 빌드하고 검색 노출 및 관리자 인증 판단은 기존 환경과 설정을 사용한다.
 - 되돌릴 배포는 2026-12-10에 READY와 홈 200을 확인한 `dpl_DQNiXDxcMpe8X7T93XMBCiLN8HGW` (`2fed9ea`)다. 공개 경로 장애, 잘못된 운영 색인 차단, 관리자 접근 또는 신청 처리에 문제를 확인하면 정상 배포 복구를 우선한다.
 - 운영 기준은 공개 주요 경로 11개의 200, 한 개의 H1, 경로별 canonical과 설명, 사이트맵·robots·기존 아이콘 응답이다. 실제 발행 Story·Films·투어의 대표 상세, 없는 페이지 404, 관리자 접근 경계를 전환 뒤 확인한다.
+
+#### 운영 확인 · 2026-12-10
+
+- [PR #115](https://github.com/diverkyu/personal-branding/pull/115) 병합. 운영 분기의 로컬 E2E 337건 통과, 화면 폭 조건에 따른 17건 제외. 두 Vercel Preview와 새 디자인을 측정한 GitHub Lighthouse를 통과했다. 실제 Preview 9개 경로의 새 화면·메타데이터·noindex를 확인했다.
+- Production 배포 `dpl_6Wwh6NgBvmhoJauVcXbr2hV9iEjH` (`227416b`) READY. 주요 페이지 11개 및 공개 Story·Films·투어 각 대표 상세 1개에서 200, v6, H1 한 개, 설명, 자기 canonical을 확인했다. 주요 경로의 robots 정책은 전환 전 확인값과 일치했다.
+- 공개 사이트맵 25개 URL과 robots.txt·기본 ICO·manifest 응답, 없는 주소 404, 비로그인 SEO 관리자 주소의 로그인 이동을 확인했다. Chrome 390·768·1440px에서 Home → Travel, Freediving → 투어, Contact의 메일 링크를 검증했다. 실제 접수 시험은 가상 자료를 사용한 로컬 브라우저 검사에 있다.
 
 ## 5. 파비콘 개편 범위
 
