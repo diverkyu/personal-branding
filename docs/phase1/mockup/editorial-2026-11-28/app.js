@@ -36,8 +36,11 @@ function route(){
  let nav=page;let title='KYU — 바다와 창작 사이';
  if(page==='story'){title='Story — KYU';}
  else if(page==='freediving'){extendedPage.innerHTML=window.KyuDivePages.freediving;title='Freediving — KYU';}
- else if(page==='tours'){extendedPage.innerHTML=window.KyuDivePages.tours;title='Tours — KYU';}
- else if(page==='tour'&&id==='coron'){extendedPage.innerHTML=window.KyuDivePages.coron;nav='tours';title='2026 코론 프리다이빙 투어 — KYU';}
+ else if(page==='equipment'){extendedPage.innerHTML=window.KyuResourcePages.renderEquipment(id,params);window.KyuResourcePages.init(extendedPage);nav='freediving';title='Equipment — KYU';}
+ else if(page==='reviews'){extendedPage.innerHTML=window.KyuResourcePages.renderReviews(params);nav='freediving';title='Reviews — KYU';}
+ else if(page==='travel'){extendedPage.innerHTML=window.KyuResourcePages.renderTravel();nav='freediving';title='Travel — KYU';}
+ else if(page==='tours'){extendedPage.innerHTML=window.KyuDivePages.tours;nav='freediving';title='Tours — KYU';}
+ else if(page==='tour'&&id==='coron'){extendedPage.innerHTML=window.KyuDivePages.coron;nav='freediving';title='2026 코론 프리다이빙 투어 — KYU';}
  else if(page==='films'){extendedPage.innerHTML=window.KyuFilmPages.renderList();window.KyuFilmPages.init(extendedPage);title='만들고 싶은 이야기 · Films — KYU';}
  else if(page==='film'){extendedPage.innerHTML=window.KyuFilmPages.renderDetail(id);window.KyuFilmPages.init(extendedPage);nav='films';title='Films — KYU';}
  else if(page==='about'){extendedPage.innerHTML=window.KyuAboutContact.about;window.KyuAboutContact.init(extendedPage,params);title='About · 이동규 — KYU';}
@@ -46,10 +49,17 @@ function route(){
  else if(page!=='home'){extendedPage.hidden=false;extendedPage.innerHTML='<section class="not-found wrap"><p class="eyebrow">KYU</p><h1>다른 이야기로 이어가 볼까요?</h1><p>이 주소에 연결된 시안 페이지를 찾지 못했어요.</p><div class="main-page-nav"><a class="button button-ink" href="#home">홈으로</a><a class="text-link" href="#story">Story 보기</a></div></section>';title='페이지를 찾지 못했어요 — KYU';}
  document.title=title+' · 디자인 시안';document.getElementById('contact-strip').hidden=page==='contact';
  document.querySelectorAll('[data-nav]').forEach(a=>{if(a.dataset.nav===nav)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});
+ document.querySelectorAll('[data-subnav]').forEach(a=>{if(a.dataset.subnav===(page==='tour'?'tours':page))a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});
  closeMenu();window.scrollTo({top:0,behavior:'instant'});document.getElementById('main').focus({preventScroll:true});
 }
-function closeMenu(){document.getElementById('mobile-nav').hidden=true;document.querySelector('.menu-button').setAttribute('aria-expanded','false');}
+function closeSubmenu(){document.getElementById('dive-subnav').hidden=true;document.querySelector('.nav-toggle').setAttribute('aria-expanded','false');}
+function closeMenu(){closeSubmenu();document.getElementById('mobile-nav').hidden=true;document.querySelector('.menu-button').setAttribute('aria-expanded','false');}
 window.addEventListener('hashchange',route);
+document.querySelector('.nav-toggle').addEventListener('click',event=>{const open=event.currentTarget.getAttribute('aria-expanded')==='true';event.currentTarget.setAttribute('aria-expanded',String(!open));document.getElementById('dive-subnav').hidden=open;});
+document.querySelectorAll('#dive-subnav a').forEach(link=>link.addEventListener('click',closeSubmenu));
+document.addEventListener('click',event=>{if(!event.target.closest('.nav-group'))closeSubmenu();});
+document.querySelector('.nav-group').addEventListener('focusout',event=>{if(!event.currentTarget.contains(event.relatedTarget))closeSubmenu();});
+document.addEventListener('keydown',event=>{if(event.key==='Escape'&&!document.getElementById('dive-subnav').hidden){closeSubmenu();document.querySelector('.nav-toggle').focus();}});
 document.querySelector('.menu-button').addEventListener('click',event=>{const expanded=event.currentTarget.getAttribute('aria-expanded')==='true';event.currentTarget.setAttribute('aria-expanded',String(!expanded));document.getElementById('mobile-nav').hidden=expanded;});
 document.querySelectorAll('#mobile-nav a').forEach(link=>link.addEventListener('click',()=>{closeMenu();if(link.hash){document.getElementById('main').focus({preventScroll:true});}}));
 document.addEventListener('keydown',event=>{if(event.key==='Escape'&&!document.getElementById('mobile-nav').hidden){closeMenu();document.querySelector('.menu-button').focus();}});
