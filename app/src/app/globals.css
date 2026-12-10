@@ -84,3 +84,17 @@ svg {
 main:focus {
   outline: none;
 }
+
+[data-editorial] {
+  background: var(--editorial-surface);
+  color: var(--kyu-navy);
+  line-height: 1.7;
+}
+
+[data-editorial] :focus-visible {
+  outline-width: 2px;
+}
+
+[data-editorial] #main:focus {
+  outline: none;
+}

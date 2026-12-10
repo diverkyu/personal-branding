@@ -1,5 +1,9 @@
 # Phase 1 문서 변경 이력
 
+## 2026-12-10 · 리뉴얼 구현 첫 단계 · 공개 화면 틀
+
+- dev·Preview에서 v6 공개 공통 색·폭, 헤더·푸터 및 Travel 탐색을 검증한다. [작업 계획과 전후 캡처](EDITORIAL-REDESIGN-PLAN.md).
+
 ## 0.83.4 · 2026-12-10 · 공개 디자인 v6 구현 인수인계
 
 - [디자인 시스템](DESIGN-SYSTEM.md)에 재료·반응형·사진·동결된 포스터 배치를, [화면 설계서](SCREEN-SPEC.md)에 메뉴·화면별 행동·CMS 상태와 검수 기준을 기록했다. [진행 계획 §8](EDITORIAL-REDESIGN-PLAN.md)에 기준 버전·예외·보류 항목을 고정했다.

@@ -1,10 +1,25 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import { FOOTER_LINKS, NAV_ITEMS, isCurrentPath, navItems } from "@/config/nav";
+import { FOOTER_LINKS, NAV_ITEMS, editorialNavItems, isCurrentPath, navItems } from "@/config/nav";
+import { isEditorialPreview } from "@/config/editorial";
 import { SiteFooter } from "./SiteFooter";
 import { SkipLink } from "./SkipLink";
 
 describe("메뉴 설정", () => {
+  it("v6 메뉴는 여행 콘텐츠가 없어도 Travel로 연결하고 소개를 Freediving 아래에 표시한다", () => {
+    const menus = editorialNavItems(true);
+    expect(menus.map((item) => item.label)).toEqual(["About", "Story", "Freediving", "Films", "Travel"]);
+    expect(menus[2]?.children?.map((item) => item.label)).toEqual(["프리다이빙 소개", "투어", "장비", "수강 후기"]);
+    expect(menus.at(-1)?.href).toBe("/freediving/travel");
+    expect(editorialNavItems(false).map((item) => item.label)).not.toContain("Films");
+  });
+
+  it("단계별 구현은 dev와 Preview에서만 표시된다", () => {
+    expect(isEditorialPreview({ NODE_ENV: "development" })).toBe(true);
+    expect(isEditorialPreview({ NODE_ENV: "production", VERCEL_ENV: "preview" })).toBe(true);
+    expect(isEditorialPreview({ NODE_ENV: "development", VERCEL_ENV: "production" })).toBe(false);
+    expect(isEditorialPreview({ NODE_ENV: "production" })).toBe(false);
+  });
   it("라벨과 순서가 고정이다: About → Story → Freediving", () => {
     expect(NAV_ITEMS.map((item) => item.label)).toEqual(["About", "Story", "Freediving"]);
     expect(NAV_ITEMS[2]?.children?.map((c) => c.href)).toEqual(["/freediving/tours", "/freediving/equipment", "/freediving/reviews"]);

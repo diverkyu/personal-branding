@@ -95,3 +95,21 @@
 .links a.socialLink:hover {
   color: var(--kyu-lime);
 }
+
+:global([data-editorial]) .footer {
+  background: var(--kyu-paper);
+  color: var(--kyu-navy);
+  border-color: var(--editorial-line);
+}
+
+:global([data-editorial]) .footer :is(.copy, .links a) {
+  color: var(--editorial-muted);
+}
+
+:global([data-editorial]) .footer :is(.top, .links a:hover) {
+  color: var(--kyu-navy);
+}
+
+:global([data-editorial]) .footer :focus-visible {
+  outline-color: var(--editorial-focus);
+}
