@@ -1,0 +1,104 @@
+.filters {
+  display: grid;
+  gap: 12px;
+  padding: 17px 22px;
+  border-block: 1px solid var(--editorial-line);
+  background: var(--kyu-paper);
+}
+
+.filterRow {
+  display: grid;
+  grid-template-columns: 68px minmax(0, 1fr);
+  align-items: start;
+  gap: 4px 12px;
+}
+
+.filterRow > p {
+  font-size: 14px;
+  font-weight: 700;
+  line-height: var(--kyu-touch);
+}
+
+.filterRow [role="group"] { gap: 6px; }
+
+.filters .filterRow [aria-pressed] {
+  padding-inline: 15px;
+  font-size: 13px;
+}
+
+.filterRow [aria-pressed="false"] {
+  background: var(--editorial-surface);
+}
+
+.results {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+  min-height: 66px;
+  scroll-margin-top: calc(var(--editorial-header-height) + 12px);
+}
+
+.results h2 {
+  font-size: clamp(21px, 2.3vw, 25px);
+  letter-spacing: -0.045em;
+}
+
+.resultTools {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--editorial-muted);
+  font-size: 13px;
+}
+
+.reset {
+  min-height: var(--kyu-touch);
+  padding-inline: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0 clamp(16px, 2vw, 28px);
+  margin: 0;
+}
+
+.cards > [data-travel-lead] {
+  grid-column: 1 / -1;
+  margin-bottom: 22px;
+}
+
+.cards[data-regular-cards="1"] { grid-template-columns: minmax(0, 1fr); }
+
+.empty {
+  padding: 17px 20px;
+  border-block: 1px solid var(--editorial-line);
+  background: var(--kyu-paper);
+}
+
+@media (max-width: 800px) {
+  .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (min-width: 801px) {
+  .cards[data-regular-cards="2"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 600px) {
+  .filters { padding: 11px 12px; gap: 9px; }
+  .filterRow { grid-template-columns: minmax(0, 1fr); }
+  .filterRow > p { line-height: 1.6; }
+  .filters .filterRow [aria-pressed] { padding-inline: 10px; }
+  .results { min-height: 56px; }
+  .cards { grid-template-columns: minmax(0, 1fr); }
+  .cards > [data-travel-lead] { margin-bottom: 15px; }
+}

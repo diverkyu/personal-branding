@@ -244,6 +244,41 @@ test.describe("여행 추천 공개 화면", () => {
     await expect(page.getByRole("article").locator("img")).toHaveCount(0);
   });
 
+  test("리뉴얼: 전체 첫 글을 강조하고 상세에서 지역·난이도 선택으로 돌아온다", async ({ page }) => {
+    await page.goto("/freediving/travel");
+    test.skip(!(await page.locator("[data-editorial]").count()), "리뉴얼 공개 화면");
+    const featured = page.locator("[data-travel-lead]");
+    await expect(featured).toContainText("여행 제목이 들어갑니다 (제주)");
+    const regions = page.getByRole("group", { name: "지역" });
+    const levels = page.getByRole("group", { name: "난이도" });
+    await regions.getByRole("button", { name: "제주" }).click();
+    await expect(regions.getByRole("button", { name: "제주" })).toHaveAttribute("aria-pressed", "true");
+    await levels.getByRole("button", { name: "입문" }).click();
+    await expect(featured).toHaveCount(0);
+    await expect(page.locator("#travel-results").getByRole("status")).toHaveText("1건");
+    const card = page.getByRole("link", { name: "여행 제목이 들어갑니다 (제주)" });
+    await expect(card).toHaveAttribute("href", /region=.*&level=beginner$/);
+    await card.click();
+    await expect(page.getByRole("heading", { level: 1 })).toContainText("제주");
+    await page.reload();
+    const back = page.getByRole("link", { name: /여행 추천 목록/ });
+    await expect(back).toHaveAttribute("href", /region=.*&level=beginner#travel-results$/);
+    await back.click();
+    await expect(regions.getByRole("button", { name: "제주" })).toHaveAttribute("aria-pressed", "true");
+    await expect(levels.getByRole("button", { name: "입문" })).toHaveAttribute("aria-pressed", "true");
+  });
+
+  test("리뉴얼: 넓은 화면에서는 여행 정보가 본문 오른쪽, 모바일에서는 먼저 보인다", async ({ page }) => {
+    await page.goto("/freediving/travel/sample-travel-jeju");
+    test.skip(!(await page.locator("[data-editorial]").count()), "리뉴얼 공개 화면");
+    const facts = await page.getByRole("complementary", { name: "여행 정보" }).boundingBox();
+    const prose = await page.locator("main p").filter({ hasText: "본문이 이 자리에 보입니다. (자리표시)" }).boundingBox();
+    expect(facts).not.toBeNull();
+    expect(prose).not.toBeNull();
+    if ((page.viewportSize()?.width ?? 0) > 600) expect(facts!.x).toBeGreaterThan(prose!.x);
+    else expect(facts!.y + facts!.height).toBeLessThanOrEqual(prose!.y);
+  });
+
   test("여행 추천의 현재 위치가 표시된다", async ({ page }) => {
     await page.goto("/freediving/travel");
     const nav = page.getByRole("navigation", { name: "Freediving 영역 이동" });

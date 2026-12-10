@@ -18,6 +18,7 @@ export const travelConfig = {
   pageSize: 9,
   inquiry: {
     title: "이 곳이 궁금하다면, 편하게 물어보세요.",
+    description: "여행지와 생각하고 있는 일정을 알려주세요.",
     button: "메일로 문의하기",
     subject: "[KYU] 여행 문의",
     mailBody: "여행 추천에 대해 문의드립니다.\n\n이름(선택):\n문의 내용:\n",

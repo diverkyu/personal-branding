@@ -106,3 +106,154 @@
   letter-spacing: -1.2px;
   word-break: keep-all;
 }
+
+.editorial:global([data-sub]) {
+  --facts-width: clamp(255px, 28vw, 375px);
+  --travel-gap: clamp(24px, 4vw, 52px);
+  padding-block: clamp(20px, 3vw, 42px) clamp(30px, 6vw, 72px);
+}
+
+.editorial .crumbs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px 13px;
+  margin-bottom: 0;
+  color: var(--editorial-muted);
+}
+
+.editorial .crumbs a { text-decoration: none; }
+.editorial .crumbs a:hover { text-decoration: underline; }
+.editorial .crumbs [aria-current="page"] { color: var(--kyu-navy); }
+
+.editorial :is(.header, .cols) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--facts-width);
+  gap: 14px var(--travel-gap);
+}
+
+.editorial .header {
+  align-items: end;
+  padding-block: clamp(18px, 3.6vw, 46px) clamp(22px, 3.6vw, 44px);
+}
+
+.editorial .place { color: var(--editorial-muted); font-size: 13px; }
+
+.editorial .title {
+  margin-top: 5px;
+  max-width: none;
+  font-size: clamp(40px, 5.05vw, 66px);
+  font-weight: 700;
+  letter-spacing: -0.075em;
+  line-height: 1.11;
+  overflow-wrap: anywhere;
+}
+
+.editorial .summary {
+  max-width: 710px;
+  margin-top: 13px;
+  font-size: clamp(16px, 1.8vw, 20px);
+  line-height: 1.65;
+  color: var(--editorial-muted);
+}
+
+.editorial .byline { padding-left: 18px; border-left: 1px solid var(--editorial-line); }
+.editorial .byline p { margin-block: 0; color: var(--editorial-muted); }
+
+.editorial .cols {
+  grid-template-areas: "copy facts";
+  align-items: start;
+  margin: 0;
+}
+
+.editorial .cols:not([data-has-body]) {
+  grid-template-columns: minmax(0, var(--facts-width));
+  grid-template-areas: "facts";
+}
+
+.editorial .info {
+  grid-area: facts;
+  max-width: none;
+  padding: 22px;
+  border-radius: var(--editorial-radius);
+  background: var(--kyu-paper);
+}
+
+.editorial .info h2 {
+  margin-bottom: 12px;
+  font-size: clamp(20px, 2.4vw, 26px);
+  letter-spacing: -0.04em;
+  line-height: 1.4;
+}
+
+.editorial .info dl { display: block; border: 0; }
+
+.editorial .info dl > div {
+  display: grid;
+  grid-template-columns: minmax(83px, 38%) minmax(0, 1fr);
+  gap: 6px;
+  border-top: 1px solid var(--editorial-line);
+  padding: 10px 0;
+  font-size: 14px;
+}
+
+.editorial .info dt { color: var(--editorial-muted); font-size: inherit; }
+.editorial .info dd { margin: 0; font-size: inherit; font-weight: 700; }
+
+.editorial .warn {
+  margin-top: 10px;
+  padding: 8px 11px;
+  border: 0;
+  border-inline-start: 2px solid var(--editorial-focus);
+  font-size: 13px;
+  color: var(--kyu-navy);
+  background: var(--editorial-surface);
+}
+
+.editorial .notice {
+  margin-top: 11px;
+  padding-top: 10px;
+  border-top: 1px solid var(--editorial-line);
+  color: var(--editorial-muted);
+}
+
+.editorial .prose {
+  grid-area: copy;
+  max-width: none;
+}
+
+.editorial .prose :is(p, h2, h3, ul, ol, blockquote) { max-width: 740px; }
+.editorial .prose figure:first-child { margin-top: 0; }
+.editorial .prose figure img { border-radius: var(--editorial-radius); }
+
+.editorialNeighbors:global([data-sub]) {
+  padding-block: 0;
+}
+
+.editorialNeighbors .neighbors {
+  border-top: 1px solid var(--editorial-line);
+  padding-block: 12px 18px;
+  gap: 6px 22px;
+}
+
+.editorialNeighbors .neighbors a { color: var(--kyu-navy); }
+.editorialNeighbors .neighbors a:hover { text-decoration: underline; text-underline-offset: 4px; }
+.back { font-weight: 700; }
+
+.editorialInquiry:global([data-sub]) {
+  padding-block: clamp(23px, 5vw, 55px);
+}
+
+.editorialInquiry .inquiry { gap: 16px 32px; }
+.editorialInquiry .inquiryTitle { margin-top: 0; font-weight: 700; }
+.inquiryDescription { margin-top: 7px; color: var(--kyu-teal-text); font-size: 14px; }
+
+@media (max-width: 600px) {
+  .editorial :is(.header, .cols, .cols:not([data-has-body])) { grid-template-columns: minmax(0, 1fr); }
+  .editorial .cols { grid-template-areas: "facts" "copy"; gap: 19px; }
+  .editorial .header { padding-block: 17px 22px; }
+  .editorial .title { letter-spacing: -0.065em; }
+  .editorial .byline { padding-left: 0; border-left: 0; }
+  .editorial .info { padding: 14px; }
+  .editorial .info h2 { margin-bottom: 8px; }
+  .editorial .info dl > div { padding-block: 7px; }
+}

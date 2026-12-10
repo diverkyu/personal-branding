@@ -2,7 +2,7 @@
 
 | 문서 버전 | 최종 수정 | 상태 | 작성 |
 | --- | --- | --- | --- |
-| **0.83.5** | 2026-12-10 | 공개 리뉴얼 v6 · 파비콘과 홈 화면 아이콘 A안 | 규강 + Claude + Codex |
+| **0.83.6** | 2026-12-11 | 공개 리뉴얼 v6 · Travel 목록·상세 후속 구현 | 규강 + Claude + Codex |
 
 변경 이력: [CHANGELOG.md](CHANGELOG.md) · 짝 문서: [CONCEPT.md](CONCEPT.md) · 화면 시안: [mockup/](mockup/README.md) · 시각 보기: 캔버스의 "디자인 시스템" 보드
 
@@ -24,6 +24,8 @@
 **동결한 두 남색 섹션.** 홈의 ‘처음 물에 들어가는 날.’과 소개의 ‘더 깊이보다, 더 가까이.’는 규강이 현재 배치로 두고 나중에 재검토하기로 했다. 구현할 때 [최종 CSS](mockup/editorial-2026-11-28/refinements.css)의 `.dive-inner`와 `.divep-ocean-feature`를 함께 비교한다. 601px 이상은 글과 원본 비율 포스터를 한 묶음으로 가운데 놓고 간격은 24~52px다. 홈은 글이 왼쪽, 소개는 포스터가 왼쪽이다. 600px 이하는 같은 순서를 한 열로 읽으며 간격은 18px다. 홈 상하 패딩은 기본 32px, 800px 이하 28px, 600px 이하 24px다. 비교판 오른쪽이 동결본이다. [390px](../operations/assets/2026-12-10-editorial-navigation-layout/dive-spacing-390.jpg) · [768px](../operations/assets/2026-12-10-editorial-navigation-layout/dive-spacing-768.jpg) · [1440px](../operations/assets/2026-12-10-editorial-navigation-layout/dive-spacing-1440.jpg)
 
 **상태와 움직임.** 상단 현재 메뉴에는 밑줄, Freediving 드롭다운의 현재 항목에는 음영을 준다. 키보드로 이동하는 링크·버튼·입력에는 2px 포커스 표시를 유지한다. 본문 바로가기는 본문으로 포커스를 옮긴다. 동작 줄이기 환경에서는 스크롤 애니메이션과 장식 전환을 끈다. 오류·성공은 기존 폼의 상태 색과 텍스트 피드백을 함께 사용한다. 개편 시안에서 별도의 새 오류·성공 색상은 결정하지 않았다.
+
+**Travel 목록과 상세.** 필터는 페이퍼 바탕, 전체 첫 페이지의 추천은 남색 바탕과 라임 행동 표시를 쓴다. 텍스트 카드는 윗쪽 구분선으로 이어지고 3열에서 태블릿 2열, 600px 이하 1열로 바뀐다. 1~2건의 일반 카드는 남은 폭을 나눠 쓴다. 상세의 페이퍼 정보 표는 PC에서 본문 옆, 600px 이하에서 본문 앞에 둔다. [승인 시안과 동작](EDITORIAL-REDESIGN-PLAN.md#travel-후속-구현--2026-12-11)
 
 **구현 대조 순서.** [시안 HTML](mockup/editorial-2026-11-28/index.html)의 로딩 순서대로 기본 스타일, 공통 상세, 영역별 CSS, 마지막 `refinements.css`의 덮어쓰기를 확인한다. 검수 화면에서 같은 폭·콘텐츠·상태로 대조하며, 시안 안내 띠·샘플 라벨·사진 미리보기 도구는 검토용으로 취급한다. 파비콘과 홈 화면은 [승인한 A안](EDITORIAL-REDESIGN-PLAN.md#5-파비콘-개편-범위)을 쓴다.
 
