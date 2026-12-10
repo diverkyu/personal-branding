@@ -1,5 +1,9 @@
 # Phase 1 문서 변경 이력
 
+## 0.83.5 · 2026-12-10 · KYU 파비콘과 홈 화면 아이콘
+
+- 승인한 K와 라임 점으로 SVG·ICO·iPhone·Android 아이콘을 함께 생성한다. [시안·검증 기준](EDITORIAL-REDESIGN-PLAN.md#5-파비콘-개편-범위).
+
 ## 2026-12-10 · 리뉴얼 통합 검증 및 운영 전환
 
 - v6를 Vercel Production에 반영하고 공개 14개 경로의 메타데이터와 세 화면 폭의 탐색을 확인했다. [검증과 복구 기준](EDITORIAL-REDESIGN-PLAN.md#r6-검증운영-반영).

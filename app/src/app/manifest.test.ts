@@ -23,7 +23,8 @@ describe("홈 화면 추가 manifest (GL-F5)", () => {
 
   it("아이콘 파일이 있고 적힌 크기와 같다", async () => {
     for (const icon of m.icons ?? []) {
-      const file = path.join(appRoot, "public", icon.src);
+      const { pathname } = new URL(icon.src, "https://example.test");
+      const file = path.join(appRoot, "public", pathname);
       expect(existsSync(file), icon.src).toBe(true);
       const meta = await sharp(file).metadata();
       expect(`${meta.width}x${meta.height}`, icon.src).toBe(icon.sizes);

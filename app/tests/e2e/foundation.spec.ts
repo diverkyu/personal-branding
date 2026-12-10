@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import sharp from "sharp";
 
 // 1단계(기반) 확인: 3개 화면 폭에서 같은 시나리오를 실행한다.
 test.describe("기반", () => {
@@ -88,13 +89,26 @@ test.describe("보안 기본값", () => {
 
   test("ICO·SVG 파비콘이 연결되고 각 형식으로 제공된다", async ({ page, request }) => {
     await page.goto("/");
-    for (const icon of [{ path: "/favicon.ico", type: /image\/(?:x-icon|vnd\.microsoft\.icon)/ }, { path: "/icon.svg", type: /image\/svg\+xml/ }]) {
-      const href = await page.locator(`link[rel~="icon"][href^="${icon.path}"]`).getAttribute("href");
-      expect(href).toBeTruthy();
-      const response = await request.get(href!);
-      expect(response.status()).toBe(200);
-      expect(response.headers()["content-type"]).toMatch(icon.type);
+    const ico = page.locator('link[rel~="icon"][href^="/favicon.ico"]');
+    await expect(ico).toHaveAttribute("sizes", "48x48");
+    const icoResponse = await request.get((await ico.getAttribute("href"))!);
+    expect(icoResponse.status()).toBe(200);
+    expect(icoResponse.headers()["content-type"]).toMatch(/image\/(?:x-icon|vnd\.microsoft\.icon)/);
+    const icoBytes = await icoResponse.body();
+    expect(icoBytes.readUInt16LE(2)).toBe(1);
+    expect(icoBytes.readUInt16LE(4)).toBe(3);
+    for (const [index, size] of [48, 32, 16].entries()) {
+      const entry = 6 + 16 * index;
+      const length = icoBytes.readUInt32LE(entry + 8);
+      const offset = icoBytes.readUInt32LE(entry + 12);
+      expect([icoBytes[entry], icoBytes[entry + 1]]).toEqual([size, size]);
+      expect(await sharp(icoBytes.subarray(offset, offset + length)).metadata()).toMatchObject({ width: size, height: size, format: "png" });
     }
+    const svg = page.locator('link[rel~="icon"][href^="/icon.svg"]');
+    await expect(svg).toHaveAttribute("sizes", "any");
+    const svgResponse = await request.get((await svg.getAttribute("href"))!);
+    expect(svgResponse.status()).toBe(200);
+    expect(svgResponse.headers()["content-type"]).toContain("image/svg+xml");
   });
 
   test("홈 화면 추가: manifest·아이콘·iPhone 설정이 연결되고 파일이 열린다 (GL-M)", async ({ page, request }) => {
@@ -103,16 +117,26 @@ test.describe("보안 기본값", () => {
     expect(manifestHref).toBeTruthy();
     const res = await request.get(manifestHref!);
     expect(res.status()).toBe(200);
-    const manifest = (await res.json()) as { display: string; start_url: string; icons: { src: string; type: string }[] };
+    const manifest = (await res.json()) as { display: string; start_url: string; icons: { src: string; sizes: string; purpose: string }[] };
     expect(manifest.display).toBe("standalone");
     expect(manifest.start_url).toBe("/");
+    expect(manifest.icons.map(({ sizes, purpose }) => ({ sizes, purpose }))).toEqual([
+      { sizes: "192x192", purpose: "any" },
+      { sizes: "512x512", purpose: "any" },
+      { sizes: "512x512", purpose: "maskable" },
+    ]);
     for (const icon of manifest.icons) {
       const r = await request.get(icon.src);
       expect(r.status(), icon.src).toBe(200);
       expect(r.headers()["content-type"]).toContain("image/png");
+      const [width, height] = icon.sizes.split("x").map(Number);
+      expect(await sharp(await r.body()).metadata()).toMatchObject({ width, height, format: "png" });
     }
     const apple = await page.locator('link[rel="apple-touch-icon"]').getAttribute("href");
-    expect((await request.get(apple!)).status()).toBe(200);
+    const appleResponse = await request.get(apple!);
+    expect(appleResponse.status()).toBe(200);
+    expect(appleResponse.headers()["content-type"]).toContain("image/png");
+    expect(await sharp(await appleResponse.body()).metadata()).toMatchObject({ width: 180, height: 180, format: "png" });
     await expect(page.locator('meta[name="apple-mobile-web-app-title"]')).toHaveAttribute("content", "KYU");
   });
 
