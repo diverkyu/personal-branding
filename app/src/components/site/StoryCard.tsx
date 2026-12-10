@@ -21,19 +21,20 @@ interface StoryCardProps extends StoryCardData {
   /** 큰 카드. true는 Story 목록, desktop은 홈의 한 글(모바일은 일반 카드 유지). */
   featured?: boolean | "desktop";
   className?: string;
+  hideMedia?: boolean;
 }
 
 /**
  * 스토리 카드. 제목이 링크이고, 링크 영역을 카드 전체로 넓힌다(stretched link).
  * 카드 전체를 <a>로 감싸지 않아 스크린리더가 제목만 링크 이름으로 읽는다.
  */
-export function StoryCard({ href, title, summary, dateLabel, image, thumbVariant, surface = "dark", featured = false, className, headingLevel = 3 }: StoryCardProps) {
+export function StoryCard({ href, title, summary, dateLabel, image, thumbVariant, surface = "dark", featured = false, className, headingLevel = 3, hideMedia = false }: StoryCardProps) {
   const Heading = `h${headingLevel}` as "h2" | "h3";
   return (
     <article className={cx(styles.card, className)} data-surface={surface} data-featured={featured || undefined}>
-      <div className={styles.media}>
+      {!hideMedia ? <div className={styles.media}>
         <Thumb height={featured === "desktop" ? "var(--story-thumb-height, 240px)" : featured ? 380 : 240} src={image?.src} alt={image?.alt} variant={thumbVariant} />
-      </div>
+      </div> : null}
       <div className={styles.body}>
         <p className={styles.date}>{dateLabel}</p>
         <Heading className={styles.title}>

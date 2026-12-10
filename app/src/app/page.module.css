@@ -82,6 +82,59 @@
   letter-spacing: 2px;
 }
 
+.hero[data-editorial-hero] {
+  background: var(--editorial-surface, var(--kyu-paper));
+  color: var(--kyu-navy);
+  padding-block: clamp(34px, 6vw, 90px);
+}
+
+.hero[data-editorial-hero] .heroInner {
+  align-items: center;
+  gap: clamp(24px, 4vw, 56px);
+}
+
+.hero[data-editorial-hero] .heroInner:not([data-photo]) {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.hero[data-editorial-hero] .copy {
+  padding: 0;
+  gap: clamp(14px, 2vw, 24px);
+}
+
+.hero[data-editorial-hero] .title {
+  font-size: clamp(49px, 6.6vw, 96px);
+  line-height: 1.05;
+  letter-spacing: -0.055em;
+}
+
+.hero[data-editorial-hero] :is(.label, .lead, .explore) {
+  color: var(--editorial-muted, var(--kyu-ink-sub));
+}
+
+.hero[data-editorial-hero] .accent { color: var(--kyu-navy); }
+
+.hero[data-editorial-hero] .art {
+  height: clamp(260px, 34vw, 500px);
+  border-radius: var(--editorial-radius, 5px);
+}
+
+.editorialHomeSection:global([data-sub]) {
+  padding-block: clamp(36px, 5.5vw, 78px);
+}
+
+@media (max-width: 800px) {
+  .hero[data-editorial-hero] .heroInner {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 600px) {
+  .hero[data-editorial-hero] .title {
+    font-size: clamp(42px, 12vw, 64px);
+  }
+}
+
 .aboutGrid {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
@@ -125,6 +178,30 @@
   margin-top: 48px;
   padding: 0;
   list-style: none;
+}
+
+.featuredPosts {
+  display: grid;
+  align-items: start;
+  gap: 20px;
+}
+
+.filmTeaser {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: center;
+  gap: 16px;
+  padding: 16px;
+  border-block: 1px solid var(--editorial-line);
+  overflow-wrap: anywhere;
+}
+
+.filmTeaser:has(img) { grid-template-columns: 88px minmax(0, 1fr); }
+.filmTeaserLabel { display: block; margin-bottom: 4px; color: var(--editorial-muted); font-size: 14px; }
+.filmTeaser:hover strong { text-decoration: underline; }
+
+@media (min-width: 900px) {
+  .featuredPosts[data-paired] { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); }
 }
 
 .storyGrid[data-count="2"] {

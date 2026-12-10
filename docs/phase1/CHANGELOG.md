@@ -1,5 +1,9 @@
 # Phase 1 문서 변경 이력
 
+## 2026-12-10 · 리뉴얼 구현 다섯째 단계 · 홈·About·Contact
+
+- 홈 히어로와 공개 Story·Films, About의 선택 사진 및 기존 문의·소셜을 v6 화면에 연결했다. [화면·동작 검증](EDITORIAL-REDESIGN-PLAN.md).
+
 ## 2026-12-10 · 리뉴얼 구현 넷째 단계 · 프리다이빙 탐색과 콘텐츠
 
 - 소개·투어·장비·후기·Travel의 v6 화면을 연결하고 실제 상태·공개 조건을 이어간다. [화면·동작 검증](EDITORIAL-REDESIGN-PLAN.md).

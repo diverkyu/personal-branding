@@ -130,3 +130,34 @@
 @media (max-width: 1000px) {
   .grid { grid-template-columns: minmax(0, 1fr); gap: 40px; }
 }
+
+:global([data-editorial]) .section[data-tone="teal"] {
+  padding-block: clamp(40px, 7vw, 90px);
+  background: var(--editorial-surface);
+  color: var(--kyu-navy);
+  border-top: 1px solid var(--editorial-line);
+}
+
+:global([data-editorial]) .title {
+  font-size: clamp(38px, 5.8vw, 76px);
+}
+
+:global([data-editorial]) :is(.accent, .subjects a, .socialLink, .copyButton) {
+  color: var(--kyu-navy);
+}
+
+:global([data-editorial]) :is(.intro, .copyStatus) {
+  color: var(--editorial-muted);
+}
+
+:global([data-editorial]) .section > div > p:first-child {
+  color: var(--editorial-muted);
+}
+
+:global([data-editorial]) :is(.email, .copyButton, .socialLink) {
+  border-color: var(--editorial-line);
+}
+
+:global([data-editorial]) .socialLink:hover {
+  background: var(--kyu-paper);
+}
