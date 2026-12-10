@@ -2,6 +2,8 @@ import { connection } from "next/server";
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { FreedivingTabs } from "@/components/site/FreedivingTabs";
+import { Breadcrumb } from "@/components/site/ContentNavigation";
+import { isEditorialPreview } from "@/config/editorial";
 import { TravelCard } from "@/components/site/TravelCard";
 import { TravelList } from "@/components/site/TravelList";
 import { Section } from "@/components/ui/Section";
@@ -54,7 +56,9 @@ export default async function TravelPage() {
   return (
     <>
       <Section tone="dark" sub>
-        <FreedivingTabs current="/freediving/travel" />
+        {isEditorialPreview(process.env)
+          ? <Breadcrumb items={[{ name: "Home", path: "/" }, { name: "Travel", path: "/freediving/travel" }]} />
+          : <FreedivingTabs current="/freediving/travel" />}
         <SectionHeader
           as="h1"
           size="h1"

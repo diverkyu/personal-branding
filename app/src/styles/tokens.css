@@ -47,3 +47,33 @@
     --kyu-section-y-sub: 70px;
   }
 }
+
+/* 공개 개편 검수 범위. 기존 어두운 섹션의 글자색 토큰은 유지한다. */
+[data-editorial] {
+  --editorial-surface: #fcfcf9;
+  --editorial-muted: #5f6c70;
+  --editorial-line: #d7ddda;
+  --editorial-focus: #4c720b;
+  --editorial-radius: 5px;
+  --editorial-header-height: 92px;
+  --kyu-container: 1280px;
+  --kyu-section-x: 56px;
+}
+
+@media (max-width: 1100px) {
+  [data-editorial] { --kyu-section-x: 32px; }
+}
+
+@media (max-width: 800px) {
+  [data-editorial] {
+    --kyu-section-x: 24px;
+    --editorial-header-height: 76px;
+  }
+}
+
+@media (max-width: 600px) {
+  [data-editorial] {
+    --kyu-section-x: 20px;
+    --editorial-header-height: 70px;
+  }
+}

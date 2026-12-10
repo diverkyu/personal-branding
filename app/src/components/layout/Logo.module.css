@@ -8,3 +8,18 @@
   line-height: 1;
   color: var(--kyu-paper);
 }
+
+:global([data-editorial]) .logo {
+  align-items: baseline;
+  color: var(--kyu-navy);
+  gap: 5px;
+}
+
+.dot {
+  width: 8px;
+  height: 8px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--kyu-lime);
+  border: 1px solid var(--editorial-line);
+}
