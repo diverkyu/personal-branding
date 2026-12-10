@@ -6,10 +6,10 @@ const ROUTES = [
   { path: "/about", h1: "서로 다른 두 세계." },
   { path: "/story", h1: "한 호흡 사이에" },
   { path: "/story/waiting-for-the-first-breath", h1: "첫 호흡을 기다리는 시간" },
-  { path: "/freediving", h1: "처음 물에 들어가는 날." },
+  { path: "/freediving", h1: "처음 물에 들어가는 날.", editorialH1: "Freediving." },
   { path: "/freediving/tours", h1: "투어" },
   { path: "/freediving/tours/sample-recruiting", h1: "입문 프리다이빙 투어" },
-  { path: "/freediving/equipment", h1: "제가 추천하는 장비." },
+  { path: "/freediving/equipment", h1: "제가 추천하는 장비.", editorialH1: "바다에 가져가는 것들." },
   { path: "/freediving/equipment/sample-mask", h1: "마스크 예시 A" },
   { path: "/freediving/reviews", h1: "함께 물에 들어간 사람들의 이야기." },
   { path: "/freediving/travel", h1: "바다를 만나러" },
@@ -49,7 +49,8 @@ test.describe("공개 화면", () => {
       expect(response?.status()).toBe(200);
       await page.waitForLoadState("load");
       await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
-      await expect(page.getByRole("heading", { level: 1 })).toContainText(route.h1);
+      const editorial = await page.locator("[data-editorial]").count();
+      await expect(page.getByRole("heading", { level: 1 })).toContainText(editorial && "editorialH1" in route ? route.editorialH1 : route.h1);
       expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
       expect(await clipped(page)).toEqual([]);
       const name = route.path === "/" ? "home" : route.path.slice(1).replaceAll("/", "-");
@@ -84,18 +85,23 @@ test.describe("공개 화면", () => {
 });
 
 test.describe("메뉴의 현재 페이지 표시", () => {
-  test("Story 상세에서 Story 가 현재 항목이고 라임색이다 (데스크톱)", async ({ page }) => {
-    test.skip((page.viewportSize()?.width ?? 0) <= 680, "모바일은 패널");
+  test("Story 상세에서 주 메뉴의 현재 항목이 보인다 (데스크톱)", async ({ page }) => {
     await page.goto("/story/a-quiet-morning");
-    const link = page.getByRole("navigation", { name: "주 메뉴" }).getByRole("link", { name: "Story" });
+    const nav = page.getByRole("navigation", { name: "주 메뉴" });
+    test.skip(!(await nav.isVisible()), "모바일은 패널");
+    const link = nav.getByRole("link", { name: "Story" });
     await expect(link).toHaveAttribute("data-current");
-    expect(await link.evaluate((el) => getComputedStyle(el).color)).toBe("rgb(214, 244, 138)");
+    if (await page.locator("[data-editorial]").count()) {
+      expect(await link.evaluate((el) => getComputedStyle(el, "::after").height)).toBe("3px");
+    } else {
+      expect(await link.evaluate((el) => getComputedStyle(el).color)).toBe("rgb(214, 244, 138)");
+    }
   });
 
   test("Freediving 하위 페이지에서 Freediving 이 현재 항목이다 (데스크톱)", async ({ page }) => {
-    test.skip((page.viewportSize()?.width ?? 0) <= 680, "모바일은 패널");
     await page.goto("/freediving/equipment");
     const nav = page.getByRole("navigation", { name: "주 메뉴" });
+    test.skip(!(await nav.isVisible()), "모바일은 패널");
     await expect(nav.getByRole("link", { name: "Freediving" })).toHaveAttribute("data-current");
     await expect(nav.getByRole("link", { name: "Story" })).not.toHaveAttribute("data-current");
   });
@@ -188,10 +194,11 @@ test.describe("Films 메뉴·홈 구역·Contact 특강 링크 (7c)", () => {
       if (/youtube|vimeo/.test(r.url())) external.push(r.url());
     });
     await page.goto("/");
-    const section = page.getByRole("region", { name: /물속에서 떠올린/ });
+    const editorial = await page.locator("[data-editorial]").count();
+    const section = page.getByRole("region", { name: editorial ? "만들고 싶은 이야기" : /물속에서 떠올린/ });
     await expect(section).toBeVisible();
-    await expect(section.getByRole("link", { name: "Films 전체 보기" })).toHaveAttribute("href", "/films");
-    await section.getByRole("link", { name: /보러 가기/ }).click();
+    await expect(section.getByRole("link", { name: editorial ? "작품 전체 보기" : "Films 전체 보기" })).toHaveAttribute("href", "/films");
+    await section.locator('a[href="/films/sample-film"]').click();
     await expect(page).toHaveURL(/\/films\/sample-film$/);
     expect(external).toEqual([]);
   });
@@ -237,15 +244,28 @@ test.describe("여행 추천 공개 화면", () => {
     await expect(page.getByRole("article").locator("img")).toHaveCount(0);
   });
 
-  test("영역 이동 칩에 여행 추천이 있고 현재 위치로 표시된다", async ({ page }) => {
+  test("여행 추천의 현재 위치가 표시된다", async ({ page }) => {
     await page.goto("/freediving/travel");
     const nav = page.getByRole("navigation", { name: "Freediving 영역 이동" });
+    if (await page.locator("[data-editorial]").count()) {
+      await expect(nav).toHaveCount(0);
+      await expect(page.getByRole("navigation", { name: "현재 위치" }).getByText("Travel", { exact: true })).toBeVisible();
+      return;
+    }
     await expect(nav.getByRole("link", { name: "여행 추천" })).toHaveAttribute("aria-current", "page");
     await expect(nav.getByRole("link", { name: "투어" })).toHaveAttribute("href", "/freediving/tours");
   });
 
-  test("Freediving 허브에 여행 추천 칩·구역이 있고 전체 보기로 이어진다", async ({ page }) => {
+  test("Freediving에서 Travel 목록으로 이동한다", async ({ page }) => {
     await page.goto("/freediving");
+    if (await page.locator("[data-editorial]").count()) {
+      const header = page.getByRole("banner");
+      const menu = header.getByRole("button", { name: "MENU" });
+      if (await menu.isVisible()) await menu.click();
+      await header.getByRole("link", { name: "Travel", exact: true }).click();
+      await expect(page).toHaveURL(/\/freediving\/travel$/);
+      return;
+    }
     await expect(page.getByRole("navigation", { name: "Freediving 영역 이동" }).getByRole("link", { name: "여행 추천" })).toBeVisible();
     const section = page.locator("#travel");
     await expect(section.getByRole("article")).toHaveCount(3);
@@ -258,8 +278,16 @@ test.describe("여행 추천 공개 화면", () => {
     await expect(page.getByText("바다를 만나러")).toHaveCount(0);
   });
 
-  test("메뉴: Freediving 하위에 여행 추천이 있고 최상위 메뉴는 늘지 않는다", async ({ page }) => {
+  test("메뉴에서 Travel의 위치와 링크를 확인한다", async ({ page }) => {
     await page.goto("/");
+    if (await page.locator("[data-editorial]").count()) {
+      const header = page.getByRole("banner");
+      const menu = header.getByRole("button", { name: "MENU" });
+      if (await menu.isVisible()) await menu.click();
+      await expect(header.getByRole("link", { name: "Travel", exact: true })).toHaveAttribute("href", "/freediving/travel");
+      await expect(header.getByRole("link", { name: "여행 추천", exact: true })).toHaveCount(0);
+      return;
+    }
     // 메뉴 패널은 680px 이하에서 쓴다 (layout.spec.ts 와 같은 기준)
     if ((page.viewportSize()?.width ?? 0) <= 680) {
       await page.getByRole("button", { name: /MENU/ }).click();

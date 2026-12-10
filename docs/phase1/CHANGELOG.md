@@ -1,5 +1,9 @@
 # Phase 1 문서 변경 이력
 
+## 2026-12-10 · 리뉴얼 구현 여섯째 단계 · 상태 화면과 회귀 보완
+
+- 공개 404 복귀 버튼과 짧은 페이지의 푸터, 후기 초기 분량을 보완했다. [화면·동작 검증](EDITORIAL-REDESIGN-PLAN.md).
+
 ## 2026-12-10 · 리뉴얼 구현 다섯째 단계 · 홈·About·Contact
 
 - 홈 히어로와 공개 Story·Films, About의 선택 사진 및 기존 문의·소셜을 v6 화면에 연결했다. [화면·동작 검증](EDITORIAL-REDESIGN-PLAN.md).

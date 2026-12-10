@@ -30,3 +30,12 @@
   gap: 12px;
   margin-top: 8px;
 }
+
+:global([data-editorial]) .code {
+  color: var(--editorial-muted);
+}
+
+:global([data-editorial]) .actions :is(a, button)[data-surface] {
+  color: var(--kyu-navy);
+  border-color: var(--kyu-navy);
+}

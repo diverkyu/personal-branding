@@ -75,7 +75,8 @@ export function FilteredList({ label, param, options, items, surface = "dark", l
   const wide = filtered.filter((i) => i.wide);
   const regular = filtered.filter((i) => !i.wide);
   const info = pagination?.mode === "pages" ? paginate(regular.length, parsePage(search.get("page")), pagination.size) : null;
-  const moreCount = pagination?.mode === "more" ? pagination.size + extra : null;
+  // 더 보기 분량에는 강조 카드도 포함한다. 번호 페이지의 대표 카드는 별도로 유지한다.
+  const moreCount = pagination?.mode === "more" ? Math.max(0, pagination.size + extra - wide.length) : null;
   const pageItems = info ? regular.slice(info.start, info.end) : moreCount !== null ? regular.slice(0, moreCount) : regular;
   const shown = [...(!info || info.page === 1 ? wide : []), ...pageItems];
   const hasMore = moreCount !== null && regular.length > moreCount;

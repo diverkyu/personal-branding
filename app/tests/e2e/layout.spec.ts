@@ -1,10 +1,9 @@
 import { expect, test, type Page } from "@playwright/test";
 
 // 3단계(레이아웃): 헤더·푸터·건너뛰기 링크·404. 아직 About 등 페이지가 없으므로 존재하는 / 와 없는 경로(404)로 확인한다.
-const MOBILE_MAX = 680;
-
 async function isMobile(page: Page) {
-  return (page.viewportSize()?.width ?? 0) <= MOBILE_MAX;
+  await page.goto("/");
+  return page.getByRole("button", { name: "MENU" }).isVisible();
 }
 
 async function clippedInChrome(page: Page) {
@@ -92,28 +91,43 @@ test.describe("데스크톱 메뉴", () => {
     const nav = page.getByRole("navigation", { name: "주 메뉴" });
     const labels = await nav.locator("> ul > li").evaluateAll((items) => items.map((li) => (li.querySelector("a")?.textContent ?? "").trim()));
     // 시험 서버는 가상 작품 1건이 있어 Films 가 보인다 (작품이 없으면 숨김: 단위 시험 navItems)
-    expect(labels).toEqual(["About", "Story", "Freediving", "Films"]);
+    expect(labels).toEqual(await page.locator("[data-editorial]").count()
+      ? ["About", "Story", "Freediving", "Films", "Travel"]
+      : ["About", "Story", "Freediving", "Films"]);
     await expect(page.getByRole("banner").getByRole("link", { name: "Contact" })).toHaveAttribute("href", "/contact");
     await expect(page.getByRole("button", { name: /MENU/ })).toBeHidden();
   });
 
-  test("Freediving 하위 메뉴: 포커스로 열고 ESC 로 닫는다", async ({ page }) => {
+  test("Freediving 하위 메뉴를 키보드로 열고 닫으면 초점이 복귀한다", async ({ page }) => {
     await page.goto("/");
     const nav = page.getByRole("navigation", { name: "주 메뉴" });
     const sub = nav.getByRole("link", { name: "투어" });
     await expect(sub).toBeHidden();
-    await nav.getByRole("link", { name: "Freediving" }).focus();
+    const editorial = await page.locator("[data-editorial]").count();
+    const control = editorial ? nav.getByRole("button", { name: "Freediving 하위 메뉴" }) : nav.getByRole("link", { name: "Freediving" });
+    await control.focus();
+    if (editorial) await page.keyboard.press("Enter");
     await expect(sub).toBeVisible();
     await expect(nav.getByRole("link", { name: "장비" })).toBeVisible();
     await expect(nav.getByRole("link", { name: "후기" })).toBeVisible();
     await page.keyboard.press("Escape");
     await expect(sub).toBeHidden();
-    await expect(nav.getByRole("link", { name: "Freediving" })).toBeFocused();
+    await expect(control).toBeFocused();
   });
 
-  test("Freediving 하위 메뉴: 호버로 열리고 벗어나면 짧은 지연 뒤 닫힌다", async ({ page }) => {
+  test("Freediving 하위 메뉴를 포인터로 열고 닫는다", async ({ page }) => {
     await page.goto("/");
     const nav = page.getByRole("navigation", { name: "주 메뉴" });
+    if (await page.locator("[data-editorial]").count()) {
+      const sub = nav.getByRole("link", { name: "투어", exact: true });
+      await nav.getByRole("link", { name: "Freediving" }).hover();
+      await expect(sub).toBeHidden();
+      await nav.getByRole("button", { name: "Freediving 하위 메뉴" }).click();
+      await expect(sub).toBeVisible();
+      await page.mouse.click(5, 400);
+      await expect(sub).toBeHidden();
+      return;
+    }
     await nav.getByRole("link", { name: "Freediving" }).hover();
     await expect(nav.getByRole("link", { name: "투어" })).toBeVisible();
     await page.mouse.move(5, 400);
@@ -134,7 +148,7 @@ test.describe("데스크톱 메뉴", () => {
 
 test.describe("모바일 메뉴 (INT-01)", () => {
   test.beforeEach(async ({ page }) => {
-    test.skip(!(await isMobile(page)), "680px 이하에서만");
+    test.skip(!(await isMobile(page)), "모바일 메뉴가 표시되는 폭에서만");
   });
 
   test("열기: 패널이 보이고 포커스가 들어가며 본문 스크롤이 잠긴다", async ({ page }, testInfo) => {
@@ -184,7 +198,7 @@ test.describe("모바일 메뉴 (INT-01)", () => {
   test("바깥(배경) 클릭으로 닫힌다", async ({ page }) => {
     await page.goto("/");
     await page.getByRole("button", { name: "MENU" }).click();
-    await page.mouse.click(195, 800);
+    await page.mouse.click(5, (page.viewportSize()?.height ?? 844) - 5);
     await expect(page.getByRole("navigation", { name: "모바일 메뉴" })).toBeHidden();
     await expect(page.getByRole("button", { name: "MENU" })).toBeFocused();
   });
@@ -204,7 +218,11 @@ test.describe("404 화면", () => {
     const response = await page.goto("/no-such-page");
     expect(response?.status()).toBe(404);
     await expect(page.getByRole("heading", { level: 1, name: "찾을 수 없는 페이지입니다." })).toBeVisible();
-    await expect(page.getByRole("main").getByRole("link", { name: /홈으로/ })).toHaveAttribute("href", "/");
+    const home = page.getByRole("main").getByRole("link", { name: /홈으로/ });
+    await expect(home).toHaveAttribute("href", "/");
+    if (await page.locator("[data-editorial]").count()) {
+      await expect(home).toHaveCSS("color", "rgb(7, 30, 41)");
+    }
     await expect(page.getByRole("banner")).toBeVisible();
     await expect(page.getByRole("contentinfo")).toBeVisible();
     await page.screenshot({ path: `artifacts/layout-404-${testInfo.project.name}.png`, fullPage: true });
