@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { isEditorialPreview } from "@/config/editorial";
+import { usesEditorialDesign } from "@/config/editorial";
 import styles from "./AreaNav.module.css";
 
 const TABS = [
@@ -11,7 +11,7 @@ const TABS = [
 
 /** Freediving 하위 목록 화면의 영역 이동 칩 (TRAVEL-01). 허브의 AreaNav 와 모양이 같고, 다른 화면으로 이동한다 */
 export function FreedivingTabs({ current }: { current: "/freediving" | (typeof TABS)[number]["href"] }) {
-  const editorial = isEditorialPreview(process.env);
+  const editorial = usesEditorialDesign(process.env);
   const tabs = editorial
     ? [{ href: "/freediving", label: "소개" }, ...TABS.filter((tab) => tab.href !== "/freediving/travel")]
     : TABS;

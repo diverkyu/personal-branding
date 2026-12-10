@@ -4,7 +4,7 @@ import { adminDb } from "@/data/admin/dbServer";
 import { requireAdmin } from "@/lib/auth/session";
 import { getSiteSettings } from "@/settings/read";
 import { editableSelection, visibleHeroIds } from "@/home/heroImage";
-import { isEditorialPreview } from "@/config/editorial";
+import { usesEditorialDesign } from "@/config/editorial";
 
 export const metadata = { title: "홈 히어로 미리보기 · KYU 어드민", robots: { index: false, follow: false } };
 
@@ -15,6 +15,6 @@ export default async function HomeHeroPreviewPage() {
   const settings = await getSiteSettings();
   const selection = editableSelection(view.state);
   const images = visibleHeroIds(selection).flatMap((id) => { const m = view.candidates.find((media) => media.id === id); return m && m.alt.trim() ? [{ url: m.url, alt: m.alt.trim(), width: m.width, height: m.height }] : []; });
-  const editorial = isEditorialPreview(process.env);
+  const editorial = usesEditorialDesign(process.env);
   return <div data-editorial={editorial || undefined}><HomeHeroSection editorial={editorial} settings={settings} image={images[0] ?? null} images={images} rotate={selection.rotate} /></div>;
 }

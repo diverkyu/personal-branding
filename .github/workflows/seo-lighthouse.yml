@@ -25,6 +25,7 @@ jobs:
     env:
       SEO_MEASUREMENT_CONTEXT: github-ubuntu-mobile
       NEXT_TELEMETRY_DISABLED: '1'
+      VERCEL_ENV: preview
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

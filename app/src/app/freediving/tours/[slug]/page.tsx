@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { JsonLd } from "@/components/site/JsonLd";
 import { resolveSiteUrl } from "@/config/env";
-import { isEditorialPreview } from "@/config/editorial";
+import { usesEditorialDesign } from "@/config/editorial";
 import { breadcrumbLd, eventLd } from "@/lib/structured";
 import { MobileInquiryBar } from "@/components/site/MobileInquiryBar";
 import { Gallery } from "@/components/site/Gallery";
@@ -52,7 +52,7 @@ export default async function TourDetailPage({ params }: Props) {
   const origin = resolveSiteUrl(process.env).url.origin;
   const tourOptions = await reviewTourOptions();
   const related = [...(await listUpcomingTours()), ...(await listPastTours())].filter((t) => t.slug !== tour.slug && t.status === tour.status).slice(0, 2);
-  const editorial = isEditorialPreview(process.env);
+  const editorial = usesEditorialDesign(process.env);
   const title = <h1 className={styles.title}>{tour.title}</h1>;
 
   return (

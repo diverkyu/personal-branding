@@ -7,7 +7,7 @@ import { requireAdmin } from "@/lib/auth/session";
 import { discardHeroAction, publishHeroAction, resetHeroAction, saveHeroAction } from "../../heroActions";
 import styles from "../../admin.module.css";
 import { HeroPicker } from "./HeroPicker";
-import { isEditorialPreview } from "@/config/editorial";
+import { usesEditorialDesign } from "@/config/editorial";
 
 export const metadata = { title: "홈 히어로 이미지 · KYU 어드민" };
 
@@ -28,7 +28,7 @@ export default async function HomeHeroAdminPage({ searchParams }: { searchParams
   const db = adminDb();
   const view = await getHomeHero(db, admin);
   const error = one(params.error).slice(0, 300);
-  const editorial = isEditorialPreview(process.env);
+  const editorial = usesEditorialDesign(process.env);
   const emptyLabel = editorial ? "사진 없이 소개 표시" : "기본 일러스트";
   const done = editorial && one(params.done) === "reset" ? "홈을 사진 없는 소개로 바꾸고 후보 목록을 비웠습니다. 원본 파일은 그대로입니다." : DONE[one(params.done)];
   const publishedLabel = view.published ? `이미지 · ${view.published.alt || "대체 텍스트 없음"}` : emptyLabel;

@@ -1,6 +1,6 @@
 import { connection } from "next/server";
 import { Breadcrumb, CollectionLinks } from "@/components/site/ContentNavigation";
-import { isEditorialPreview } from "@/config/editorial";
+import { usesEditorialDesign } from "@/config/editorial";
 import { collectionsFor } from "@/content/relationships";
 import type { Metadata } from "next";
 import { Suspense } from "react";
@@ -42,7 +42,7 @@ export default async function FilmsPage() {
   const featured = featuredOf(films);
   const others = films.filter((f) => f !== featured);
   const settings = await getSiteSettings();
-  const editorial = isEditorialPreview(process.env);
+  const editorial = usesEditorialDesign(process.env);
   const copy = filmsCopy(settings);
   const surface = editorial ? "light" : "dark";
   const email = settings["contact.email"] ?? contactConfig.email;

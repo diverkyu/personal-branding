@@ -9,7 +9,7 @@ import { JsonLd } from "@/components/site/JsonLd";
 import { resolveSiteUrl } from "@/config/env";
 import { personLd } from "@/lib/structured";
 import { sectionMeta } from "@/lib/seo";
-import { isEditorialPreview } from "@/config/editorial";
+import { usesEditorialDesign } from "@/config/editorial";
 
 export const metadata: Metadata = sectionMeta("/about");
 
@@ -22,7 +22,7 @@ export const revalidate = 300;
  */
 export default async function AboutPage() {
   const about = await getPublicAbout();
-  const editorial = isEditorialPreview(process.env);
+  const editorial = usesEditorialDesign(process.env);
   const contact = contactPropsOf(await getSiteSettings());
   // 이 화면이 인물 정보(@id …/about#person)의 기준 주소다. 홈의 WebSite 가 이것을 가리킨다
   const person = <JsonLd data={personLd(resolveSiteUrl(process.env).url.origin, contact.social.map((l) => l.href))} />;

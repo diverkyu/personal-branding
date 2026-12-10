@@ -1,7 +1,7 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { FOOTER_LINKS, NAV_ITEMS, editorialNavItems, isCurrentPath, navItems } from "@/config/nav";
-import { isEditorialPreview } from "@/config/editorial";
+import { usesEditorialDesign } from "@/config/editorial";
 import { SiteFooter } from "./SiteFooter";
 import { SkipLink } from "./SkipLink";
 
@@ -14,11 +14,11 @@ describe("메뉴 설정", () => {
     expect(editorialNavItems(false).map((item) => item.label)).not.toContain("Films");
   });
 
-  it("단계별 구현은 dev와 Preview에서만 표시된다", () => {
-    expect(isEditorialPreview({ NODE_ENV: "development" })).toBe(true);
-    expect(isEditorialPreview({ NODE_ENV: "production", VERCEL_ENV: "preview" })).toBe(true);
-    expect(isEditorialPreview({ NODE_ENV: "development", VERCEL_ENV: "production" })).toBe(false);
-    expect(isEditorialPreview({ NODE_ENV: "production" })).toBe(false);
+  it("개발 서버와 Vercel Preview·Production에 새 공개 화면이 표시된다", () => {
+    expect(usesEditorialDesign({ NODE_ENV: "development" })).toBe(true);
+    expect(usesEditorialDesign({ NODE_ENV: "production", VERCEL_ENV: "preview" })).toBe(true);
+    expect(usesEditorialDesign({ NODE_ENV: "production", VERCEL_ENV: "production" })).toBe(true);
+    expect(usesEditorialDesign({ NODE_ENV: "production" })).toBe(false);
   });
   it("라벨과 순서가 고정이다: About → Story → Freediving", () => {
     expect(NAV_ITEMS.map((item) => item.label)).toEqual(["About", "Story", "Freediving"]);

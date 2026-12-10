@@ -13,7 +13,7 @@ import pages from "../pages.module.css";
 import { listingMeta, type ListingProps } from "@/lib/listingMeta";
 import { getSiteSettings } from "@/settings/read";
 import { STORY_SUBTITLE_DEFAULT } from "@/settings/registry";
-import { isEditorialPreview } from "@/config/editorial";
+import { usesEditorialDesign } from "@/config/editorial";
 
 /** 한 페이지에 보이는 글 수 (큰 카드 제외, SCREEN-SPEC STORY-05 제안값) */
 const STORY_PAGE_SIZE = 9;
@@ -29,7 +29,7 @@ export const revalidate = 300;
 export default async function StoryPage() {
   await connection(); // useSearchParams 목록도 초기 HTML에 렌더링한다. 데이터 캐시는 유지.
   const settings = await getSiteSettings();
-  const editorial = isEditorialPreview(process.env);
+  const editorial = usesEditorialDesign(process.env);
   const stories = await listStories();
   const tags = await listStoryTags();
   const items: FilteredItem[] = stories.map((s, i) => ({

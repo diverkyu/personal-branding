@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { filmsCopy } from "@/config/films";
-import { isEditorialPreview } from "@/config/editorial";
+import { usesEditorialDesign } from "@/config/editorial";
 import { FilmDetailView } from "@/components/site/FilmDetailView";
 import { contactConfig } from "@/config/site";
 import { collectMediaIds, isBodyEmpty, sanitizeBody } from "@/content/body";
@@ -46,7 +46,7 @@ export default async function ContentPreviewPage({ params }: { params: Promise<{
             편집으로 돌아가기
           </Link>
         </p>
-        <div data-editorial={isEditorialPreview(process.env) || undefined}>
+        <div data-editorial={usesEditorialDesign(process.env) || undefined}>
         <FilmDetailView
           film={{
             slug: row.slug,
@@ -71,7 +71,7 @@ export default async function ContentPreviewPage({ params }: { params: Promise<{
           older={null}
           email={settings["contact.email"] ?? contactConfig.email}
           copy={filmsCopy(settings)}
-          editorial={isEditorialPreview(process.env)}
+          editorial={usesEditorialDesign(process.env)}
         />
         </div>
       </>

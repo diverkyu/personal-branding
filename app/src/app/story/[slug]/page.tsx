@@ -6,7 +6,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { JsonLd } from "@/components/site/JsonLd";
 import { resolveSiteUrl } from "@/config/env";
-import { isEditorialPreview } from "@/config/editorial";
+import { usesEditorialDesign } from "@/config/editorial";
 import { articleLd, breadcrumbLd } from "@/lib/structured";
 import { Section } from "@/components/ui/Section";
 import { TextLink } from "@/components/ui/TextLink";
@@ -52,7 +52,7 @@ export default async function StoryDetailPage({ params }: Props) {
   const copy = navigationCopy(await getSiteSettings());
   const crumbs = [{ name: "Home", path: "/" }, { name: "Story", path: "/story" }, ...(collection ? [{ name: collection.title, path: collection.href }] : []), { name: story.title, path: `/story/${story.slug}` }];
   const origin = resolveSiteUrl(process.env).url.origin;
-  const editorial = isEditorialPreview(process.env);
+  const editorial = usesEditorialDesign(process.env);
   const media = new Map(story.media.map((item) => [item.id, item]));
   const first = story.doc.content[0];
   const coverRepeated = editorial && story.cover && first?.type === "image" && media.get(first.attrs.mediaId)?.url === story.cover.src;

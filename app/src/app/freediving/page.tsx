@@ -5,7 +5,7 @@ import { DiveFeature } from "@/components/site/DiveFeature";
 import { FreedivingTabs } from "@/components/site/FreedivingTabs";
 import { Breadcrumb } from "@/components/site/ContentNavigation";
 import { Button } from "@/components/ui/Button";
-import { isEditorialPreview } from "@/config/editorial";
+import { usesEditorialDesign } from "@/config/editorial";
 import { EquipmentCard } from "@/components/site/EquipmentCard";
 import { FilteredList } from "@/components/site/FilteredList";
 import { ReviewCard } from "@/components/site/ReviewCard";
@@ -39,7 +39,7 @@ const TRAVEL_LIMIT = 3;
 
 /** FD 허브 (SCREEN-SPEC §5.5). 영역 이동 칩은 같은 페이지의 구역으로 이동한다. */
 export default async function FreedivingPage() {
-  const editorial = isEditorialPreview(process.env);
+  const editorial = usesEditorialDesign(process.env);
   const upcoming = await listUpcomingTours();
   const past = await listPastTours();
   const equipment = (await listEquipment()).slice(0, EQUIPMENT_LIMIT);

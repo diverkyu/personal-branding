@@ -14,7 +14,7 @@ import { formatDate } from "@/lib/format";
 import pages from "../../../pages.module.css";
 import styles from "../../tours/[slug]/page.module.css";
 import { pageMeta } from "@/lib/seo";
-import { isEditorialPreview } from "@/config/editorial";
+import { usesEditorialDesign } from "@/config/editorial";
 
 interface Props {
   params: Promise<{ slug: string }>;
@@ -44,7 +44,7 @@ export default async function EquipmentDetailPage({ params }: Props) {
     ...(item.checkedAt ? [{ label: "정보 확인일", value: formatDate(item.checkedAt) }] : []),
   ];
 
-  const editorial = isEditorialPreview(process.env);
+  const editorial = usesEditorialDesign(process.env);
   const title = <h1 className={styles.title}>{item.name}</h1>;
   return (
     <>

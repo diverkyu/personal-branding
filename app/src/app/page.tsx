@@ -13,7 +13,7 @@ import { DiveFeature } from "@/components/site/DiveFeature";
 import { FilmCard } from "@/components/site/FilmCard";
 import { Thumb } from "@/components/ui/Thumb";
 import { Button } from "@/components/ui/Button";
-import { isEditorialPreview } from "@/config/editorial";
+import { usesEditorialDesign } from "@/config/editorial";
 import { formatDate } from "@/lib/format";
 import { contactPropsOf } from "@/settings/social";
 import { StoryCard } from "@/components/site/StoryCard";
@@ -48,7 +48,7 @@ export async function generateMetadata(): Promise<Metadata> {
 /** 홈 (SCREEN-SPEC §5.1). 공개 설정과 최신 콘텐츠를 소개 및 각 분야의 탐색 경로에 연결한다. */
 export default async function HomePage() {
   const settings = await getSiteSettings();
-  const editorial = isEditorialPreview(process.env);
+  const editorial = usesEditorialDesign(process.env);
   const hero = await getPublicHero();
   const stories = (await listStories()).slice(0, 3);
   const tour = (await listOpenTours())[0];
