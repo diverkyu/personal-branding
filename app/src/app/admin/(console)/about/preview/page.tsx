@@ -8,6 +8,7 @@ import { getMediaByIds } from "@/data/admin/media";
 import { requireAdmin } from "@/lib/auth/session";
 import { getSiteSettings } from "@/settings/read";
 import { contactPropsOf } from "@/settings/social";
+import { isEditorialPreview } from "@/config/editorial";
 
 export const metadata = { title: "About 미리보기 · KYU 어드민", robots: { index: false, follow: false } };
 
@@ -21,9 +22,12 @@ export default async function AboutPreviewPage() {
   const media: BodyMedia[] = await getMediaByIds(db, admin, aboutMediaIds(content));
   const photoRow = content.photoMediaId ? media.find((m) => m.id === content.photoMediaId) : undefined;
   const photo = photoRow && photoRow.alt.trim() ? { url: photoRow.url, alt: photoRow.alt.trim(), width: photoRow.width, height: photoRow.height } : null;
+  const editorial = isEditorialPreview(process.env);
   return (
-    <AboutView headline={content.headline || "(헤드라인 없음)"} signature={content.signature} photo={photo} contact={contactPropsOf(await getSiteSettings())}>
-      <ContentBody doc={content.body} media={new Map(media.map((m) => [m.id, m]))} />
-    </AboutView>
+    <div data-editorial={editorial || undefined}>
+      <AboutView editorial={editorial} headline={content.headline || "(헤드라인 없음)"} signature={content.signature} photo={photo} contact={contactPropsOf(await getSiteSettings())}>
+        <ContentBody doc={content.body} media={new Map(media.map((m) => [m.id, m]))} />
+      </AboutView>
+    </div>
   );
 }

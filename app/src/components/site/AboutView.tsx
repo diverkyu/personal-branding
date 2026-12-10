@@ -32,14 +32,15 @@ export interface AboutViewProps {
   children: ReactNode;
   /** 하단 Contact 영역의 이메일·안내문·SNS (사이트 설정). 홈·/contact 와 같은 값을 쓴다 */
   contact: ContactProps;
+  editorial?: boolean;
 }
 
 /** ABOUT 화면 본체 (SCREEN-SPEC §5.2). 공개 /about 과 어드민 미리보기가 함께 쓴다 */
-export function AboutView({ headline, signature, photo, children, contact }: AboutViewProps) {
+export function AboutView({ headline, signature, photo, children, contact, editorial = false }: AboutViewProps) {
   return (
     <>
       <Section tone="light" sub labelledBy="about-title">
-        <div className={styles.grid}>
+        <div className={styles.grid} data-about-editorial={editorial || undefined}>
           <div className={styles.copy}>
             <SectionHeader as="h1" size="h1" titleId="about-title" title={<Headline text={headline} />} surface="light" />
             <div className={pages.after}>
@@ -56,22 +57,23 @@ export function AboutView({ headline, signature, photo, children, contact }: Abo
                   </p>
                 ) : null}
               </div>
-              <div className={pages.chips}>
+              <div className={`${pages.chips} ${styles.actions}`}>
                 <Button href="/story" variant="outline" surface="light" size="S">
                   Story 보기
                 </Button>
                 <Button href="/freediving" variant="outline" surface="light" size="S">
                   Freediving 보기
                 </Button>
+                {editorial ? <Button href="/films" variant="outline" surface="light" size="S">Films 보기</Button> : null}
               </div>
             </div>
           </div>
-          <figure className={styles.visual}>
+          {!editorial || photo ? <figure className={styles.visual}>
             <div className={styles.image}>
-              <AboutPortrait key={photo?.url ?? "default"} photo={photo} />
+              <AboutPortrait key={photo?.url ?? "default"} photo={photo} editorial={editorial} />
             </div>
             {!photo ? <figcaption>바다와 상상 사이, KYU</figcaption> : null}
-          </figure>
+          </figure> : null}
         </div>
       </Section>
       <ContactSection {...contact} />

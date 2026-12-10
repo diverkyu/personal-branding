@@ -7,6 +7,7 @@ import { requireAdmin } from "@/lib/auth/session";
 import { discardHeroAction, publishHeroAction, resetHeroAction, saveHeroAction } from "../../heroActions";
 import styles from "../../admin.module.css";
 import { HeroPicker } from "./HeroPicker";
+import { isEditorialPreview } from "@/config/editorial";
 
 export const metadata = { title: "홈 히어로 이미지 · KYU 어드민" };
 
@@ -27,8 +28,10 @@ export default async function HomeHeroAdminPage({ searchParams }: { searchParams
   const db = adminDb();
   const view = await getHomeHero(db, admin);
   const error = one(params.error).slice(0, 300);
-  const done = DONE[one(params.done)];
-  const publishedLabel = view.state.published ? (view.published ? `이미지 · ${view.published.alt || "대체 텍스트 없음"}` : "이미지(삭제됨 — 홈에는 기본 일러스트가 보입니다)") : "기본 일러스트";
+  const editorial = isEditorialPreview(process.env);
+  const emptyLabel = editorial ? "사진 없이 소개 표시" : "기본 일러스트";
+  const done = editorial && one(params.done) === "reset" ? "홈을 사진 없는 소개로 바꾸고 후보 목록을 비웠습니다. 원본 파일은 그대로입니다." : DONE[one(params.done)];
+  const publishedLabel = view.published ? `이미지 · ${view.published.alt || "대체 텍스트 없음"}` : emptyLabel;
   const draftLabel = view.hasDraft ? `${editableSelection(view.state).candidates.length}장 후보 · ${editableSelection(view.state).rotate ? "자동 전환" : "고정"}` : null;
   return (
     <>
@@ -40,7 +43,8 @@ export default async function HomeHeroAdminPage({ searchParams }: { searchParams
         </Link>
       </p>
       <p className={styles.note}>
-        홈 첫 화면 오른쪽의 아치 모양 그림입니다. 이미지를 고르면 아래쪽에 &ldquo;한 호흡, 무한한 가능성.&rdquo;만 얹히고, 위쪽 &ldquo;INTO THE BLUE&rdquo; 표시는 기본 일러스트에서만 보입니다. 저장해도 홈은 바뀌지 않고 <strong>&ldquo;공개 반영&rdquo;</strong>을 눌러야 바뀝니다.
+        {editorial ? "홈 소개 옆에 표시할 사진을 고릅니다. 사진이 없으면 소개 글만 표시합니다." : "홈 첫 화면 오른쪽의 아치 모양 그림입니다. 이미지 아래쪽에 ‘한 호흡, 무한한 가능성.’ 문구가 표시됩니다."}
+        {" "}저장해도 홈은 바뀌지 않고 <strong>&ldquo;공개 반영&rdquo;</strong>을 눌러야 바뀝니다.
       </p>
       <p className={styles.note}>
         권장: <strong>세로 이미지</strong>, {HERO_RECOMMENDED.width}×{HERO_RECOMMENDED.height}px 안팎(가로:세로 약 4:5). 비율이 다르면 가운데를 기준으로 잘립니다. 글자가 얹히는 아래쪽은 살짝 어둡게 처리됩니다. 이미지는 먼저 어드민 &gt; 미디어에 올리고 대체 텍스트를 써 주세요.
@@ -62,7 +66,7 @@ export default async function HomeHeroAdminPage({ searchParams }: { searchParams
       <div className={styles.twoCol}>
         <form action={saveHeroAction} className={`${styles.panel} ${styles.form}`} aria-label="히어로 이미지 고르기">
           <input type="hidden" name="version" value={view.version} />
-          <HeroPicker key={view.version} images={view.candidates} initial={editableSelection(view.state)} />
+          <HeroPicker key={view.version} images={view.candidates} initial={editableSelection(view.state)} noImageLabel={editorial ? emptyLabel : undefined} />
           <Button type="submit" variant="dark" surface="light" size="S">
             저장
           </Button>
@@ -108,7 +112,7 @@ export default async function HomeHeroAdminPage({ searchParams }: { searchParams
             <form action={resetHeroAction} style={{ marginTop: 12 }}>
               <input type="hidden" name="version" value={view.version} />
               <button type="submit" className={styles.dangerLink}>
-                기본 일러스트로 초기화 (후보도 비움 · 바로 반영)
+                {editorial ? "사진 없는 소개로 초기화" : "기본 일러스트로 초기화"} (후보도 비움 · 바로 반영)
               </button>
             </form>
           ) : null}

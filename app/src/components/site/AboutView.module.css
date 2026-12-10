@@ -37,3 +37,32 @@
   .grid { grid-template-columns: minmax(0, 1fr); gap: 40px; }
   .visual { width: 100%; max-width: 480px; justify-self: center; }
 }
+
+.grid[data-about-editorial] {
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(28px, 4vw, 52px);
+}
+
+.grid[data-about-editorial]:not(:has(.visual img)) {
+  grid-template-columns: minmax(0, 760px);
+  justify-content: center;
+  text-align: center;
+}
+
+.grid[data-about-editorial]:not(:has(.visual img)) .copy :is(p, h1) { margin-inline: auto; }
+.grid[data-about-editorial]:not(:has(.visual img)) .copy ul { list-style-position: inside; padding-inline-start: 0; }
+.grid[data-about-editorial]:not(:has(.visual img)) :is(.copy > header > div, .actions) { justify-content: center; }
+.grid[data-about-editorial] .visual:not(:has(img)) { display: none; }
+.grid[data-about-editorial] .image {
+  aspect-ratio: 4 / 3;
+  max-height: 380px;
+  border-radius: var(--editorial-radius, 5px);
+  background: var(--kyu-paper);
+}
+
+.grid[data-about-editorial] img { object-fit: contain; }
+
+@media (max-width: 600px) {
+  .grid[data-about-editorial] { grid-template-columns: minmax(0, 1fr); }
+}

@@ -16,7 +16,7 @@ export function ContactSection({ asPage = false, label, email = contactConfig.em
   const { subjects } = contactConfig;
   const Title = asPage ? "h1" : "h2";
   return (
-    <Section tone="teal" id="contact" labelledBy="contact-title">
+    <Section tone="teal" id="contact" labelledBy="contact-title" className={styles.section}>
       {label ? <SectionLabel>{label}</SectionLabel> : null}
       <div className={styles.grid}>
         <Title id="contact-title" className={styles.title}>

@@ -9,6 +9,12 @@ import { socialLinksOf } from "@/settings/social";
 import { HomeHeroSection } from "@/components/site/HomeHeroSection";
 import { getPublicHero } from "@/data/homeHero";
 import { ContactSection } from "@/components/site/ContactSection";
+import { DiveFeature } from "@/components/site/DiveFeature";
+import { FilmCard } from "@/components/site/FilmCard";
+import { Thumb } from "@/components/ui/Thumb";
+import { Button } from "@/components/ui/Button";
+import { isEditorialPreview } from "@/config/editorial";
+import { formatDate } from "@/lib/format";
 import { contactPropsOf } from "@/settings/social";
 import { StoryCard } from "@/components/site/StoryCard";
 import { TourCard } from "@/components/site/TourCard";
@@ -22,7 +28,7 @@ import { featuredOf } from "@/data/filmQueries";
 import { listFilms } from "@/data/films";
 import { filmsCopy } from "@/config/films";
 import { HomeFilms } from "@/components/site/HomeFilms";
-import { listOpenTours } from "@/data/tours";
+import { listOpenTours, listPastTours } from "@/data/tours";
 import { listStories } from "@/data/stories";
 import { getSiteSettings } from "@/settings/read";
 import styles from "./page.module.css";
@@ -39,26 +45,80 @@ export async function generateMetadata(): Promise<Metadata> {
   return pageMeta("/", { title: { absolute: title }, description });
 }
 
-/** 홈 (SCREEN-SPEC §5.1). 섹션 순서: 히어로 → 구분 띠 → About 요약 → Story → Freediving → Films(작품이 있을 때만) → Contact. Story·투어는 어드민 콘텐츠, 후기는 아직 가상 데이터. */
+/** 홈 (SCREEN-SPEC §5.1). 공개 설정과 최신 콘텐츠를 소개 및 각 분야의 탐색 경로에 연결한다. */
 export default async function HomePage() {
   const settings = await getSiteSettings();
+  const editorial = isEditorialPreview(process.env);
   const hero = await getPublicHero();
   const stories = (await listStories()).slice(0, 3);
   const tour = (await listOpenTours())[0];
-  const reviews = await listFeaturedReviews(3);
-  const tourOptions = await reviewTourOptions();
+  const reviews = editorial ? [] : await listFeaturedReviews(3);
+  const tourOptions = editorial ? [] : await reviewTourOptions();
   const films = await listFilms();
   const featuredFilm = featuredOf(films);
+  const story = stories[0];
+  const poster = editorial ? tour?.cover ?? (await listPastTours()).find((item) => item.cover?.src)?.cover : undefined;
+  const identity = <>
+    <JsonLd data={websiteLd(resolveSiteUrl(process.env).url.origin)} />
+    <JsonLd data={personLd(resolveSiteUrl(process.env).url.origin, socialLinksOf(settings).map((l) => l.href))} />
+  </>;
+  const intro = <HomeHeroSection settings={settings} image={hero.images[0] ?? null} images={hero.images} rotate={hero.rotate} editorial={editorial} />;
+  const contact = <ContactSection label="Contact" withFilms={featuredFilm !== null} {...contactPropsOf(settings)} />;
+  const band = <div className={styles.band} aria-hidden="true">
+    ONE BREATH. ∞ ENDLESS POSSIBILITIES. ∞ ONE IDEA. ∞ NEW WORLDS.
+  </div>;
+
+  if (editorial) return <>
+    {identity}
+    {intro}
+    {band}
+    {story || featuredFilm ? <Section tone="light" sub className={styles.editorialHomeSection} labelledBy="home-featured">
+      <SectionHeader titleId="home-featured" title={story ? "이번에 꺼내 본 이야기." : "지금 만나볼 작품."} surface="light" />
+      <div className={`${pages.after} ${styles.featuredPosts}`} data-paired={Boolean(story && featuredFilm) || undefined}>
+        {story ? <StoryCard
+          {...storyCard(story)}
+          hideMedia={!story.cover || hero.images.some((image) => image.url === story.cover?.src)}
+          featured
+        /> : null}
+        {featuredFilm ? <Link href={`/films/${featuredFilm.slug}`} className={styles.filmTeaser}>
+          {featuredFilm.poster.src ? <Thumb height={82} src={featuredFilm.poster.src} /> : null}
+          <span>
+            <span className={styles.filmTeaserLabel}>Films{featuredFilm.duration ? ` · ${featuredFilm.duration}` : ""}</span>
+            <strong>{featuredFilm.title}</strong>
+          </span>
+        </Link> : null}
+      </div>
+    </Section> : null}
+    <Section tone="light" sub className={styles.editorialHomeSection} labelledBy="home-story">
+      <SectionHeader label="Story" titleId="home-story" title="바다와 창작 사이." surface="light" action={<TextLink href="/story" surface="light">모든 이야기 보기</TextLink>} />
+      {stories.length > 1 ? <ul className={styles.storyGrid} data-count={stories.length - 1}>
+        {stories.slice(1).map((item) => <li key={item.slug}><StoryCard {...storyCard(item)} surface="light" /></li>)}
+      </ul> : null}
+      <div className={pages.after}><TextLink href="/about" surface="light">이동규 소개 보기</TextLink></div>
+    </Section>
+    <section aria-labelledby="home-freediving">
+      <DiveFeature id="home-freediving" label="Freediving" title={<>처음 물에<br />들어가는 날.</>} text={<>바다를 만나고, 호흡에 집중하고,<br />물속에서 새로운 감각을 발견하는 시간.</>} cover={poster}>
+        <Button href="/freediving">프리다이빙 알아보기</Button>
+        <TextLink href="/freediving/tours" icon={null}>투어 둘러보기</TextLink>
+      </DiveFeature>
+    </section>
+    {featuredFilm ? <Section tone="light" sub className={styles.editorialHomeSection} labelledBy="home-films">
+      <SectionHeader label="Films" titleId="home-films" title="만들고 싶은 이야기" surface="light" action={<TextLink href="/films" surface="light">작품 전체 보기</TextLink>} />
+      <ul className={styles.storyGrid} data-count={Math.min(films.length, 3)}>
+        {[featuredFilm, ...films.filter((film) => film !== featuredFilm)].slice(0, 3).map((film) => (
+          <li key={film.slug}><FilmCard href={`/films/${film.slug}`} title={film.title} summary={film.summary} dateLabel={formatDate(film.publishedAt)} duration={film.duration} hasCaptions={film.hasCaptions} poster={film.poster} /></li>
+        ))}
+      </ul>
+    </Section> : null}
+    {contact}
+  </>;
 
   return (
     <>
-      <JsonLd data={websiteLd(resolveSiteUrl(process.env).url.origin)} />
-      <JsonLd data={personLd(resolveSiteUrl(process.env).url.origin, socialLinksOf(settings).map((l) => l.href))} />
-      <HomeHeroSection settings={settings} image={hero.images[0] ?? null} images={hero.images} rotate={hero.rotate} />
+      {identity}
+      {intro}
 
-      <div className={styles.band} aria-hidden="true">
-        ONE BREATH. ∞ ENDLESS POSSIBILITIES. ∞ ONE IDEA. ∞ NEW WORLDS.
-      </div>
+      {band}
 
       <Section tone="light" labelledBy="home-about">
         <div className={styles.aboutGrid}>
@@ -164,7 +224,7 @@ export default async function HomePage() {
 
       {featuredFilm ? <HomeFilms film={featuredFilm} copy={filmsCopy(settings)} /> : null}
 
-      <ContactSection label="Contact" withFilms={featuredFilm !== null} {...contactPropsOf(settings)} />
+      {contact}
     </>
   );
 }

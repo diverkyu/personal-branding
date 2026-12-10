@@ -10,7 +10,7 @@ import { searchHeroMediaAction, type HeroSearchResult } from "../../heroActions"
 import styles from "../../admin.module.css";
 import picker from "./HeroPicker.module.css";
 
-export function HeroPicker({ images, initial, searchAction = searchHeroMediaAction }: { images: PickerMedia[]; initial: HeroSelection; searchAction?: (query: string, page: number) => Promise<HeroSearchResult> }) {
+export function HeroPicker({ images, initial, noImageLabel = "기본 일러스트 사용", searchAction = searchHeroMediaAction }: { images: PickerMedia[]; initial: HeroSelection; noImageLabel?: string; searchAction?: (query: string, page: number) => Promise<HeroSearchResult> }) {
   const [selection, setSelection] = useState(initial);
   const [known, setKnown] = useState(() => new Map(images.map((m) => [m.id, m])));
   const [open, setOpen] = useState(false);
@@ -52,7 +52,7 @@ export function HeroPicker({ images, initial, searchAction = searchHeroMediaActi
       <input type="hidden" name="curated" value="1" />
       {selection.candidates.map((id) => <input key={id} type="hidden" name="candidate" value={id} />)}
       <p className={styles.note}>후보만 이곳에 모읍니다. 대표 한 장을 선택하거나 자동 전환을 켜세요. 후보 제거는 원본 이미지를 삭제하지 않습니다.</p>
-      <button type="button" className={styles.smallButton} aria-pressed={selection.mediaId === null} onClick={() => setSelection((current) => ({ ...current, mediaId: null, rotate: false }))}>기본 일러스트 사용</button>
+      <button type="button" className={styles.smallButton} aria-pressed={selection.mediaId === null} onClick={() => setSelection((current) => ({ ...current, mediaId: null, rotate: false }))}>{noImageLabel}</button>
       {selection.candidates.length === 0 ? <p className={styles.note}>아직 후보가 없습니다. 아래에서 이미지를 추가해 주세요.</p> : null}
       <ol className={picker.grid} aria-label="히어로 후보">
         {selection.candidates.map((id, index) => {
