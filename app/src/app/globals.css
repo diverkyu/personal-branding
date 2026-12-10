@@ -91,6 +91,16 @@ main:focus {
   line-height: 1.7;
 }
 
+body > [data-editorial] {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+}
+
+body > [data-editorial] > main {
+  flex: 1;
+}
+
 [data-editorial] :focus-visible {
   outline-width: 2px;
 }

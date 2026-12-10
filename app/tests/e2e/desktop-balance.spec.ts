@@ -18,12 +18,19 @@ test("큰 화면에서도 히어로·본문·헤더·푸터는 같은 중앙 폭
 
 test("About 이미지와 Contact 연락처는 PC에서 오른쪽, 좁은 화면에서 아래에 배치된다", async ({ page }, testInfo) => {
   await page.goto("/about");
-  const title = await page.locator('#about-title').boundingBox();
-  const figure = await page.locator('main figure').boundingBox();
-  expect(title).not.toBeNull(); expect(figure).not.toBeNull();
+  const heading = page.locator("#about-title");
+  const title = await heading.boundingBox();
+  expect(title).not.toBeNull();
   const wide = (page.viewportSize()?.width ?? 0) > 1000;
-  if (wide) expect(figure!.x).toBeGreaterThan(title!.x+title!.width);
-  else expect(figure!.y).toBeGreaterThan(title!.y+title!.height);
+  if (await page.locator("[data-about-editorial]").count()) {
+    await expect(page.locator("main figure")).toHaveCount(0);
+    expect(await heading.evaluate((element) => getComputedStyle(element).textAlign)).toBe("center");
+  } else {
+    const figure = await page.locator("main figure").boundingBox();
+    expect(figure).not.toBeNull();
+    if (wide) expect(figure!.x).toBeGreaterThan(title!.x + title!.width);
+    else expect(figure!.y).toBeGreaterThan(title!.y + title!.height);
+  }
   const contactTitle = await page.locator('#contact-title').boundingBox();
   const email = await page.locator('#contact a[href^="mailto:"]').first().boundingBox();
   if (wide) expect(email!.x).toBeGreaterThan(contactTitle!.x+contactTitle!.width);

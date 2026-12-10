@@ -13,10 +13,10 @@
 | R2 시안 보완 | 이번 회차 종료 | 규강 요청으로 Sites v6에서 수정 종료. 파비콘과 미작성 화면은 보류 |
 | R3 기준 버전 | 범위 한정 확정 | 규강이 현 시안 기준 문서화로 진행 요청. §8의 동결·미결 범위 적용 |
 | R4 재료·동작 문서화 | 현 시안 범위 완료 | [디자인 시스템](DESIGN-SYSTEM.md) · [화면·CMS·검수 기준](SCREEN-SPEC.md)의 첫 리뉴얼 절 |
-| R5 실제 앱 구현 | 진행 중 | ①~④ 병합. ⑤ 홈·About·Contact dev 검증 후 ⑥ 진행 |
-| R6 통합 검증·운영 반영 | 대기 | 품질 게이트, 화면 비교, 핵심 흐름, 운영 확인·되돌리기 기준 |
+| R5 실제 앱 구현 | 진행 중 | ①~⑤ 병합. ⑥ 상태 화면·후기 회귀 수정 검증 |
+| R6 통합 검증·운영 반영 | 사전 검증 중 | 운영 기준과 이전 Lighthouse 값을 확보. 새 디자인 통합 검사와 전환 검증 진행 |
 
-**다음 행동** — 홈·About·Contact의 원격 검사와 Preview를 확인한 뒤 최신 main에서 ⑥ 개인정보·오류·시리즈 기존 동작을 검수한다. 새 작업을 시작할 때 두 명세의 리뉴얼 절과 아래 §8을 먼저 읽는다.
+**다음 행동** — ⑥의 회귀 검증을 마치고 병합한 뒤 새 디자인의 Lighthouse와 전체 검증 결과를 확인해 운영 전환 PR을 진행한다. 새 작업을 시작할 때 두 명세의 리뉴얼 절과 아래 §8을 먼저 읽는다.
 
 ## 2. 작업할 때마다 확인할 순서
 
@@ -129,9 +129,17 @@ PR 절차는 AGENTS §7을 따른다. 앞 단계 PR 병합 후 최신 main에서
 
 #### ⑤ 홈·About·Contact · 2026-12-10
 
+- [PR #111](https://github.com/diverkyu/personal-branding/pull/111) 병합. 두 Vercel Preview와 Lighthouse, 원격 Preview의 세 경로와 noindex를 확인했다.
 - 홈의 소개는 어드민 공개 설정과 선택한 히어로 사진을 사용한다. 사진이 없으면 소개만 표시하고, 한 장과 선택적 회전은 기존 동작을 이어간다. 대표 Story는 공개 글 표지를 별도로 쓰되 히어로 사진과 겹치면 표지를 생략한다. 대표 Films 링크, 최신 글, 가운데 정렬한 슬로건 띠와 동결한 프리다이빙 배치, 작품 및 문의를 연결했다. [이슈 #106](https://github.com/diverkyu/personal-branding/issues/106).
 - About은 공개 사진이 없으면 소개를 가운데 놓고, 사진 한 장을 고르면 넓은 화면에서 글 옆에 원본 비율로 배치한다. 자격과 공개본·미리보기 경계를 이어간다. Contact는 새 색을 적용하고 기존 주제별 메일 링크, 주소 복사, 설정된 소셜을 사용한다.
 - 타입·린트·테스트 759건·빌드 통과. Chrome 390·600·601·768·1440·1920px에서 세 경로의 제목·가로 넘침·빈 사진·이메일 복사를 확인했다. 로컬 Preview의 히어로·소셜 E2E 15건과 홈 사진·표지 회귀 시험 3건이 통과했다. 브라우저 저장 검증은 가상 자료를 사용하는 기존 테스트 범위다. [390·768·1440px 전후 캡처](../operations/assets/2026-12-10-editorial-navigation-layout/implementation-home.jpg).
+
+#### ⑥ 개인정보·상태·시리즈 및 회귀 보완 · 2026-12-10
+
+- 새 공개 배경에서 404 복귀 링크의 글자·선을 짙은 남색으로 변경하고, 푸터가 짧은 화면의 바닥까지 내려가도록 공통 틀을 보완했다. [이슈 #112](https://github.com/diverkyu/personal-branding/issues/112) · [390·768·1440px 확인](../operations/assets/2026-12-10-editorial-navigation-layout/implementation-status.jpg).
+- 수강 후기 첫 12건에 대표 후기를 포함하고 ‘더 보기’가 14건까지 펼치는 것을 확인했다. [이슈 #113](https://github.com/diverkyu/personal-branding/issues/113).
+- dev 390·768·1440px에서 개인정보 200, 없는 Story·Films 시리즈 및 없는 경로 404, 링크의 홈 복귀를 확인했다. 개인정보 본문, 기존 시리즈 경로 및 루트 예외 복구 동작의 변경은 없다. 기존 ICO·SVG와 홈 화면 아이콘의 연결을 시험하며 새 모양은 보류한다.
+- 전체 브라우저 테스트의 메뉴·포커스·제목·빈 사진·Travel 기대값을 승인된 v6 동작과 맞췄다. 운영 노출은 R6에 둔다.
 
 ### R6 검증·운영 반영
 
@@ -183,4 +191,4 @@ R2에서 비교할 방향(아직 선택되지 않음):
 
 **이번 문서화의 기준** — 2026-12-10 규강이 시안 수정을 여기서 멈추고 승인된 재료·동작의 문서화를 요청했다. [검토 시안](https://kyu-journal-design-20261128.energizer629.chatgpt.site/#home) Sites **v6** (소스 `54d4b233f7ed2eb3b7ddcbce53b92ef6354da2e1`), [GitHub 고정 원본](https://github.com/diverkyu/personal-branding/tree/e85a44851924c0f72c386e1c77f2a3037ef5b36e/docs/phase1/mockup/editorial-2026-11-28). 비교 캡처는 [#101](https://github.com/diverkyu/personal-branding/pull/101)의 장비·후기·About, [#103](https://github.com/diverkyu/personal-branding/pull/103)의 Travel·현재 항목 표시, [#104](https://github.com/diverkyu/personal-branding/pull/104)의 포스터 배치 순으로 최신 결정을 읽는다.
 
-**보류와 예외** — 홈·Freediving의 두 포스터 배치는 이번 버전 그대로 동결한다. 규강이 추후 재검토 의사를 밝혔으므로 최종 선호안으로 간주해 다른 페이지에 확장하지 않는다. 새 파비콘, Travel의 채워진 목록·상세, 시리즈 전용 화면, 개인정보·오류 화면의 새 배치, 홈 대표 Story와 관리자 히어로의 위치 조합은 시각 결정이 남았다. 기존 공개 경로와 기능은 화면 설계서 기준으로 이어간다.
+**보류와 예외** — 홈·Freediving의 두 포스터 배치는 이번 버전 그대로 동결한다. 규강이 추후 재검토 의사를 밝혔으므로 재배치 작업은 별도로 다룬다. 새 파비콘, Travel의 채워진 목록·상세, 시리즈 전용 화면, 개인정보·오류 화면의 전용 배치는 시각 결정이 남았다. 기존 공개 경로와 기능은 화면 설계서 기준으로 이어간다. 홈 대표 Story와 관리자 히어로의 위치는 ⑤의 구현 기준을 따른다.

@@ -86,13 +86,15 @@ test.describe("보안 기본값", () => {
     }
   });
 
-  test("파비콘이 있어 브라우저가 404 를 내지 않는다", async ({ page, request }) => {
+  test("ICO·SVG 파비콘이 연결되고 각 형식으로 제공된다", async ({ page, request }) => {
     await page.goto("/");
-    const href = await page.locator('link[rel~="icon"]').first().getAttribute("href");
-    expect(href).toBeTruthy();
-    const response = await request.get(href!);
-    expect(response.status()).toBe(200);
-    expect(response.headers()["content-type"]).toContain("image/svg+xml");
+    for (const icon of [{ path: "/favicon.ico", type: /image\/(?:x-icon|vnd\.microsoft\.icon)/ }, { path: "/icon.svg", type: /image\/svg\+xml/ }]) {
+      const href = await page.locator(`link[rel~="icon"][href^="${icon.path}"]`).getAttribute("href");
+      expect(href).toBeTruthy();
+      const response = await request.get(href!);
+      expect(response.status()).toBe(200);
+      expect(response.headers()["content-type"]).toMatch(icon.type);
+    }
   });
 
   test("홈 화면 추가: manifest·아이콘·iPhone 설정이 연결되고 파일이 열린다 (GL-M)", async ({ page, request }) => {

@@ -59,16 +59,16 @@ test.describe("컴포넌트 쇼케이스", () => {
     await expect(page.getByTestId("filter-status-light")).toHaveText("선택: 전체");
   });
 
-  test("키보드 포커스가 보인다 (3px 외곽선)", async ({ page }) => {
+  test("키보드 포커스가 보인다", async ({ page }) => {
     await page.goto(URL);
     await page.keyboard.press("Tab");
     const outline = await page.evaluate(() => {
       const el = document.activeElement as HTMLElement | null;
       const style = el ? getComputedStyle(el) : null;
-      return { tag: el?.tagName, width: style?.outlineWidth, style: style?.outlineStyle };
+      return { tag: el?.tagName, width: style?.outlineWidth, style: style?.outlineStyle, editorial: Boolean(el?.closest("[data-editorial]")) };
     });
     expect(outline.tag).toBe("A");
-    expect(outline.width).toBe("3px");
+    expect(outline.width).toBe(outline.editorial ? "2px" : "3px");
     expect(outline.style).toBe("solid");
   });
 

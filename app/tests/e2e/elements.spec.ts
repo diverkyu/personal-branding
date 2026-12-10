@@ -128,9 +128,16 @@ test.describe("모바일 고정 문의 버튼 (INT-11)", () => {
 });
 
 test.describe("Freediving 영역 강조 (FD-02)", () => {
-  test("스크롤하면 지금 보이는 영역의 칩이 현재로 표시된다", async ({ page }) => {
+  test("Freediving에서 장비 영역으로 이동하며 현재 위치가 갱신된다", async ({ page }) => {
     await page.goto("/freediving");
     const nav = page.getByRole("navigation", { name: "Freediving 영역 이동" });
+    if (await page.locator("[data-editorial]").count()) {
+      await expect(nav.getByRole("link", { name: "소개" })).toHaveAttribute("aria-current", "page");
+      await nav.getByRole("link", { name: "장비 추천" }).click();
+      await expect(page).toHaveURL(/\/freediving\/equipment$/);
+      await expect(nav.getByRole("link", { name: "장비 추천" })).toHaveAttribute("aria-current", "page");
+      return;
+    }
     await expect(nav.getByRole("link", { name: "투어" })).toHaveAttribute("aria-current", "true");
     await page.locator("#equipment").scrollIntoViewIfNeeded();
     await page.evaluate(() => document.getElementById("equipment")?.scrollIntoView({ block: "start" }));
