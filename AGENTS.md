@@ -4,6 +4,8 @@
 
 ## 1. 읽는 순서
 
+**진행 중인 디자인 개편:** 공개 화면·리뉴얼 시안·파비콘 작업을 시작하거나 재개할 때 [EDITORIAL-REDESIGN-PLAN.md](docs/phase1/EDITORIAL-REDESIGN-PLAN.md)의 현재 단계·승인 기록·다음 행동을 먼저 확인한다. 최신 main·다른 PR과 대조하고, 종료 전 실제 완료 근거와 다음 행동을 갱신한다. **최종 시안 컴펌 전에는 새 디자인·새 파비콘을 운영 앱에 적용하지 않는다.** 계획 승인과 최종 디자인 승인을 구분한다(2026-12-10 규강 요청).
+
 1. [docs/phase1/PRD.md](docs/phase1/PRD.md) — 무엇을 만드는가 (요구사항 ID)
 2. [docs/phase1/DEVELOPMENT.md](docs/phase1/DEVELOPMENT.md) — 어떻게 만드는가 (변경 루프, 로그, 검증)
 3. [docs/phase1/SECURITY.md](docs/phase1/SECURITY.md) — 인증·입력·업로드·개인정보 통제

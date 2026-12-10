@@ -24,6 +24,8 @@ PR #84를 운영에 반영했습니다. 항목별 분석·네이버 수동 기�
 
 ## 전체 홈페이지 새 시안 검토 (2026-11-28)
 
+**현재 작업 기준(2026-12-10): [디자인 개편 작업 계획·진행 체크리스트](docs/phase1/EDITORIAL-REDESIGN-PLAN.md).** 운영 대비 점검 → 시안·파비콘 보완 → 최종 컴펌 → 재료 명세 → 구현·검증 순서로 진행합니다. 작업을 시작할 때마다 계획의 현재 단계와 다음 행동을 확인합니다. [운영·시안 비교 기준선](docs/operations/2026-12-10-editorial-redesign-baseline.md)에서 실제 점검 범위와 미확인 항목을 구분합니다. 최종 시안과 새 파비콘은 아직 승인 전입니다.
+
 홈·Story에서 시작해 Freediving·Tours·Films·About·Contact로 확장한 **18개 화면의 독립 시안**을 [시안 폴더](docs/phase1/mockup/editorial-2026-11-28/README.md)에 보관했습니다. 이미지와 글꼴을 포함하므로 공동개발자가 내려받아 볼 수 있습니다. [완료한 내용·남은 작업·검증 기록](docs/operations/2026-11-28-editorial-redesign-handoff.md)을 함께 확인해 주세요. 운영 앱에 적용하기 전의 검토안입니다.
 
 ## 지금 있는 것
