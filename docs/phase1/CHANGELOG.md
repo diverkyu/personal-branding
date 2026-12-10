@@ -1,5 +1,9 @@
 # Phase 1 문서 변경 이력
 
+## 2026-12-10 · 리뉴얼 구현 셋째 단계 · Story·Films
+
+- Story 읽기 폭·표지·목차와 Films 대표 작품·상세의 v6 배치를 적용한다. [화면·동작 검증](EDITORIAL-REDESIGN-PLAN.md).
+
 ## 2026-12-10 · 리뉴얼 구현 둘째 단계 · 공통 목록
 
 - 공개 v6의 카드·필터·격자와 공통 페이지 이동을 적용하고 기존 URL 동작을 유지한다. [dev 검증 기록](EDITORIAL-REDESIGN-PLAN.md).

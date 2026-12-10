@@ -94,3 +94,15 @@
   max-width: 400px;
   margin-inline: auto;
 }
+
+:global([data-editorial]) .wrap {
+  border-radius: var(--editorial-radius);
+}
+
+:global([data-editorial]) .fallback {
+  color: inherit;
+}
+
+:global([data-editorial]) .play:focus-visible {
+  outline-offset: -4px;
+}

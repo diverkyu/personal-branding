@@ -107,3 +107,20 @@
   min-height: var(--kyu-touch);
   color: var(--kyu-muted);
 }
+
+:global([data-editorial]) .hero {
+  padding-block-start: clamp(24px, 4vw, 40px);
+}
+
+:global([data-editorial]) .hero :is(.meta, .notice) {
+  color: var(--editorial-muted);
+}
+
+:global([data-editorial]) .hero :is(.notice, .tags a) {
+  border-color: var(--editorial-line);
+}
+
+:global([data-editorial]) .playback {
+  max-width: 1000px;
+  margin: 28px auto 0;
+}
