@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Travel · KYU</title>
+  <link rel="icon" href="../../../../app/src/app/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../editorial-2026-11-28/fonts.css">
+  <link rel="stylesheet" href="travel.css">
+  <script src="travel.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main">본문으로 건너뛰기</a>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="logo" href="https://www.diverkyu.com/" aria-label="KYU 홈">KYU<span aria-hidden="true"></span></a>
+      <nav id="main-nav" class="site-nav" aria-label="주 메뉴">
+        <a href="https://www.diverkyu.com/about">About</a>
+        <a href="https://www.diverkyu.com/story">Story</a>
+        <div class="freediving-nav">
+          <a href="https://www.diverkyu.com/freediving">Freediving</a>
+          <button class="submenu-toggle" type="button" aria-expanded="false" aria-controls="freediving-menu" aria-label="Freediving 하위 메뉴"><span aria-hidden="true"></span></button>
+          <div class="submenu" id="freediving-menu" hidden>
+            <a href="https://www.diverkyu.com/freediving">프리다이빙 소개</a>
+            <a href="https://www.diverkyu.com/freediving/tours">투어</a>
+            <a href="https://www.diverkyu.com/freediving/equipment">장비</a>
+            <a href="https://www.diverkyu.com/freediving/reviews">수강 후기</a>
+          </div>
+        </div>
+        <a href="https://www.diverkyu.com/films">Films</a>
+        <a href="index.html" class="active" aria-current="page">Travel</a>
+        <a class="mobile-contact" href="https://www.diverkyu.com/contact">Contact</a>
+      </nav>
+      <a class="contact" href="https://www.diverkyu.com/contact">Contact</a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="main-nav"><span aria-hidden="true">☰</span> Menu</button>
+    </div>
+  </header>
+  <main id="main" tabindex="-1"></main>
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <a class="logo" href="https://www.diverkyu.com/" aria-label="KYU 홈">KYU<span aria-hidden="true"></span></a>
+      <span>© 2026 KYU · 이동규</span>
+      <a href="https://www.diverkyu.com/privacy">개인정보 처리방침</a>
+    </div>
+  </footer>
+
+  <template id="list-template">
+    <div class="wrap">
+      <nav class="crumbs" aria-label="현재 위치"><a href="https://www.diverkyu.com/">Home</a><span aria-hidden="true">/</span><span aria-current="page">Travel</span></nav>
+      <section class="intro" aria-labelledby="page-title">
+        <h1 id="page-title">바다를 만나러<br>가는 길<span class="period">.</span></h1>
+        <div class="intro-note">
+          <p>프리다이빙하기 좋은 곳과,<br> 가기 전에 알아 둘 것을 정리했습니다.</p>
+          <p class="draft">시안 · 예시 콘텐츠</p>
+        </div>
+      </section>
+      <section class="catalog" aria-label="여행 추천 목록">
+        <div class="filters" id="filters"></div>
+        <div class="result-bar">
+          <h2>여행 추천</h2>
+          <div class="result-tools">
+            <p id="count" role="status"></p>
+            <button class="text-button" id="reset" type="button" hidden>필터 초기화</button>
+          </div>
+        </div>
+        <div id="results"></div>
+        <nav id="pages" class="pages" aria-label="페이지 이동" hidden></nav>
+        <p class="notice">시기·예산은 작성한 날의 참고 정보이며 달라질 수 있습니다. 가기 전에 최신 정보를 확인해 주세요.</p>
+      </section>
+    </div>
+  </template>
+
+  <template id="detail-template">
+    <div class="wrap">
+      <nav class="crumbs" aria-label="현재 위치"><a href="https://www.diverkyu.com/">Home</a><span aria-hidden="true">/</span><a data-back>Travel</a><span aria-hidden="true">/</span><span id="current-crumb" aria-current="page"></span></nav>
+      <article aria-labelledby="detail-title">
+        <header class="detail-head">
+          <div>
+            <p class="eyebrow" id="detail-place"></p>
+            <h1 id="detail-title"></h1>
+            <p class="detail-lead" id="detail-lead"></p>
+          </div>
+          <div class="byline">
+            <p><strong>이동규</strong><span> · KYU</span></p>
+            <p class="draft">시안 · 예시 콘텐츠</p>
+          </div>
+        </header>
+        <div class="detail-grid">
+          <aside class="facts" aria-labelledby="facts-title">
+            <h2 id="facts-title">여행 정보</h2>
+            <dl id="facts"></dl>
+            <p class="warning" id="warning" role="note" hidden></p>
+            <p class="notice">시기·예산은 작성한 날의 참고 정보이며 달라질 수 있습니다. 가기 전에 최신 정보를 확인해 주세요.</p>
+          </aside>
+          <div class="article-copy" id="article-copy"></div>
+        </div>
+      </article>
+      <nav class="neighbors" id="neighbors" aria-label="이전·다음 글"></nav>
+    </div>
+    <section class="inquiry" aria-labelledby="inquiry-title">
+      <div class="wrap inquiry-inner">
+        <div><h2 id="inquiry-title">이 곳이 궁금하다면, 편하게 물어보세요.</h2><p>여행지와 생각하고 있는 일정을 알려주세요.</p></div>
+        <a href="mailto:contact@example.com?subject=%5BKYU%5D%20%EC%97%AC%ED%96%89%20%EB%AC%B8%EC%9D%98" class="primary">메일로 문의하기 <span aria-hidden="true">↗</span></a>
+      </div>
+    </section>
+  </template>
+</body>
+</html>

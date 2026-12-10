@@ -38,6 +38,8 @@ PR #84를 운영에 반영했습니다. 항목별 분석·네이버 수동 기�
 
 홈·Story에서 시작해 Freediving·Tours·Films·About·Contact로 확장한 **18개 화면의 독립 시안**을 [시안 폴더](docs/phase1/mockup/editorial-2026-11-28/README.md)에 보관했습니다. 이미지와 글꼴을 포함하므로 공동개발자가 내려받아 볼 수 있습니다. [완료한 내용·남은 작업·검증 기록](docs/operations/2026-11-28-editorial-redesign-handoff.md)을 함께 확인해 주세요. 운영 앱에 적용하기 전의 검토안입니다.
 
+Travel 목록·상세의 최신 동작과 모바일·태블릿·PC 화면은 [Travel 후속 구현](docs/phase1/EDITORIAL-REDESIGN-PLAN.md#travel-후속-구현--2026-12-11)에 있습니다. 여행 추천은 기존 관리자 입력·발행 흐름을 사용합니다.
+
 ## 지금 있는 것
 
 ### 공개 사이트

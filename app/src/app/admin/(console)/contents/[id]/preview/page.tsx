@@ -84,6 +84,7 @@ export default async function ContentPreviewPage({ params }: { params: Promise<{
     const settings = await getSiteSettings();
     const doc = body.ok && !isBodyEmpty(body.doc) ? body.doc : null;
     const today = kstDate(new Date());
+    const editorial = usesEditorialDesign(process.env);
     return (
       <>
         <p className={styles.alert} style={{ marginBottom: 16 }}>
@@ -92,29 +93,32 @@ export default async function ContentPreviewPage({ params }: { params: Promise<{
             편집으로 돌아가기
           </Link>
         </p>
-        <TravelDetailView
-          item={{
-            slug: row.slug,
-            title: view.title,
-            summary: view.summary,
-            region: f.region,
-            place: f.place,
-            season: f.season,
-            level: f.level,
-            budget: f.budget,
-            checkedAt: f.checkedAt,
-            publishedAt: today,
-            publishedAtIso: new Date().toISOString(),
-            doc,
-            media,
-            seoTitle: view.seoTitle,
-            seoDescription: view.seoDescription,
-          }}
-          stale={isStaleCheck(f.checkedAt, today, travelConfig.staleMonths)}
-          newer={null}
-          older={null}
-          email={settings["contact.email"] ?? contactConfig.email}
-        />
+        <div data-editorial={editorial || undefined}>
+          <TravelDetailView
+            item={{
+              slug: row.slug,
+              title: view.title,
+              summary: view.summary,
+              region: f.region,
+              place: f.place,
+              season: f.season,
+              level: f.level,
+              budget: f.budget,
+              checkedAt: f.checkedAt,
+              publishedAt: today,
+              publishedAtIso: new Date().toISOString(),
+              doc,
+              media,
+              seoTitle: view.seoTitle,
+              seoDescription: view.seoDescription,
+            }}
+            stale={isStaleCheck(f.checkedAt, today, travelConfig.staleMonths)}
+            newer={null}
+            older={null}
+            email={settings["contact.email"] ?? contactConfig.email}
+            editorial={editorial}
+          />
+        </div>
       </>
     );
   }

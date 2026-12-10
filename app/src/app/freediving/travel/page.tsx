@@ -4,7 +4,6 @@ import { Suspense } from "react";
 import { FreedivingTabs } from "@/components/site/FreedivingTabs";
 import { Breadcrumb } from "@/components/site/ContentNavigation";
 import { usesEditorialDesign } from "@/config/editorial";
-import { TravelCard } from "@/components/site/TravelCard";
 import { TravelList } from "@/components/site/TravelList";
 import { Section } from "@/components/ui/Section";
 import { SectionHeader } from "@/components/ui/SectionHeader";
@@ -16,6 +15,7 @@ import { kstDate } from "@/data/storyQueries";
 import { getSiteSettings } from "@/settings/read";
 import pages from "../../pages.module.css";
 import { sectionMeta } from "@/lib/seo";
+import styles from "./page.module.css";
 
 export async function generateMetadata(): Promise<Metadata> {
   return sectionMeta("/freediving/travel", (await listTravel()).length);
@@ -26,7 +26,7 @@ export const revalidate = 300;
 
 /**
  * TRAVEL 목록 (SCREEN-SPEC §5.16). 지역·난이도 필터는 URL(?region=, ?level=)에 남는다.
- * 공개된 글이 하나도 없으면(메뉴에서는 숨겨진다) 안내 문구만 보인다 (TRAVEL-09, 결정 T-2).
+ * 공개된 글이 없으면 설정의 준비 문구를 보여 준다 (TRAVEL-09).
  */
 export default async function TravelPage() {
   await connection();
@@ -37,48 +37,34 @@ export default async function TravelPage() {
   const today = kstDate(new Date());
   const items = travel.map((t) => ({
     id: t.slug,
+    href: `/freediving/travel/${t.slug}`,
+    title: t.title,
+    summary: t.summary || undefined,
     region: t.region,
+    place: t.place,
+    season: t.season,
     level: t.level,
-    node: (
-      <TravelCard
-        href={`/freediving/travel/${t.slug}`}
-        title={t.title}
-        summary={t.summary || undefined}
-        region={t.region}
-        season={t.season}
-        level={t.level}
-        checkedAt={t.checkedAt}
-        stale={isStaleCheck(t.checkedAt, today, travelConfig.staleMonths) === true}
-        headingLevel={2}
-      />
-    ),
+    checkedAt: t.checkedAt,
+    stale: isStaleCheck(t.checkedAt, today, travelConfig.staleMonths) === true,
   }));
+  const title = copy.titleLines.map((line, i) => {
+    const accent = editorial && i === copy.titleLines.length - 1 && line.endsWith(".");
+    return <span key={i}>{i > 0 ? <br /> : null}{accent ? line.slice(0, -1) : line}{accent ? <span className={styles.period}>.</span> : null}</span>;
+  });
 
   return (
     <>
-      <Section tone={editorial ? "light" : "dark"} sub className={pages.editorialListing}>
+      <Section tone={editorial ? "light" : "dark"} sub className={editorial ? styles.header : pages.editorialListing}>
         {editorial
           ? <Breadcrumb items={[{ name: "Home", path: "/" }, { name: "Travel", path: "/freediving/travel" }]} />
           : <FreedivingTabs current="/freediving/travel" />}
-        <SectionHeader
-          surface={editorial ? "light" : "dark"}
-          as="h1"
-          size="h1"
-          title={
-            <>
-              {copy.titleLines.map((line, i) => (
-                <span key={i}>
-                  {i > 0 ? <br /> : null}
-                  {line}
-                </span>
-              ))}
-            </>
-          }
-          description={copy.subtitle}
-        />
+        {editorial ? <header className={styles.intro}>
+          <h1>{title}</h1>
+          <p>{copy.subtitle}</p>
+        </header> : <SectionHeader as="h1" size="h1" title={title} description={copy.subtitle} />}
       </Section>
 
-      <Section tone="light" sub>
+      <Section tone="light" sub className={editorial ? styles.catalog : undefined}>
         {travel.length === 0 ? (
           <p className={pages.emptyLight}>{copy.empty}</p>
         ) : (
@@ -88,13 +74,14 @@ export default async function TravelPage() {
                 regions={regionsOf(travel).map((r) => ({ value: r, label: r }))}
                 levels={levelsOf(travel)}
                 items={items}
+                editorial={editorial}
                 listClassName={pages.grid3}
                 pageSize={travelConfig.pageSize}
                 noMatch={travelConfig.noMatch}
                 noMatchClassName={pages.emptyLight}
               />
             </Suspense>
-            <p style={{ marginTop: 48, fontSize: 13, lineHeight: 1.8, color: "var(--kyu-ink-sub)" }}>{travelConfig.notice}</p>
+            <p className={styles.notice}>{travelConfig.notice}</p>
           </>
         )}
         <div className={pages.after}>

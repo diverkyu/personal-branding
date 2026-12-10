@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { JsonLd } from "@/components/site/JsonLd";
 import { TravelDetailView } from "@/components/site/TravelDetailView";
+import { usesEditorialDesign } from "@/config/editorial";
 import { resolveSiteUrl } from "@/config/env";
 import { contactConfig } from "@/config/site";
 import { travelConfig } from "@/config/travel";
@@ -51,17 +52,18 @@ export default async function TravelDetailPage({ params }: Props) {
   const origin = resolveSiteUrl(process.env).url.origin;
   const settings = await getSiteSettings();
   const stale = isStaleCheck(item.checkedAt, kstDate(new Date()), travelConfig.staleMonths);
+  const editorial = usesEditorialDesign(process.env);
   return (
     <>
       <JsonLd data={articleLd(origin, { ...item, tags: [], cover: coverOf(item) }, `/freediving/travel/${item.slug}`)} />
       <JsonLd
         data={breadcrumbLd(origin, [
-          { name: "Freediving", path: "/freediving" },
-          { name: "여행 추천", path: "/freediving/travel" },
+          editorial ? { name: "Home", path: "/" } : { name: "Freediving", path: "/freediving" },
+          { name: editorial ? "Travel" : "여행 추천", path: "/freediving/travel" },
           { name: item.title, path: `/freediving/travel/${item.slug}` },
         ])}
       />
-      <TravelDetailView item={item} stale={stale} newer={newer} older={older} email={settings["contact.email"] ?? contactConfig.email} />
+      <TravelDetailView item={item} stale={stale} newer={newer} older={older} email={settings["contact.email"] ?? contactConfig.email} editorial={editorial} />
     </>
   );
 }
