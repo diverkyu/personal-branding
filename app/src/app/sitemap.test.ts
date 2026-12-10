@@ -1,4 +1,5 @@
 import { beforeEach, expect, it, vi } from "vitest";
+vi.mock("next/server", () => ({ connection: async () => undefined }));
 const data = vi.hoisted(() => ({ stories: [], films: [], travel: [], equipment: [], reviews: [], upcoming: [], past: [] } as Record<string, { slug: string; publishedAtIso?: string }[]>));
 vi.mock("@/data/stories", () => ({ listStories: async () => data.stories }));
 vi.mock("@/data/films", () => ({ listFilms: async () => data.films }));

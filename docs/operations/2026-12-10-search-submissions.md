@@ -37,3 +37,13 @@ Codex는 AGENTS §9.4에 따라 직접 검토했다. 고정 SVG·고정 출력 �
 - Google 재크롤링: https://developers.google.com/search/docs/crawling-indexing/ask-google-to-recrawl
 - 네이버 사이트맵 운영: https://searchadvisor.naver.com/guide/request-feed
 - 네이버 수집 요청: https://searchadvisor.naver.com/guide/request-crawl
+
+## 추가 발견: 예약 글과 사이트맵 응답의 차이
+
+12/10 09:00 KST에 공개된 `/story/bohol-travel-tips-restaurants`가 홈과 상세에는 HTTP 200으로 나타났으나 같은 시각 사이트맵에는 없었다. 공개 XML 응답은 `x-vercel-cache: HIT`, Age 1,059~1,083초였고 24개 목록을 유지했다. 이 수치는 5분 데이터 캐시 설명보다 길다. 정확한 CDN 내부 원인은 단정하지 않는다.
+
+같은 공개 데이터 조회를 사용하면서 XML 전체 응답이 별도로 정적 캐시되는 경계를 제거한다. `sitemap()`에서 `connection()`으로 요청 시 생성하도록 하고 data/의 기존 공개 필터·태그 캐시·5분 갱신은 유지한다. 운영 데이터를 직접 바꾸지 않는다. 기존 SEO E2E에 정적 응답 캐시 헤더가 없어야 한다는 검사를 추가했다. 단위 시험은 Next 요청 경계만 mock하고 기존 공개/빈 목록 단언을 그대로 유지한다.
+
+이 글은 최초 제출한 24개 다음으로 추가 확인한 URL이며, 수정 배포 후 사이트맵 포함과 추가 제출 결과를 PR에 기록한다.
+
+사이트맵 보완 최종 로컬 검사: 공통 검사 753개·타입·린트·빌드 통과. 동적 경로 및 prerender 부재 확인. 실제 서버 기반 SEO E2E는 390/768/1440 세 조건 모두 통과했다.

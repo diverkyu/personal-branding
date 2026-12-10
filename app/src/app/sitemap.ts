@@ -1,3 +1,4 @@
+import { connection } from "next/server";
 import { collectionsFor } from "@/content/relationships";
 import type { MetadataRoute } from "next";
 import { resolveSiteUrl } from "@/config/env";
@@ -9,10 +10,11 @@ import { listStories } from "@/data/stories";
 import { listReviews } from "@/data/reviews";
 
 /** 공개 주소 목록. 개발용(/dev)·어드민은 넣지 않는다. 주소는 SITE_URL 기준이다. */
-/** 예약 발행된 글이 5분 안에 올라오도록 */
+/** 공개 데이터의 5분 캐시는 data/에서 관리한다. XML 응답은 별도로 고정하지 않는다. */
 export const revalidate = 300;
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  await connection();
   const origin = resolveSiteUrl(process.env).url.origin;
   const fixed = ["/", "/about", "/freediving", "/contact", "/privacy"];
   const [films, travel, equipment, reviews, stories, upcoming, past] = await Promise.all([listFilms(), listTravel(), listEquipment(), listReviews(), listStories(), listUpcomingTours(), listPastTours()]);

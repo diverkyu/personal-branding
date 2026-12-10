@@ -9,6 +9,8 @@ import { parseAuditHtml } from '../../src/seo/diagnostics/html';
 test('사이트맵의 모든 공개 페이지에 기본 SEO 정보가 있다', async ({ page, request }) => {
   const sitemap = await request.get('/sitemap.xml');
   expect(sitemap.status()).toBe(200);
+  // XML이 정적 응답 캐시에 고정되면 예약 발행 후에도 오래된 URL 목록이 남는다.
+  expect(sitemap.headers()["x-nextjs-cache"]).toBeUndefined();
   const paths = [...(await sitemap.text()).matchAll(/<loc>(.*?)<\/loc>/g)].map(match => new URL(publicReportUrl(match[1]!, new URL(sitemap.url()).origin)).pathname);
   expect(paths.length).toBeGreaterThan(0);
   expect(paths.length).toBeLessThanOrEqual(100);
