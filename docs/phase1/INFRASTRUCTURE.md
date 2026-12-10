@@ -1,8 +1,10 @@
 # diverkyu.com 인프라 결정 (호스팅·저장소·메일·인증)
 
+> **현행 운영 기준 (2026-12-10):** Production DB는 `production`, 로컬·Preview·시험은 `dev`다. 도메인·검색 노출·처리방침 게시와 SEO 진단 수신은 확인됐으나 요금제·서비스 소유 이전·Resend·공용 크론 실행은 별도 미확인이다. [운영 후속 현황](../operations/README.md)을 따른다. 아래 가격·계정 이전 설명은 표기된 조사 당시 기록이며 현재 요금·약관 확인을 대신하지 않는다.
+
 | 문서 버전 | 최종 수정 | 상태 | 작성 |
 | --- | --- | --- | --- |
-| **0.70.0** | 2026-11-25 | 결정 기록 (일부 조건부·확인 대기) | 규강 공동 작업자 + Claude |
+| **0.83.3** | 2026-12-10 | 결정 기록 (일부 조건부·확인 대기) | 규강 공동 작업자 + Claude |
 
 변경 이력: [CHANGELOG.md](CHANGELOG.md) · 짝 문서: [PRD.md §12](PRD.md) · [SECURITY.md §16](SECURITY.md) · [DEVELOPMENT.md](DEVELOPMENT.md)
 
@@ -18,7 +20,7 @@
 | 어드민 인증 | **Better Auth + TOTP 2차 인증** | 확정 (0.20.0) | §5 |
 | 이미지 스토리지 | **Vercel Blob** | 확정 (0.20.0). 코드 구현(0.25.0), **운영·프리뷰 연결 완료(2026-11-16, 공개 스토어 `kyu-media`)** | §6.1, [운영 기록 2026-11-17](../operations/2026-11-17-content-publishing-handoff.md) |
 | ORM·마이그레이션 | **Drizzle** (+ drizzle-kit) | 확정 (0.18.0 구현) | §3 아래 "구현 현황" |
-| 도메인 | **`diverkyu.com`** (가비아 등록, 규강 소유) | **구매·연결 완료(2026-11-24)**. DNS 는 가비아 네임서버에서 Vercel 로, 대표 주소 `https://www.diverkyu.com`(루트는 www 로 308) | §11. 남은 것: Production `SITE_URL` 변경·재배포, 옛 `*.vercel.app` 주소 리다이렉트, 메일 발신 인증 |
+| 도메인 | **`diverkyu.com`** (가비아 등록, 규강 소유) | **구매·연결 완료(2026-11-24)**. DNS 는 가비아 네임서버에서 Vercel 로, 대표 주소 `https://www.diverkyu.com`(루트는 www 로 308) | §11. SITE_URL·옛 주소 308은 2026-11-28 확인 완료. 메일 발신 인증·자동 갱신은 미확인 |
 
 ## 2. 호스팅: Vercel (Hobby로 시작, 조건부)
 
@@ -54,13 +56,13 @@
 
 **구현 현황 (0.18.0)**
 - 구현: `inquiries` 표 스키마·마이그레이션, Postgres 저장 어댑터(`INQUIRY_STORE=postgres` + `DATABASE_URL`), Neon HTTP 드라이버. PGlite(실제 Postgres 엔진)로 마이그레이션·저장·제약을 시험했다.
-- **확인함(2026-11-08, 0.18.1): 실제 Neon 서버 연결·마이그레이션·폼 저장·되읽기.** 프로젝트 `diverkyu`(AWS 싱가포르, Postgres만 사용)의 운영 브랜치에서 확인했다. 아래 절차는 개발·프리뷰 DB를 새로 만들 때 그대로 쓴다.
+- **확인함(2026-11-08, 0.18.1): 실제 Neon 서버 연결·마이그레이션·폼 저장·되읽기.** 프로젝트 `diverkyu`(AWS 싱가포르, Postgres만 사용)의 운영 브랜치에서 확인했다. 아래 절차는 새 개발·프리뷰 DB의 설정 절차다. 현재 운영 DB에 시험 신청을 넣는 지침이 아니다.
 - 소유자가 할 일(비밀번호·연결 문자열은 코드·대화·저장소에 넣지 않는다):
   1. Neon 계정에서 프로젝트를 만든다. **운영용과 개발·프리뷰용을 따로** 만들거나 브랜치로 나눈다.
-  2. 연결 문자열을 `app/.env.local`의 `DATABASE_URL`에 넣고 `INQUIRY_STORE=postgres`로 둔다 (Vercel에는 환경별 환경변수로).
+  2. **개발용 `dev` 연결 문자열만** `app/.env.local`의 `DATABASE_URL`에 넣고 `INQUIRY_STORE=postgres`로 둔다 (Vercel에는 환경별 환경변수로).
   3. `cd app && npm run db:migrate`로 표를 만든다.
   4. 개발 서버에서 폼을 제출해 Neon 콘솔의 `inquiries` 표에 행이 생기는지 확인한다.
-- 신청 데이터는 개인정보(이름·연락처·이메일)다. 보관 기간·파기 방식은 정해졌다(응대 후 지체 없이 삭제, 접수 후 365일 자동 삭제 — SECURITY §16, 0.54.0·0.55.0). DB 콘솔 접근 권한은 소유자·공동 작업자로 제한한다.
+- 신청 데이터는 개인정보(이름·연락처·이메일)다. 게시본은 미확정 문의·소식 받기 최대 1년, 참가 확정 문의 최대 5년 후 수동 파기를 구분한다. 365일 정리 코드는 확정 예약을 제외하며 실제 실행은 미확인이다([법무 현황](../legal/README.md)). DB 콘솔 접근은 필요한 최소 권한으로 제한한다.
 
 **환경 분리 (0.18.2)**
 
@@ -71,7 +73,7 @@
 | Vercel Production | `production` | Vercel 환경변수 (**Production에만**) |
 
 - 운영 연결 문자열은 Production 환경에만 넣는다. 로컬과 프리뷰에는 `dev` 문자열만 둔다.
-- `dev`는 `production`의 자식 브랜치다. 운영에 실제 신청 데이터가 쌓인 뒤에 `dev`를 다시 만들거나 갱신할 때는 **개인정보가 복사되지 않도록 "스키마만" 또는 익명화 옵션**을 쓴다 (지금은 데이터가 없다).
+- `dev`는 `production`의 자식 브랜치다. 운영에 실제 신청 데이터가 쌓인 뒤에 `dev`를 다시 만들거나 갱신할 때는 **개인정보가 복사되지 않도록 "스키마만" 또는 익명화 옵션**을 쓴다 (현재 운영 데이터가 없다고 가정하지 않는다).
 - 스키마를 바꾸는 마이그레이션은 `dev`에서 먼저 적용해 확인하고, 운영에는 배포 전에 적용한다.
 
 **함수 지역 (0.18.2)**: `app/vercel.json`의 `regions: ["sin1"]`(싱가포르). Neon과 같은 AWS 지역이라 함수↔DB 왕복이 짧다. 사용자(한국)는 정적 파일을 가까운 CDN에서 받고, 함수는 폼·어드민에서만 쓴다. 지역 변경은 이 파일 한 줄이다(서울 `icn1` 등).
@@ -113,11 +115,11 @@ Vercel 서버리스 환경에서는 서버 디스크에 업로드 파일을 둘 
 
 | 단계 | 내용 | 막히는 것 |
 | --- | --- | --- |
-| A. DB 연결 | **완료(0.18.1)**: 신청 저장을 실제 Neon에서 확인. 남은 것: 개발·프리뷰 브랜치 분리, Neon 약관 확인, 콘텐츠 테이블·읽기 전환(어드민 단계) | 계정 생성은 **소유자가 직접** (비밀번호·카드 정보는 코드·대화에 넣지 않는다) |
+| A. DB 연결 | **완료(0.18.1)**: 신청 저장을 실제 Neon에서 확인. 개발·프리뷰/운영 분리와 콘텐츠 DB 전환 완료. Neon 약관·소유 이전은 별도 확인 | 계정 생성은 **소유자가 직접** (비밀번호·카드 정보는 코드·대화에 넣지 않는다) |
 | B. 메일 | **구현(0.39.0)**: Resend 어댑터, 접수 알림, 실패 표시. 발송은 꺼져 있음 | 규강의 Resend 가입·`diverkyu.com` 발신 인증·환경변수 입력 |
 | C. 어드민 | **AD-1~AD-9 구현 완료**(0.22.0~0.46.0, 이후 기능 추가는 [ADMIN-DESIGN §11](ADMIN-DESIGN.md)·CHANGELOG). 운영·프리뷰 로그인·2차 인증 확인(2026-11-14) | 자동 입력(`/api/ingest`)은 설계만(ADMIN-DESIGN §33) |
 | D. 첫 배포(R1) | **완료**: 규강 계정의 Vercel 프로젝트 `personal-branding-l1sr`(Hobby), Root Directory `app/`, 프리뷰 배포 동작 | — |
-| E. 공개 게시(R5) 전 | **Pro 전환**, Neon 약관 확인, ~~도메인 연결~~(완료 2026-11-24)·Production `SITE_URL` 변경, 개인정보 처리방침 전문가 확인·게시 | 규강 |
+| E. 공개 운영 후 남은 확인 | 도메인·SITE_URL·옛 주소 308·처리방침 게시 완료. Pro 전환, Neon 약관·소유 이전, 전문가 검토 완료 여부는 미확인 | 규강 |
 
 ## 8. 열린 질문
 
@@ -194,13 +196,13 @@ Vercel 서버리스 환경에서는 서버 디스크에 업로드 파일을 둘 
 | 이름 | 값 | 적용 환경 | 비고 |
 | --- | --- | --- | --- |
 | `INQUIRY_STORE` | `postgres` | Production, Preview | |
-| `DATABASE_URL` | Neon **`dev`** 연결 문자열 | Production, Preview | 비밀 값. **Sensitive 표시 옵션이 보이면 켠다.** 지금은 Production에도 `dev` 문자열을 둔다 — 아직 실제 방문자가 없는 시험 단계이기 때문이다. **공개 운영 전에 Production만 `production` 문자열로 바꾼다**(§3, 체크리스트 §10.4) |
+| `DATABASE_URL` | Production은 **`production`**, Preview·Development는 **`dev`** 연결 문자열 | 환경별로 분리 | 운영/개발 분리는 2026-11-14 완료. Production에 dev 문자열을 넣지 않는다. Sensitive 옵션을 사용하고 값을 출력하지 않는다 |
 | `BETTER_AUTH_SECRET` | 32자 이상 임의 문자열 | Production, Preview (**환경마다 다른 값**) | 어드민 인증 서명 키. 비밀 값이라 **규강이 직접** 만들어 입력한다. 화면에 출력하지 않는 방법: 터미널에서 `openssl rand -base64 32 \| pbcopy` 후 붙여넣기. 없으면 어드민은 "설정되지 않음"으로 닫혀 있다 (사이트·빌드는 영향 없음). Sensitive 표시를 켠다. 바꾸면 모든 로그인이 풀린다 |
 | `MEDIA_STORE` | `blob` (이미지 저장소를 연결한 뒤) | Production, Preview | §6.1. 비워 두면 어드민 이미지 업로드가 닫혀 있다 |
 | `BLOB_READ_WRITE_TOKEN` | Vercel Blob 연결 시 자동 | Production, Preview | §6.1. 비밀 값 |
-| `CRON_SECRET` | 16자 이상 임의 문자열 | Production | 예약 발행 크론 인증. 비밀 값이라 **규강이 직접** 만들어 입력한다(BETTER_AUTH_SECRET과 같은 방법). 없으면 예약 시각이 지나도 자동 발행되지 않는다. Vercel이 이 값을 `Authorization` 헤더로 크론 호출에 자동으로 붙인다 |
+| `CRON_SECRET` | 16자 이상 임의 문자열 | Production | 성과 수집·예약 발행·영구 파기 세 크론이 공유한다. 설정 시 세 작업에 영향을 주므로 기존 승인 범위와 실행 대상을 먼저 확인한다. 키가 없으면 인증된 크론 실행은 닫힌다. GitHub 기술 진단의 SEO_DIAGNOSTICS_TOKEN과 별개다 |
 | `SITE_URL` | Production: **`https://www.diverkyu.com`**(도메인 연결 후, 2026-11-24~). 그 전에는 `https://….vercel.app` | Production, Preview | 주소는 빌드 때 반영되므로 바꾼 뒤 **다시 배포**한다(app/README). 정규 주소·사이트맵·로그인 출처 확인이 이 값을 따른다. Preview 는 운영 주소를 넣지 않는다(운영 기록 2026-11-14 후속) |
-| `SITE_INDEXING` | **설정하지 않는다** | — | 비어 있으면 검색 색인 금지(noindex)다 |
+| `SITE_INDEXING` | 보통 비워 두고 어드민의 검색 노출 설정 사용 | 환경별 | 비어 있으면 운영 배포·실제 도메인·어드민 seo.indexing=on 조건으로 결정된다. off는 강제 차단, on은 환경 가드보다 우선하는 강제 허용이므로 Preview에 쓰지 않는다 |
 | `ENABLE_COMPONENT_SHOWCASE` | **설정하지 않는다** | — | 개발용 쇼케이스가 열리지 않게 |
 
 5. **Deploy**를 누른다. 빌드가 끝나면 주소가 나온다. `app/vercel.json`의 `sin1`이 함수 지역으로 쓰인다.
@@ -229,11 +231,11 @@ npm run db:cleanup-smoke   # 시험이 남긴 가짜 문의(smoke-*@example.com)
 | 열리지 않고 로그인 화면이 뜸 | 접근 보호(Vercel Authentication). 공유 링크 사용 |
 | 주소·메타 정보가 localhost | `SITE_URL`을 넣고 다시 배포 |
 
-### 10.4 공개 운영 전에 바꿔야 하는 것 (이 단계의 임시 설정 되돌리기)
+### 10.4 운영 설정 확인 현황 (2026-12-10 문서 대조)
 
 - [x] Production의 `DATABASE_URL`을 `production` 브랜치 문자열로 교체하고 Preview는 `dev` 유지 (2026-11-14, [운영 기록](../operations/2026-11-14-admin-setup-handoff.md))
-- [ ] 실제 도메인으로 `SITE_URL` (도메인은 2026-11-24 연결, 값 변경·재배포는 규강)
-- [ ] `SITE_INDEXING=on`(공개 시점에만)
+- [x] 실제 도메인 SITE_URL·옛 임시 주소 308 (2026-11-28 운영 확인)
+- [x] 운영 검색 노출 허용 확인 (2026-11-30 및 12-10 robots/HTML 확인). 환경변수 on 설정 여부를 뜻하지 않으며 새로 설정할 필요 없음
 - [ ] Hobby → Pro, Neon 이전 (§9.3)
 
 ### 10.5 배포 전 마이그레이션 점검 (0.43.0)
@@ -252,6 +254,19 @@ npm run db:cleanup-smoke   # 시험이 남긴 가짜 문의(smoke-*@example.com)
 | 등록 | `diverkyu.com`, 가비아(Gabia) 등록, 2026-11-24 생성 · **만료 2027-11-24**. 이전 잠금(transfer prohibited) 켜짐. 자동 갱신 여부는 규강이 가비아에서 확인 |
 | DNS | 네임서버 가비아(`ns.gabia.co.kr` 등). 루트 A 레코드 → Vercel, `www` CNAME → Vercel(`*.vercel-dns-017.com`). MX 없음(메일 수신·발신 설정 전) |
 | 주소 | `http://`·루트 `diverkyu.com` → **`https://www.diverkyu.com`** 로 308. HTTPS 인증서 Let's Encrypt(자동 갱신), HSTS 2년 |
-| 남은 일 (규강) | ① Production `SITE_URL=https://www.diverkyu.com` 후 재배포 — 그 전에는 사이트맵·정규 주소가 옛 주소이고 새 주소의 어드민 로그인이 출처 확인에 막힐 수 있다 ② Vercel Domains 에서 옛 `personal-branding-l1sr.vercel.app` 을 새 주소로 리다이렉트(같은 내용이 두 주소에 있지 않게) ③ 가비아 자동 갱신 ④ 메일 발신 인증(§4) |
+| 후속 확인 | SITE_URL·옛 personal-branding-l1sr.vercel.app의 경로 보존 308은 2026-11-28 완료. 가비아 자동 갱신·메일 발신 인증(§4)은 미확인 |
 
-어드민의 공개 전 점검 카드(ADMIN-DESIGN §35)의 "사이트 주소" 항목은 `SITE_URL` 값을 보고 판단하므로, ①을 하고 다시 배포하면 스스로 완료로 바뀐다.
+어드민의 공개 전 점검 카드(ADMIN-DESIGN §35)는 설정 값에 따른 안내다. 실제 배포·수신·자동 실행의 성공은 각 실행 기록으로 별도 확인한다.
+
+
+## 12. 자동 작업과 확인 경계 (2026-12-10)
+
+| 작업 | 코드에 등록된 일정(KST) | 인증·확인 범위 |
+| --- | --- | --- |
+| Google/Bing 성과 수집 | 매일 13:00 | Vercel `/api/cron/seo`, 공용 `CRON_SECRET`. 11/30 기록에서는 미활성; 현재 예약 실행 성공은 미확인 |
+| 예약 발행 | 매일 09:00 | Vercel `/api/cron/publish`, 같은 키. 공개 글 존재만으로 크론 호출 성공을 증명하지 않음 |
+| 보유기간 경과 자료 파기 | 매일 03:30 | Vercel `/api/cron/cleanup`, 같은 키. 실제 실행·대상별 파기 증거는 미확인 |
+| 공개 기술 진단 | 월요일 06:17, 승인된 운영 배포 성공 후 | GitHub Actions, 별도 `SEO_DIAGNOSTICS_TOKEN`. 12/10 배포 후 실제 검사·수신 성공 |
+| 기술 진단 월간 요약 | 매월 1일 09:17 | 같은 Actions. 집계 경로 검증과 달력 일정의 실제 실행 관찰은 구분 |
+
+일정의 소유 소스는 `app/vercel.json`과 `.github/workflows/seo-scheduled.yml`이다. GitHub 진단 성공은 Vercel 공용 크론 활성화를 의미하지 않는다. 설정·시크릿은 이 문서 갱신으로 바꾸지 않는다.

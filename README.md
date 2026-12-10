@@ -1,26 +1,36 @@
 # personal-branding
 
+## 최신 운영 요약 (2026-12-10)
+
+- Story/Films의 서버 렌더링 목록·페이지 이동·시리즈 모아보기·관련 콘텐츠·본문 링크 정책을 반영했습니다.
+- 사이트맵은 요청 시 생성하고 공개 데이터의 5분 캐시를 유지합니다. 확인 당시 25 URL, 기존 KYU 로고의 favicon.ico는 HTTP 200입니다.
+- Google·Bing 사이트맵 성공, Naver 기존 등록 유지와 25 URL 수집 요청을 확인했습니다. 제출 접수는 전체 색인 완료를 뜻하지 않습니다.
+- 배포 후 자동 진단은 25 URL 검사·29 보고서 수신을 확인했습니다. [PR #98 최종 결과](https://github.com/diverkyu/personal-branding/pull/98).
+- 개인정보 처리방침은 게시돼 있습니다. 법무 검토·동의 문구 버전·공용 크론·Resend·요금제 등은 [확인된 결과와 남은 항목](docs/operations/README.md)을 구분합니다.
+
+아래 날짜별 설명은 구현 과정의 기준선입니다. 새 작업은 최신 운영 현황과 현재 명세에서 시작합니다.
+
 **KYU — Dive deeper. Create beyond.**
 
 프리다이빙 강사이자 AI 크리에이터 **이동규 · KYU**의 개인 브랜딩 사이트(diverkyu.com)와, 규강이 코드 없이 글과 신청을 관리하는 **CMS 어드민**을 만드는 저장소입니다.
 
 - **GitHub:** [diverkyu/personal-branding](https://github.com/diverkyu/personal-branding)
-- **현재 단계:** **[www.diverkyu.com](https://www.diverkyu.com)** 운영 중입니다. 2026-11-28 운영 응답에서 검색 수집 허용을 확인했으며, 검색엔진의 실제 색인 완료 여부는 별도로 확인합니다. 페이지별 SEO 보완은 아래 검토 기록을 참고하세요. 진행 현황은 [문서 변경 이력](docs/phase1/CHANGELOG.md), 운영 기록은 [docs/operations](docs/operations/)에 있습니다.
+- **현재 단계:** **[www.diverkyu.com](https://www.diverkyu.com)** 운영 중입니다. 12/10 기준 콘텐츠 연결 개편, SEO 진단 자동화, 사이트맵·favicon 보완과 검색엔진 제출을 반영했습니다. 실제 색인·유입과 운영 미확인 항목은 [운영 후속 현황](docs/operations/README.md), 변경 내역은 [CHANGELOG](docs/phase1/CHANGELOG.md)를 따릅니다.
 - **도메인:** `diverkyu.com`(가비아 등록, 규강 소유). 사이트 주소는 `SITE_URL` 설정 하나로 정하므로 바뀌어도 코드 수정이 필요 없습니다. 상태와 남은 일은 [INFRASTRUCTURE §11](docs/phase1/INFRASTRUCTURE.md).
 
 ## SEO 어드민 통합 (2026-11-29)
 
-[SEO Intelligence 1-1 운영 반영](docs/operations/2026-11-28-seo-admin-production.md): PR #78의 운영 배포와 운영 DB 0009 적용을 확인했으며, 6개 SEO 화면이 정상적으로 열립니다. [dev 일지·로그인 검증](docs/operations/2026-11-28-seo-admin-integration.md)과 운영 읽기 검증을 구분합니다. 당시 Google/Bing 성과 API는 미연동이었으며, [11/30 실제 운영 수집·저장 검증](docs/operations/2026-11-30-search-api-production.md)을 완료했습니다. [후속 구현 순서](docs/phase1/SEO-INTELLIGENCE.md)는 진단 보고서 → 저장 → 일지 연결 → 정기 자동화입니다.
+[SEO Intelligence 1-1 운영 반영](docs/operations/2026-11-28-seo-admin-production.md): PR #78의 운영 배포와 운영 DB 0009 적용을 확인했으며, 6개 SEO 화면이 정상적으로 열립니다. [dev 일지·로그인 검증](docs/operations/2026-11-28-seo-admin-integration.md)과 운영 읽기 검증을 구분합니다. 당시 Google/Bing 성과 API는 미연동이었으며, [11/30 실제 운영 수집·저장 검증](docs/operations/2026-11-30-search-api-production.md)을 완료했습니다. 진단 보고서 → 저장 → 일지 연결 → 정기 자동화까지 구현·운영 반영됐으며 [후속 확장](docs/phase1/SEO-INTELLIGENCE.md)은 키워드 기회·장기 이력 등을 구분합니다.
 
 [1-2 검사 계약 통합](docs/operations/2026-11-29-seo-diagnostic-contract.md): 서버 HTML·렌더링 DOM·Lighthouse의 공통 JSON 출력과 출처/범위 검증을 구현했습니다. [1-3 진단 가져오기·저장/조회](docs/operations/2026-11-29-seo-diagnostic-storage.md)는 dev 검증 후 PR #81로 병합됐습니다. [운영 반영 기록](docs/operations/2026-11-29-seo-diagnostic-production.md): 운영 배포 Ready, DB 0010 적용 및 개발·운영 이력 11/11, 공개 URL 14개 정상 응답을 확인했습니다. 운영 로그인 상태의 가져오기·조회 화면 조작은 미검증입니다. 후속 1-4·1-5 구현 상태는 아래 기록을 따릅니다.
 
 ## SEO Page Analysis와 정기 검사 (2026-11-30, 운영 반영)
 
-PR #84를 운영에 반영했습니다. 항목별 분석·네이버 수동 기록을 운영 화면에서 확인했고, GitHub에서 공개 16페이지와 Lighthouse 3페이지를 검사해 새 보고서 20개를 자동 저장했습니다. Lucia의 네이버 소유확인도 사용자 확인으로 완료 기록했습니다. PR #86 이후 실제 **운영 배포 이벤트→검사→20개 추가 저장**과 어드민 총 60개 조회까지 확인했습니다. [운영 검증·일정](docs/operations/2026-11-30-seo-analysis-production.md)과 [후속 확인·AI 병합 위임](docs/operations/2026-11-30-pr-merge-delegation.md)을 참고하세요. 주간·월간 예약은 활성화했으며 미래 예약 실행은 별도 관찰합니다. 기존 Google/Bing 일간 성과 크론은 아직 미활성입니다.
+PR #84를 운영에 반영했습니다. 항목별 분석·네이버 수동 기록을 운영 화면에서 확인했고, GitHub에서 공개 16페이지와 Lighthouse 3페이지를 검사해 새 보고서 20개를 자동 저장했습니다. Lucia의 네이버 소유확인도 사용자 확인으로 완료 기록했습니다. PR #86 이후 실제 **운영 배포 이벤트→검사→20개 추가 저장**과 어드민 총 60개 조회까지 확인했습니다. [운영 검증·일정](docs/operations/2026-11-30-seo-analysis-production.md)과 [후속 확인·AI 병합 위임](docs/operations/2026-11-30-pr-merge-delegation.md)을 참고하세요. 주간·월간 예약은 활성화했으며 미래 예약 실행은 별도 관찰합니다. 기존 Google/Bing 일간 성과 크론은 당시 미활성이었으며 현재 실제 실행 여부는 별도 확인 대상입니다.
 
 ## 전체 페이지 SEO 보완 (2026-11-28)
 
-[18개 URL의 제목·설명과 항목별 처리 결과](docs/operations/2026-11-28-seo-content-review.md)를 정리했습니다. 기존 영문 메뉴를 유지하면서 목적별 검색 문구, 공유 이미지, 작성자·확인된 자격, 빈 목록 검색 정책을 보완했습니다. 이 변경의 운영 반영은 PR 병합·배포 후 확인합니다.
+[18개 URL의 제목·설명과 항목별 처리 결과](docs/operations/2026-11-28-seo-content-review.md)를 정리했습니다. 기존 영문 메뉴를 유지하면서 목적별 검색 문구, 공유 이미지, 작성자·확인된 자격, 빈 목록 검색 정책을 보완했습니다. 이 보완과 후속 콘텐츠 연결 개편은 운영 반영됐습니다. 최신 결과는 [운영 현황](docs/operations/README.md)을 따릅니다.
 
 ## 전체 홈페이지 새 시안 검토 (2026-11-28)
 
@@ -51,7 +61,7 @@ PR #84를 운영에 반영했습니다. 항목별 분석·네이버 수동 기�
 | --- | --- |
 | 로그인 | 이메일·비밀번호 + **TOTP 2차 인증 필수**, 가입 화면 없음(계정은 운영자가 스크립트로 생성) |
 | 대시보드 | 새 신청·알림 메일 실패 집계, **공개 전 점검 카드**(연락 이메일·처리방침·동의 문구·알림 메일·이미지 저장소·예약 발행·사이트 주소·검색 노출이 끝났는지) |
-| 신청·문의 | 목록·상세·상태 처리·CSV 내보내기·개인정보 파기. 접수 후 1년이 지난 신청은 매일 자동 삭제(`CRON_SECRET` 필요) |
+| 신청·문의 | 목록·상세·상태 처리·CSV 내보내기·개인정보 파기. 미확정 문의·소식 받기의 365일 경과 정리 코드가 있습니다. 확정 문의는 자동 파기에서 제외하고 게시된 별도 보관·수동 파기 기준을 따릅니다. 실제 크론 실행은 미확인 |
 | 활동 기록 | 누가 무엇을 했는지 남기는 기록(개인정보는 담지 않음) |
 | 사이트 설정 · 동의·방침 | 공개 메뉴 순서의 탭(Home/About/Story/Freediving/Films/Contact/푸터/검색·공유), Story 소개 비우면 숨김, 연락처·SNS(Instagram 최대 3개 +/−·계정명 표시, Facebook·LinkedIn·YouTube 선택 입력)·문구·검색 기본 제목/설명, 동의 문구·처리방침 버전 게시 |
 | 미디어 | 이미지 업로드(WebP 변환, 위치정보 제거), 대체 텍스트, 사용 중 삭제 방지 |
@@ -128,7 +138,7 @@ npm run admin:reset-2fa        # 2차 인증 초기화
 
 - **Vercel**에 배포하며 데이터베이스는 Neon, 이미지는 Vercel Blob입니다. 결정과 조건은 [INFRASTRUCTURE.md](docs/phase1/INFRASTRUCTURE.md)에 있습니다.
 - **마이그레이션은 배포와 별개입니다.** 새 마이그레이션이 들어간 변경을 운영에 올리기 전에 운영 DB와 Preview가 쓰는 `dev` DB 모두에 먼저 적용해야 하며, 빠지면 어드민이 오류를 냅니다. `npm run db:status`(읽기 전용)로 빠진 마이그레이션을 확인합니다.
-- 예약 발행은 `/api/cron/publish`(매일 09:00 KST), 휴지통 30일 정리·접수 후 1년 지난 신청 자동 삭제는 `/api/cron/cleanup`(매일 03:30 KST)을 Vercel Cron이 부릅니다(`app/vercel.json`). 둘 다 환경변수 `CRON_SECRET`이 있어야 동작합니다. 무료(Hobby) 플랜의 Cron은 하루 한 번이지만, 예약 시각이 지난 글은 공개 화면에 5분 안에 나타납니다.
+- Vercel 코드 일정은 성과 수집 `/api/cron/seo` 13:00, 예약 발행 `/api/cron/publish` 09:00, 휴지통·보유기간 정리 `/api/cron/cleanup` 03:30 KST입니다. 세 작업이 CRON_SECRET을 공유하며 실제 실행 성공은 미확인입니다. 확정 예약 문의는 365일 정리에서 제외합니다. GitHub 기술 진단은 별도 토큰·일정이며 [운영 현황](docs/operations/README.md)을 따릅니다.
 - 시크릿은 Vercel 환경변수에만 두고, 환경(로컬·프리뷰·운영)마다 다른 값을 씁니다.
 
 ## 최근 운영 작업
@@ -148,14 +158,14 @@ npm run admin:reset-2fa        # 2차 인증 초기화
 4. [화면 설계서](docs/phase1/SCREEN-SPEC.md) · [디자인 시스템](docs/phase1/DESIGN-SYSTEM.md) · [컨셉·카피](docs/phase1/CONCEPT.md)
 5. [어드민 설계](docs/phase1/ADMIN-DESIGN.md) — 어드민 구조와 단계별 구현 기록
 6. [인프라 결정](docs/phase1/INFRASTRUCTURE.md)(호스팅·DB·도메인) · [사용자 테스트](docs/phase1/USER-TEST.md) · [상표 확인](docs/phase1/TRADEMARK-CHECK.md) · [검색 노출 계획](docs/phase1/SEO-GEO.md) · [SEO·GEO 작업 가이드](docs/phase1/SEO-GEO-WORKGUIDE.md)
-7. [법무 초안](docs/legal/README.md) — 개인정보 처리 현황·처리방침 초안·법무 검토 의뢰서 (먼저 [PRIVACY-OVERVIEW](docs/legal/PRIVACY-OVERVIEW.md))
+7. [개인정보 게시 현황·법무 초안](docs/legal/README.md) — 현행 게시본과 검토 후보·전문가 검토 여부 구분 (먼저 [PRIVACY-OVERVIEW](docs/legal/PRIVACY-OVERVIEW.md))
 8. [운영 기록](docs/operations/README.md) · [콘텐츠 원고](docs/content/ai-video-guide/README.md)
 
-문서 세트는 하나의 버전을 함께 씁니다. 코드가 명세를 바꾸면 같은 PR에서 문서와 [변경 이력](docs/phase1/CHANGELOG.md)을 함께 고칩니다.
+PRD·CONCEPT만 하나의 세트 버전을 공유합니다. 다른 명세는 실제 변경 시 버전·수정일을 갱신하며 날짜별 운영 기록과 초안의 원래 버전은 보존합니다. 코드가 명세를 바꾸면 같은 PR에서 문서와 [변경 이력](docs/phase1/CHANGELOG.md)을 함께 고칩니다.
 
 ## 작업 방식
 
-- `main`에 직접 푸시하지 않습니다. 기능 브랜치에서 작업하고, 단계마다 PR 하나를 열어 규강의 검토 후 병합합니다.
+- `main`에 직접 푸시하지 않습니다. 기능 브랜치에서 작업하고, 단계마다 PR 하나를 열어 검증·검토 후 병합합니다. 맡긴 작업의 커밋·푸시·PR 병합·기존 자동 배포 확인은 AI에 지속 위임돼 있으며 [AGENTS §7](AGENTS.md#7-git과-pr)을 따릅니다.
 - 커밋 하나에는 논리적 변경 하나를 담고 `feat` `fix` `docs` `chore` `refactor` `test` 접두어를 씁니다.
 - 로그·시험 데이터·캡처에 개인정보를 넣지 않습니다. 가상 데이터만 씁니다.
 
@@ -179,6 +189,6 @@ npm run dev        # 저장소 루트에서 시안 실행 (http://127.0.0.1:5173
 
 별도의 오픈소스 라이선스는 지정하지 않았습니다. 브랜드·콘텐츠의 재사용 조건은 소유자가 정합니다. 화면의 `KYU®`는 초기 시안에 포함된 표기를 그대로 보존한 것으로, 상표 등록 여부를 검증한 표시는 아닙니다. 공개 배포 전에 [상표 확인](docs/phase1/TRADEMARK-CHECK.md)에서 적절성을 검토합니다.
 
-## SEO 통합 관리자 (Phase 1/2, 로컬 구현)
+## SEO 통합 관리자 (운영 반영)
 
 6개 관리 메뉴, 점검 일지, Google/Bing 성과 수집 코드와 네이버 수동 기록을 추가했습니다. 운영 배포·DB 적용은 완료했고, Google/Bing API의 실제 운영 수집·저장도 [11/30 검증](docs/operations/2026-11-30-search-api-production.md)을 완료했습니다. [설계 및 검증 기준](docs/phase1/SEO-ADMIN.md) · [운영 검증 기록](docs/operations/2026-11-28-seo-admin-production.md).

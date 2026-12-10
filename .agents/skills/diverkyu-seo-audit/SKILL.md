@@ -9,8 +9,8 @@ Read repository `AGENTS.md`, `docs/phase1/SEO-GEO-WORKGUIDE.md` and `.agents/pro
 
 ## Choose the work
 
-- Full audit: read [audit contract](references/audit-contract.md), then inventory current public routes and existing audit commands. Use `seo:audit` once available from the existing audit branch; do not imply it is already on main. Use `seo:lhci` for a separate local performance baseline.
-- Engine data, video or entity questions: read [engine and content rules](references/engines-and-content.md). Reuse `src/data/seo` and `src/seo/model.ts` once the admin branch is integrated. They are not present on every branch.
+- Full audit: read [audit contract](references/audit-contract.md), then inventory current public routes and existing audit commands. Use the existing `seo:audit` command on main; read current `app/README.md` for limits and outputs. Use `seo:lhci` for a separate local performance baseline.
+- Engine data, video or entity questions: read [engine and content rules](references/engines-and-content.md). Reuse `app/src/data/seo` and `app/src/seo/model.ts` on main; verify the actual checkout before editing.
 - Korean report / handoff: use [report template](references/report-template.md). Clearly separate implemented, executed, verified, pending and unsupported.
 - Generic advice: selectively consult sibling `seo-audit`, `schema`, `site-architecture`, `ai-seo`, `analytics`. Those are community heuristics, not engine specifications. This project's confirmed facts, measured evidence and current official documentation take priority.
 
