@@ -58,3 +58,13 @@
   cursor: progress;
   opacity: 0.6;
 }
+
+:global([data-editorial]) .button {
+  border-radius: 3px;
+  font-weight: 600;
+}
+
+:global([data-editorial]) .button[data-size="M"] {
+  min-height: 46px;
+  padding: 10px 21px;
+}

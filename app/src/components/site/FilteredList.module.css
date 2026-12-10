@@ -63,3 +63,17 @@
 }
 
 .pager a, .pager span { display: inline-flex; align-items: center; justify-content: center; text-decoration: none; }
+
+:global([data-editorial]) .pager {
+  margin-top: clamp(28px, 5vw, 48px);
+}
+
+:global([data-editorial]) .pager span[data-surface="dark"] {
+  color: var(--kyu-paper);
+  border-color: var(--kyu-line-dark-strong);
+}
+
+:global([data-editorial]) .pager a[data-surface="light"]:not([aria-current]),
+:global([data-editorial]) .pager span[data-surface="light"] {
+  border-color: var(--editorial-line);
+}

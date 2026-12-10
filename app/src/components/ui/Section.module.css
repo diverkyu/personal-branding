@@ -26,3 +26,7 @@
   margin: 0 auto;
   min-width: 0;
 }
+
+:global([data-editorial]) .section[data-tone="light"] {
+  background: var(--editorial-surface);
+}
