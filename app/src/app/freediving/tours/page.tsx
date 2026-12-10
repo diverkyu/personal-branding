@@ -7,7 +7,7 @@ import { TourCard } from "@/components/site/TourCard";
 import { tourArchiveCard, tourCard } from "@/components/site/mappers";
 import { PageIntro } from "@/components/layout/PageIntro";
 import { FreedivingTabs } from "@/components/site/FreedivingTabs";
-import { isEditorialPreview } from "@/config/editorial";
+import { usesEditorialDesign } from "@/config/editorial";
 import { listPastTours, listUpcomingTours } from "@/data/tours";
 import pages from "../../pages.module.css";
 import { sectionMeta } from "@/lib/seo";
@@ -23,7 +23,7 @@ export const revalidate = 300;
 export default async function ToursPage() {
   await connection();
   const [upcoming, past] = await Promise.all([listUpcomingTours(), listPastTours()]);
-  const editorial = isEditorialPreview(process.env);
+  const editorial = usesEditorialDesign(process.env);
   const items: FilteredItem[] = [
     ...upcoming.map((t) => ({ id: t.slug, values: ["upcoming"], node: <TourCard {...tourCard(t)} cta="자세히 보기" headingLevel={2} /> })),
     ...past.map((t) => ({ id: t.slug, values: ["past"], node: <TourArchiveCard {...tourArchiveCard(t)} headingLevel={2} /> })),

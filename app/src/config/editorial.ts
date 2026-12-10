@@ -1,7 +1,6 @@
 import type { EnvSource } from "./env";
 
-/** 단계별 개편을 검수하는 동안 개발·프리뷰에서 새 공개 화면을 쓴다. */
-export function isEditorialPreview(env: EnvSource): boolean {
-  return env.VERCEL_ENV === "preview" ||
-    (env.VERCEL_ENV !== "production" && env.NODE_ENV === "development");
+/** 개발과 Vercel 배포에 리뉴얼을 적용한다. Vercel 없는 로컬 빌드는 전후 비교에 사용한다. */
+export function usesEditorialDesign(env: EnvSource): boolean {
+  return env.VERCEL_ENV === "production" || env.VERCEL_ENV === "preview" || env.NODE_ENV === "development";
 }

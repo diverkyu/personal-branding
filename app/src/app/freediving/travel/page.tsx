@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { FreedivingTabs } from "@/components/site/FreedivingTabs";
 import { Breadcrumb } from "@/components/site/ContentNavigation";
-import { isEditorialPreview } from "@/config/editorial";
+import { usesEditorialDesign } from "@/config/editorial";
 import { TravelCard } from "@/components/site/TravelCard";
 import { TravelList } from "@/components/site/TravelList";
 import { Section } from "@/components/ui/Section";
@@ -33,7 +33,7 @@ export default async function TravelPage() {
   const travel = await listTravel();
   const settings = await getSiteSettings();
   const copy = travelCopy(settings);
-  const editorial = isEditorialPreview(process.env);
+  const editorial = usesEditorialDesign(process.env);
   const today = kstDate(new Date());
   const items = travel.map((t) => ({
     id: t.slug,

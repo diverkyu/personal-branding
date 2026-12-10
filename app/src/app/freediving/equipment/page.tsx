@@ -6,7 +6,7 @@ import { FilteredList } from "@/components/site/FilteredList";
 import { AFFILIATE_NOTICE, equipmentCard } from "@/components/site/mappers";
 import { PageIntro } from "@/components/layout/PageIntro";
 import { FreedivingTabs } from "@/components/site/FreedivingTabs";
-import { isEditorialPreview } from "@/config/editorial";
+import { usesEditorialDesign } from "@/config/editorial";
 import { listEquipment, listEquipmentCategories } from "@/data/equipment";
 import pages from "../../pages.module.css";
 import { sectionMeta } from "@/lib/seo";
@@ -22,7 +22,7 @@ export const revalidate = 300;
 export default async function EquipmentPage() {
   await connection();
   const [equipment, categories] = await Promise.all([listEquipment(), listEquipmentCategories()]);
-  const editorial = isEditorialPreview(process.env);
+  const editorial = usesEditorialDesign(process.env);
   const surface = editorial ? "light" : "dark";
   return (
     <>

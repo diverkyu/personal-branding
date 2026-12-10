@@ -6,7 +6,7 @@ import { ReviewCard } from "@/components/site/ReviewCard";
 import { reviewCard, tourHref } from "@/components/site/mappers";
 import { PageIntro } from "@/components/layout/PageIntro";
 import { FreedivingTabs } from "@/components/site/FreedivingTabs";
-import { isEditorialPreview } from "@/config/editorial";
+import { usesEditorialDesign } from "@/config/editorial";
 import { Button } from "@/components/ui/Button";
 import { listFeaturedReviews, listReviews, reviewTourOptions } from "@/data/reviews";
 import { listOpenTours } from "@/data/tours";
@@ -26,7 +26,7 @@ export default async function ReviewsPage() {
   const tours = await reviewTourOptions();
   const reviews = await listReviews();
   const next = (await listOpenTours())[0];
-  const editorial = isEditorialPreview(process.env);
+  const editorial = usesEditorialDesign(process.env);
   const featured = editorial ? (await listFeaturedReviews(1))[0] : undefined;
   return (
     <>

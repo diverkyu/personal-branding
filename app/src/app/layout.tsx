@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { DM_Sans, Lora, Noto_Sans_KR } from "next/font/google";
 import { indexingDecision, resolveSiteUrl } from "@/config/env";
-import { isEditorialPreview } from "@/config/editorial";
+import { usesEditorialDesign } from "@/config/editorial";
 import { siteConfig } from "@/config/site";
 import { BASE_OPEN_GRAPH, DEFAULT_SHARE_IMAGE, verificationOf } from "@/lib/seo";
 import { SiteFooter } from "@/components/layout/SiteFooter";
@@ -69,7 +69,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
   const settings = await getSiteSettings();
   // 공개 작품이 하나라도 있어야 메뉴에 Films 가 보인다
   const showFilms = (await listFilms()).length > 0;
-  const editorial = isEditorialPreview(process.env);
+  const editorial = usesEditorialDesign(process.env);
   const showTravel = editorial || (await listTravel()).length > 0;
   return (
     <html lang="ko" className={`${dmSans.variable} ${notoSansKr.variable} ${lora.variable}`}>
