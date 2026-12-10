@@ -71,3 +71,16 @@
   position: absolute;
   inset: 0;
 }
+
+:global([data-editorial]) .media {
+  border-radius: var(--editorial-radius);
+}
+
+:global([data-editorial]) .title {
+  font-size: clamp(20px, 2vw, 23px);
+}
+
+:global([data-editorial]) .summary {
+  color: var(--editorial-muted);
+  font-size: 16px;
+}

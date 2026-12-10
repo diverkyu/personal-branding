@@ -1,12 +1,11 @@
 "use client";
 
-import Link from "next/link";
-
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useState, type ReactNode } from "react";
 import { FilterChipGroup, type FilterOption } from "@/components/ui/FilterChip";
 import type { Surface } from "@/components/ui/types";
 import { paginate, parsePage } from "@/lib/paginate";
+import { ListPager } from "./ListPager";
 import styles from "./FilteredList.module.css";
 
 export interface FilteredItem {
@@ -95,17 +94,7 @@ export function FilteredList({ label, param, options, items, surface = "dark", l
           ))}
         </ul>
       )}
-      {info && info.pages > 1 ? (
-        <nav className={styles.pager} aria-label="페이지 이동">
-          {info.page > 1 ? <Link href={pageHref(info.page - 1)} scroll={false} data-surface={surface}>이전</Link> : <span aria-disabled="true" data-surface={surface}>이전</span>}
-          {Array.from({ length: info.pages }, (_, i) => i + 1).map((n) => (
-            <Link key={n} href={pageHref(n)} scroll={false} aria-current={n === info.page ? "page" : undefined} aria-label={`${n}페이지`} data-surface={surface}>
-              {n}
-            </Link>
-          ))}
-          {info.page < info.pages ? <Link href={pageHref(info.page + 1)} scroll={false} data-surface={surface}>다음</Link> : <span aria-disabled="true" data-surface={surface}>다음</span>}
-        </nav>
-      ) : null}
+      {info ? <ListPager info={info} pageHref={pageHref} surface={surface} /> : null}
       {hasMore && pagination ? (
         <div className={styles.more}>
           <button type="button" onClick={() => setExtra((e) => e + pagination.size)} data-surface={surface}>

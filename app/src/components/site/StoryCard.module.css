@@ -47,6 +47,20 @@
   color: var(--kyu-ink-sub);
 }
 
+:global([data-editorial]) .card[data-surface="light"] :is(.date, .summary) {
+  color: var(--editorial-muted);
+}
+
+:global([data-editorial]) .card:not([data-featured]) .title {
+  font-size: clamp(20px, 2vw, 23px);
+  line-height: 1.5;
+}
+
+:global([data-editorial]) .card .summary {
+  font-size: 16px;
+  line-height: 1.8;
+}
+
 /* 큰 카드: 넓은 화면에서 좌 이미지, 우 텍스트 */
 .card[data-featured="true"] {
   display: flex;

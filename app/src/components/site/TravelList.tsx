@@ -1,11 +1,11 @@
 "use client";
 
-import Link from "next/link";
 
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import type { ReactNode } from "react";
 import { FilterChipGroup, type FilterOption } from "@/components/ui/FilterChip";
 import { paginate, parsePage } from "@/lib/paginate";
+import { ListPager } from "./ListPager";
 import styles from "./FilteredList.module.css";
 
 export interface TravelListItem {
@@ -89,17 +89,7 @@ export function TravelList({ regions, levels, items, listClassName, pageSize, no
           ))}
         </ul>
       )}
-      {info.pages > 1 ? (
-        <nav className={styles.pager} aria-label="페이지 이동">
-          {info.page > 1 ? <Link href={pageHref(info.page - 1)} scroll={false} data-surface="light">이전</Link> : <span aria-disabled="true">이전</span>}
-          {Array.from({ length: info.pages }, (_, n) => n + 1).map((n) => (
-            <Link key={n} href={pageHref(n)} scroll={false} aria-current={n === info.page ? "page" : undefined} aria-label={`${n}페이지`} data-surface="light">
-              {n}
-            </Link>
-          ))}
-          {info.page < info.pages ? <Link href={pageHref(info.page + 1)} scroll={false} data-surface="light">다음</Link> : <span aria-disabled="true">다음</span>}
-        </nav>
-      ) : null}
+      <ListPager info={info} pageHref={pageHref} surface="light" />
     </>
   );
 }

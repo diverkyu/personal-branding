@@ -39,3 +39,22 @@
   color: var(--kyu-paper);
   font-weight: 700;
 }
+
+:global([data-editorial]) .group {
+  gap: 10px;
+}
+
+:global([data-editorial]) .group + .group {
+  margin-top: 12px;
+}
+
+:global([data-editorial]) .chip {
+  max-width: 100%;
+  padding: 9px 18px;
+  font-size: 15px;
+  overflow-wrap: anywhere;
+}
+
+:global([data-editorial]) .chip[data-surface="light"][aria-pressed="false"] {
+  border-color: var(--editorial-line);
+}
