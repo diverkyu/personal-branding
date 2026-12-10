@@ -7,9 +7,10 @@
  * - public/icons/icon-192.png, icon-512.png : 일반 아이콘(모서리 둥근 사각형)
  * - public/icons/icon-maskable-512.png      : 안드로이드가 원·둥근 사각형 등으로 잘라 쓰는 아이콘.
  *   배경을 가장자리까지 채우고, 모양은 가운데 안전 영역(지름 80%) 안에만 둔다
+ * - src/app/favicon.ico (48)              : 검색 로봇과 브라우저의 기본 파비콘 경로
  * - src/app/apple-icon.png (180)            : iPhone 홈 화면. iOS 가 모서리를 직접 둥글리므로 사각형을 꽉 채운다
  */
-import { mkdir } from "node:fs/promises";
+import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import sharp from "sharp";
@@ -46,3 +47,24 @@ for (const o of outputs) {
     .toFile(target);
   process.stdout.write(`${o.file} (${o.size}×${o.size})\n`);
 }
+
+// 일부 검색 로봇은 icon.svg와 별도로 /favicon.ico를 요청한다.
+// 기존 KYU 아치를 48px PNG 한 장이 든 표준 ICO 컨테이너로 제공한다.
+const faviconSize = 48;
+const faviconPng = await sharp(Buffer.from(svg({ rounded: true, scale: 1 })))
+  .resize(faviconSize, faviconSize)
+  .png({ compressionLevel: 9 })
+  .toBuffer();
+const icoHeaderSize = 6;
+const icoEntrySize = 16;
+const icoHeader = Buffer.alloc(icoHeaderSize + icoEntrySize);
+icoHeader.writeUInt16LE(1, 2); // ICO type
+icoHeader.writeUInt16LE(1, 4); // One image
+icoHeader.writeUInt8(faviconSize, 6);
+icoHeader.writeUInt8(faviconSize, 7);
+icoHeader.writeUInt16LE(1, 10); // Color planes
+icoHeader.writeUInt16LE(32, 12); // RGBA bits per pixel
+icoHeader.writeUInt32LE(faviconPng.length, 14);
+icoHeader.writeUInt32LE(icoHeader.length, 18);
+await writeFile(path.join(root, "src/app/favicon.ico"), Buffer.concat([icoHeader, faviconPng]));
+process.stdout.write(`src/app/favicon.ico (${faviconSize}×${faviconSize})\n`);
