@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { JsonLd } from "@/components/site/JsonLd";
 import { resolveSiteUrl } from "@/config/env";
+import { isEditorialPreview } from "@/config/editorial";
 import { breadcrumbLd, eventLd } from "@/lib/structured";
 import { MobileInquiryBar } from "@/components/site/MobileInquiryBar";
 import { Gallery } from "@/components/site/Gallery";
@@ -51,9 +52,11 @@ export default async function TourDetailPage({ params }: Props) {
   const origin = resolveSiteUrl(process.env).url.origin;
   const tourOptions = await reviewTourOptions();
   const related = [...(await listUpcomingTours()), ...(await listPastTours())].filter((t) => t.slug !== tour.slug && t.status === tour.status).slice(0, 2);
+  const editorial = isEditorialPreview(process.env);
+  const title = <h1 className={styles.title}>{tour.title}</h1>;
 
   return (
-    <Section tone="light" sub>
+    <Section tone="light" sub className={pages.editorialListing}>
       <JsonLd data={eventLd(origin, tour)} />
       <JsonLd data={breadcrumbLd(origin, [{ name: "Freediving", path: "/freediving" }, { name: "투어", path: "/freediving/tours" }, { name: tour.title, path: `/freediving/tours/${tour.slug}` }])} />
       <nav aria-label="이동 경로" className={styles.crumbs}>
@@ -63,15 +66,17 @@ export default async function TourDetailPage({ params }: Props) {
         <span aria-hidden="true"> / </span>
         <span aria-current="page">{tour.title}</span>
       </nav>
-      <div className={styles.media}>
-        <Thumb height={460} variant={tour.thumbVariant} src={tour.cover?.src} alt={tour.cover?.alt} />
-        <span className={styles.badge}>
-          <StatusBadge status={tour.status} />
-        </span>
-      </div>
+      {editorial ? <div className={styles.intro}>
+        <div>{title}{tour.summary ? <p>{tour.summary}</p> : null}</div>
+        <StatusBadge status={tour.status} />
+      </div> : null}
+      {!editorial || tour.cover?.src ? <div className={styles.media}>
+        <Thumb className={editorial ? styles.poster : undefined} height={editorial ? "clamp(220px, 44vw, 540px)" : 460} variant={tour.thumbVariant} src={tour.cover?.src} alt={tour.cover?.alt} />
+        {editorial ? null : <span className={styles.badge}><StatusBadge status={tour.status} /></span>}
+      </div> : null}
       <div className={styles.columns}>
         <div className={styles.main}>
-          <h1 className={styles.title}>{tour.title}</h1>
+          {editorial ? null : title}
           <InfoRow
             items={[
               { label: "일정", value: formatPeriod(tour.startDate, tour.endDate) },

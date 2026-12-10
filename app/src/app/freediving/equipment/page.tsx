@@ -5,6 +5,8 @@ import { EquipmentCard } from "@/components/site/EquipmentCard";
 import { FilteredList } from "@/components/site/FilteredList";
 import { AFFILIATE_NOTICE, equipmentCard } from "@/components/site/mappers";
 import { PageIntro } from "@/components/layout/PageIntro";
+import { FreedivingTabs } from "@/components/site/FreedivingTabs";
+import { isEditorialPreview } from "@/config/editorial";
 import { listEquipment, listEquipmentCategories } from "@/data/equipment";
 import pages from "../../pages.module.css";
 import { sectionMeta } from "@/lib/seo";
@@ -20,18 +22,21 @@ export const revalidate = 300;
 export default async function EquipmentPage() {
   await connection();
   const [equipment, categories] = await Promise.all([listEquipment(), listEquipmentCategories()]);
+  const editorial = isEditorialPreview(process.env);
+  const surface = editorial ? "light" : "dark";
   return (
     <>
-      <PageIntro title="제가 추천하는 장비.">
+      <PageIntro tone={surface} title={editorial ? "바다에 가져가는 것들." : "제가 추천하는 장비."} className={pages.editorialListing} beforeTitle={editorial ? <FreedivingTabs current="/freediving/equipment" /> : null}>
         <div className={pages.after}>
           <Suspense fallback={null}>
             <FilteredList
               label="장비 카테고리"
               param="category"
               options={categories.map((c) => ({ value: c, label: c }))}
-              items={equipment.map((e) => ({ id: e.slug, values: [e.category], node: <EquipmentCard {...equipmentCard(e)} affiliateNotice={AFFILIATE_NOTICE} headingLevel={2} /> }))}
+              items={equipment.map((e) => ({ id: e.slug, values: [e.category], node: <EquipmentCard {...equipmentCard(e)} affiliateNotice={AFFILIATE_NOTICE} headingLevel={2} surface={surface} /> }))}
+              surface={surface}
               listClassName={pages.grid4}
-              empty={<p className={pages.empty}>준비 중입니다.</p>}
+              empty={<p className={editorial ? pages.emptyLight : pages.empty}>준비 중입니다.</p>}
             />
           </Suspense>
         </div>

@@ -31,6 +31,7 @@ interface EquipmentCardProps extends EquipmentCardData {
   /** 제휴 고지 문구. 사이트 설정의 값을 넘긴다 */
   affiliateNotice?: string;
   className?: string;
+  surface?: "light" | "dark";
 }
 
 /** 제휴 링크는 검색엔진에 광고성 링크임을 알린다 */
@@ -38,10 +39,10 @@ export const affiliateRel = (affiliate: boolean): string | undefined => (affilia
 
 const DEFAULT_LABEL = { external: "구매처 보기", inquiry: "문의하기" } as const;
 
-export function EquipmentCard({ href, name, category, reason, action, affiliate = false, affiliateNotice, image, thumbVariant, className, headingLevel = 3 }: EquipmentCardProps) {
+export function EquipmentCard({ href, name, category, reason, action, affiliate = false, affiliateNotice, image, thumbVariant, className, headingLevel = 3, surface = "dark" }: EquipmentCardProps) {
   const Heading = `h${headingLevel}` as "h2" | "h3";
   return (
-    <article className={cx(styles.card, className)}>
+    <article className={cx(styles.card, className)} data-surface={surface}>
       <Thumb height={180} src={image?.src} alt={image?.alt} variant={thumbVariant} />
       <p className={styles.category}>{category}</p>
       <Heading className={styles.name}>
@@ -52,7 +53,7 @@ export function EquipmentCard({ href, name, category, reason, action, affiliate 
       <p className={styles.reason}>{reason}</p>
       {action ? (
         <div className={styles.action}>
-          <Button href={action.href} rel={affiliateRel(action.type === "external" && affiliate)} variant={action.type === "external" ? "primary" : "outline"} size="S" icon={action.type === "external" ? "arrow-up-right" : undefined}>
+          <Button href={action.href} rel={affiliateRel(action.type === "external" && affiliate)} variant={action.type === "external" ? "primary" : "outline"} surface={surface} size="S" icon={action.type === "external" ? "arrow-up-right" : undefined}>
             {action.label ?? DEFAULT_LABEL[action.type]}
           </Button>
           {affiliate && affiliateNotice ? <p className={styles.notice}>{affiliateNotice}</p> : null}

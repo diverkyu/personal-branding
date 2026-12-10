@@ -1,5 +1,9 @@
 # Phase 1 문서 변경 이력
 
+## 2026-12-10 · 리뉴얼 구현 넷째 단계 · 프리다이빙 탐색과 콘텐츠
+
+- 소개·투어·장비·후기·Travel의 v6 화면을 연결하고 실제 상태·공개 조건을 이어간다. [화면·동작 검증](EDITORIAL-REDESIGN-PLAN.md).
+
 ## 2026-12-10 · 리뉴얼 구현 셋째 단계 · Story·Films
 
 - Story 읽기 폭·표지·목차와 Films 대표 작품·상세의 v6 배치를 적용한다. [화면·동작 검증](EDITORIAL-REDESIGN-PLAN.md).
