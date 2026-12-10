@@ -1,6 +1,11 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { AreaNav } from "@/components/site/AreaNav";
+import { DiveFeature } from "@/components/site/DiveFeature";
+import { FreedivingTabs } from "@/components/site/FreedivingTabs";
+import { Breadcrumb } from "@/components/site/ContentNavigation";
+import { Button } from "@/components/ui/Button";
+import { isEditorialPreview } from "@/config/editorial";
 import { EquipmentCard } from "@/components/site/EquipmentCard";
 import { FilteredList } from "@/components/site/FilteredList";
 import { ReviewCard } from "@/components/site/ReviewCard";
@@ -34,6 +39,7 @@ const TRAVEL_LIMIT = 3;
 
 /** FD 허브 (SCREEN-SPEC §5.5). 영역 이동 칩은 같은 페이지의 구역으로 이동한다. */
 export default async function FreedivingPage() {
+  const editorial = isEditorialPreview(process.env);
   const upcoming = await listUpcomingTours();
   const past = await listPastTours();
   const equipment = (await listEquipment()).slice(0, EQUIPMENT_LIMIT);
@@ -43,10 +49,27 @@ export default async function FreedivingPage() {
   // 공개된 여행 추천이 있을 때만 구역·칩이 보인다 (결정 T-2)
   const travel = (await listTravel()).slice(0, TRAVEL_LIMIT);
   const today = kstDate(new Date());
+  const cover = [...upcoming, ...past].find((tour) => tour.cover?.src)?.cover;
 
   return (
     <>
-      <PageIntro
+      {editorial ? (
+        <Section tone="light" sub className={pages.editorialListing}>
+          <Breadcrumb items={[{ name: "Home", path: "/" }, { name: "Freediving", path: "/freediving" }]} />
+          <FreedivingTabs current="/freediving" />
+          <SectionHeader as="h1" size="h1" surface="light" title="Freediving." description="처음 물에 들어가는 날. 바다를 만나고, 새로운 감각을 발견하는 시간." />
+          <div className={pages.after}>
+            <DiveFeature id="dive-feature-title" reverse cover={cover} label="Dive with KYU" title={<>더 깊이보다,<br />더 가까이.</>} text={<>처음 만나는 물의 감각과 바다의 풍경.<br />그 순간을 함께합니다.</>}>
+              <Button href="/freediving/tours">바다 여행 둘러보기</Button>
+            </DiveFeature>
+          </div>
+          <div className={pages.chips}>
+            <TextLink surface="light" href="/freediving/equipment">바다에 가져가는 장비</TextLink>
+            <TextLink surface="light" href="/freediving/reviews">함께한 사람들의 후기</TextLink>
+            <TextLink surface="light" href="/contact">프리다이빙 강습 문의</TextLink>
+          </div>
+        </Section>
+      ) : <PageIntro
         title="처음 물에 들어가는 날."
         lead={
           <>
@@ -64,7 +87,7 @@ export default async function FreedivingPage() {
             ...(travel.length > 0 ? [{ id: "travel", label: "여행 추천" }] : []),
           ]}
         />
-      </PageIntro>
+      </PageIntro>}
 
       <Section tone="light" id="tours" labelledBy="fd-tours">
         <SectionHeader surface="light" titleId="fd-tours" title="투어" />
@@ -177,6 +200,24 @@ export default async function FreedivingPage() {
           </ul>
         </Section>
       ) : null}
+      {editorial ? <Section tone="light" sub labelledBy="dive-faq">
+        <SectionHeader surface="light" titleId="dive-faq" title="처음이라면, 궁금한 것부터." />
+        <div className={pages.prose}>
+          <details>
+            <summary>처음이라 무엇부터 물어봐야 할지 모르겠어요.</summary>
+            <p>현재 경험과 만나보고 싶은 바다를 편하게 알려주세요.</p>
+          </details>
+          <details>
+            <summary>투어 참가 조건과 비용은 어디에서 확인하나요?</summary>
+            <p>참가 조건, 비용과 포함 사항은 투어별 안내에서 확인할 수 있습니다.</p>
+          </details>
+          <details>
+            <summary>장비가 없어도 문의할 수 있나요?</summary>
+            <p>가지고 있는 장비가 없어도 문의할 수 있습니다. 준비물과 대여 여부는 과정별로 안내합니다.</p>
+          </details>
+          <TextLink surface="light" href="/contact">프리다이빙 문의하기</TextLink>
+        </div>
+      </Section> : null}
     </>
   );
 }

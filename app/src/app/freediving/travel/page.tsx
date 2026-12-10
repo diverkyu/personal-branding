@@ -33,6 +33,7 @@ export default async function TravelPage() {
   const travel = await listTravel();
   const settings = await getSiteSettings();
   const copy = travelCopy(settings);
+  const editorial = isEditorialPreview(process.env);
   const today = kstDate(new Date());
   const items = travel.map((t) => ({
     id: t.slug,
@@ -55,11 +56,12 @@ export default async function TravelPage() {
 
   return (
     <>
-      <Section tone="dark" sub>
-        {isEditorialPreview(process.env)
+      <Section tone={editorial ? "light" : "dark"} sub className={pages.editorialListing}>
+        {editorial
           ? <Breadcrumb items={[{ name: "Home", path: "/" }, { name: "Travel", path: "/freediving/travel" }]} />
           : <FreedivingTabs current="/freediving/travel" />}
         <SectionHeader
+          surface={editorial ? "light" : "dark"}
           as="h1"
           size="h1"
           title={

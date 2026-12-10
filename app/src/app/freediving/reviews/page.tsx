@@ -5,8 +5,10 @@ import { FilteredList } from "@/components/site/FilteredList";
 import { ReviewCard } from "@/components/site/ReviewCard";
 import { reviewCard, tourHref } from "@/components/site/mappers";
 import { PageIntro } from "@/components/layout/PageIntro";
+import { FreedivingTabs } from "@/components/site/FreedivingTabs";
+import { isEditorialPreview } from "@/config/editorial";
 import { Button } from "@/components/ui/Button";
-import { listReviews, reviewTourOptions } from "@/data/reviews";
+import { listFeaturedReviews, listReviews, reviewTourOptions } from "@/data/reviews";
 import { listOpenTours } from "@/data/tours";
 import pages from "../../pages.module.css";
 import { sectionMeta } from "@/lib/seo";
@@ -24,18 +26,20 @@ export default async function ReviewsPage() {
   const tours = await reviewTourOptions();
   const reviews = await listReviews();
   const next = (await listOpenTours())[0];
+  const editorial = isEditorialPreview(process.env);
+  const featured = editorial ? (await listFeaturedReviews(1))[0] : undefined;
   return (
     <>
-      <PageIntro tone="light" title="함께 물에 들어간 사람들의 이야기.">
+      <PageIntro tone="light" title="함께 물에 들어간 사람들의 이야기." className={pages.editorialListing} beforeTitle={editorial ? <FreedivingTabs current="/freediving/reviews" /> : null}>
         <div className={pages.after}>
           <Suspense fallback={null}>
             <FilteredList
               label="투어별 후기"
               param="tour"
               options={tours.map((t) => ({ value: t.slug, label: t.title }))}
-              items={reviews.map((r) => ({ id: r.id, values: r.tourSlug ? [r.tourSlug] : [], node: <ReviewCard {...reviewCard(r, tours)} /> }))}
+              items={reviews.map((r) => ({ id: r.id, values: r.tourSlug ? [r.tourSlug] : [], wide: r.id === featured?.id, node: <ReviewCard {...reviewCard(r, tours)} /> }))}
               surface="light"
-              listClassName={pages.grid3}
+              listClassName={editorial ? pages.grid2 : pages.grid3}
               pagination={{ mode: "more", size: 12 }}
               empty={<p className={pages.emptyLight}>아직 등록된 후기가 없습니다.</p>}
             />

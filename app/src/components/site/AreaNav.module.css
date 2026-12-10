@@ -23,3 +23,20 @@
   color: var(--kyu-navy);
   font-weight: 700;
 }
+
+:global([data-editorial]) :global([data-tone="light"]) .nav {
+  margin-block: 0 26px;
+}
+
+:global([data-editorial]) :global([data-tone="light"]) .nav a {
+  padding-inline: 4px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
+  color: var(--kyu-navy);
+}
+
+:global([data-editorial]) :global([data-tone="light"]) .nav a[aria-current="page"] {
+  background: transparent;
+  border-bottom-color: currentColor;
+}

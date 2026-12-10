@@ -55,6 +55,20 @@
   font-weight: 500;
 }
 
+.intro {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px 40px;
+  margin-bottom: 32px;
+}
+
+.intro .title { margin-bottom: 12px; }
+.intro p { max-width: 720px; color: var(--editorial-muted); }
+.poster { background: var(--kyu-navy); }
+.poster img { object-fit: contain; }
+
 @media (max-width: 1000px) {
   .columns {
     grid-template-columns: minmax(0, 1fr);

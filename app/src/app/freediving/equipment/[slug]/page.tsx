@@ -14,6 +14,7 @@ import { formatDate } from "@/lib/format";
 import pages from "../../../pages.module.css";
 import styles from "../../tours/[slug]/page.module.css";
 import { pageMeta } from "@/lib/seo";
+import { isEditorialPreview } from "@/config/editorial";
 
 interface Props {
   params: Promise<{ slug: string }>;
@@ -43,9 +44,11 @@ export default async function EquipmentDetailPage({ params }: Props) {
     ...(item.checkedAt ? [{ label: "정보 확인일", value: formatDate(item.checkedAt) }] : []),
   ];
 
+  const editorial = isEditorialPreview(process.env);
+  const title = <h1 className={styles.title}>{item.name}</h1>;
   return (
     <>
-    <Section tone="light" sub>
+    <Section tone="light" sub className={pages.editorialListing}>
       <nav aria-label="이동 경로" className={styles.crumbs}>
         <Link href="/freediving">Freediving</Link>
         <span aria-hidden="true"> / </span>
@@ -53,10 +56,11 @@ export default async function EquipmentDetailPage({ params }: Props) {
         <span aria-hidden="true"> / </span>
         <span aria-current="page">{item.name}</span>
       </nav>
+      {editorial ? title : null}
       <div className={styles.media}>
         <EquipmentImages main={{ alt: item.cover?.alt || `${item.name} 대표 이미지`, src: item.cover?.src, variant: item.thumbVariant }} images={item.images ?? []} />
       </div>
-      <h1 className={styles.title}>{item.name}</h1>
+      {editorial ? null : title}
       <InfoRow items={info} />
       <div className={pages.prose} style={{ marginTop: 40 }}>
         <p>{item.reason}</p>
