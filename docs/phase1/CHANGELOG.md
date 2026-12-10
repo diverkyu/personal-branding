@@ -1,5 +1,10 @@
 # Phase 1 문서 변경 이력
 
+## 2026-12-10 · 홈·Freediving 소개의 포스터와 카피 정렬
+
+- 두 남색 섹션에서 글과 포스터가 실제로 차지하는 폭을 기준으로 묶음을 중앙 정렬한다. 가로 배치 사이 간격은 24~52px, 600px 이하에서는 한 열·18px이다.
+- Chrome에서 320~1920px의 16개 폭을 두 화면 모두 확인했다. 캡처 폭에서 홈(1431px) 간격은 480→52px, 소개(1375px)는 156→50px이다. 비교 이미지의 왼쪽은 수정 전, 오른쪽은 수정 후다. [휴대폰](../operations/assets/2026-12-10-editorial-navigation-layout/dive-spacing-390.jpg) · [태블릿](../operations/assets/2026-12-10-editorial-navigation-layout/dive-spacing-768.jpg) · [PC](../operations/assets/2026-12-10-editorial-navigation-layout/dive-spacing-1440.jpg).
+
 ## 2026-12-10 · 리뉴얼 시안의 여행 메뉴와 하위 메뉴 선택 표시
 
 - 여행 추천을 Films 다음의 독립 메뉴 Travel로 올렸다. PC와 모바일 메뉴, 현재 페이지 표시, 여행 화면의 경로를 함께 맞췄다.
