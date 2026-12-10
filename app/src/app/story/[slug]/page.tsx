@@ -6,11 +6,14 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { JsonLd } from "@/components/site/JsonLd";
 import { resolveSiteUrl } from "@/config/env";
+import { isEditorialPreview } from "@/config/editorial";
 import { articleLd, breadcrumbLd } from "@/lib/structured";
 import { Section } from "@/components/ui/Section";
 import { TextLink } from "@/components/ui/TextLink";
 import { storyHref } from "@/components/site/mappers";
 import { ContentBody } from "@/content/ContentBody";
+import { articleOutline } from "@/content/outline";
+import { Thumb } from "@/components/ui/Thumb";
 import { getStory, getStoryNeighbors, listStories } from "@/data/stories";
 import { formatDate } from "@/lib/format";
 import pages from "../../pages.module.css";
@@ -49,52 +52,66 @@ export default async function StoryDetailPage({ params }: Props) {
   const copy = navigationCopy(await getSiteSettings());
   const crumbs = [{ name: "Home", path: "/" }, { name: "Story", path: "/story" }, ...(collection ? [{ name: collection.title, path: collection.href }] : []), { name: story.title, path: `/story/${story.slug}` }];
   const origin = resolveSiteUrl(process.env).url.origin;
+  const editorial = isEditorialPreview(process.env);
+  const media = new Map(story.media.map((item) => [item.id, item]));
+  const first = story.doc.content[0];
+  const coverRepeated = editorial && story.cover && first?.type === "image" && media.get(first.attrs.mediaId)?.url === story.cover.src;
+  const doc = coverRepeated ? { ...story.doc, content: story.doc.content.slice(1) } : story.doc;
+  const outline = editorial ? articleOutline(doc) : [];
+  const headingIds = new Map(outline.map((entry) => [entry.index, entry.id]));
 
   return (
-    <Section tone="light" sub>
+    <Section tone="light" sub className={styles.article}>
       <JsonLd data={articleLd(origin, story)} />
       <JsonLd data={breadcrumbLd(origin, crumbs)} />
       <Breadcrumb items={crumbs} />
-      <div className={styles.meta} style={{ marginTop: 32 }}>
-        <time dateTime={story.publishedAt}>{formatDate(story.publishedAt)}</time>
-        <ul className={styles.tags} aria-label="태그">
-          {story.tags.map((t) => (
-            <li key={t}>
-              <Link href={`/story?tag=${encodeURIComponent(t)}`}>#{t}</Link>
-            </li>
-          ))}
-        </ul>
-      </div>
-      <h1 className={styles.title}>{story.title}</h1>
-      <AuthorByline />
-      <div className={pages.prose}>
-        <ContentBody doc={story.doc} media={new Map(story.media.map((m) => [m.id, m]))} />
-      </div>
-      {story.questions.length > 0 ? (
-        <details className={styles.questions}>
-          <summary>이 글이 답하는 질문</summary>
-          <ul>
-            {story.questions.map((q) => (
-              <li key={q}>{q}</li>
+      <div className={styles.heading}>
+        {editorial ? <h1 className={styles.title}>{story.title}</h1> : null}
+        {editorial && story.summary ? <p className={styles.deck}>{story.summary}</p> : null}
+        <div className={styles.meta}>
+          <time dateTime={story.publishedAt}>{formatDate(story.publishedAt)}</time>
+          {story.tags.length > 0 ? <ul className={styles.tags} aria-label="태그">
+            {story.tags.map((t) => (
+              <li key={t}>
+                <Link href={`/story?tag=${encodeURIComponent(t)}`}>#{t}</Link>
+              </li>
             ))}
-          </ul>
-        </details>
-      ) : null}
-      {collection ? <SeriesNavigation collection={collection} current={story.slug} copy={copy} /> : <nav className={styles.nav} aria-label="이전·다음 글">
-        {older ? (
-          <TextLink href={storyHref(older)} surface="light" icon={null}>
-            이전 글 · {older.title}
-          </TextLink>
-        ) : (
-          <span />
-        )}
-        {newer ? (
-          <TextLink href={storyHref(newer)} surface="light" icon={null}>
-            다음 글 · {newer.title}
-          </TextLink>
+          </ul> : null}
+        </div>
+        {editorial ? null : <h1 className={styles.title}>{story.title}</h1>}
+        <AuthorByline />
+      </div>
+      {editorial && story.cover ? <div className={styles.cover}>
+        <Thumb height="clamp(210px, 42vw, 540px)" src={story.cover.src} alt={story.cover.alt} />
+      </div> : null}
+      <div className={styles.reading} data-outline={outline.length > 0 || undefined}>
+        {outline.length > 0 ? <nav className={styles.outline} aria-label="본문 목차">
+          <p>본문 목차</p>
+          <ol>
+            {outline.map((entry) => <li key={entry.id} data-level={entry.level}><a href={`#${entry.id}`}>{entry.title}</a></li>)}
+          </ol>
+        </nav> : null}
+        <div className={pages.prose}>
+          <ContentBody doc={doc} media={media} headingIds={headingIds} />
+        </div>
+      </div>
+      <div className={styles.followup}>
+        {story.questions.length > 0 ? (
+          <details className={styles.questions}>
+            <summary>이 글이 답하는 질문</summary>
+            <ul>
+              {story.questions.map((q) => <li key={q}>{q}</li>)}
+            </ul>
+          </details>
         ) : null}
-      </nav>}
-      <RelatedContent section="story" items={related} copy={copy} />
+        {collection ? <SeriesNavigation collection={collection} current={story.slug} copy={copy} /> : (
+          <nav className={styles.nav} aria-label="이전·다음 글">
+            {older ? <TextLink href={storyHref(older)} surface="light" icon={null}>이전 글 · {older.title}</TextLink> : <span />}
+            {newer ? <TextLink href={storyHref(newer)} surface="light" icon={null}>다음 글 · {newer.title}</TextLink> : null}
+          </nav>
+        )}
+        <RelatedContent section="story" items={related} copy={copy} />
+      </div>
     </Section>
   );
 }

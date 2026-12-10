@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import { FilmDetailView } from "@/components/site/FilmDetailView";
 import { JsonLd } from "@/components/site/JsonLd";
 import { resolveSiteUrl } from "@/config/env";
+import { isEditorialPreview } from "@/config/editorial";
 import { filmsCopy } from "@/config/films";
 import { contactConfig } from "@/config/site";
 import { getFilm, getFilmNeighbors, listFilms } from "@/data/films";
@@ -48,7 +49,7 @@ export default async function FilmDetailPage({ params }: Props) {
     <>
       <JsonLd data={videoLd(origin, film)} />
       <JsonLd data={breadcrumbLd(origin, [{ name: "Home", path: "/" }, { name: "Films", path: "/films" }, ...(collection ? [{ name: collection.title, path: collection.href }] : []), { name: film.title, path: `/films/${film.slug}` }])} />
-      <FilmDetailView collection={collection} related={related} navigation={navigationCopy(settings)} film={film} newer={newer} older={older} email={settings["contact.email"] ?? contactConfig.email} copy={filmsCopy(settings)} />
+      <FilmDetailView collection={collection} related={related} navigation={navigationCopy(settings)} film={film} newer={newer} older={older} email={settings["contact.email"] ?? contactConfig.email} copy={filmsCopy(settings)} editorial={isEditorialPreview(process.env)} />
     </>
   );
 }

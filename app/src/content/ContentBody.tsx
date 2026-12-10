@@ -52,7 +52,7 @@ function Items({ items, media }: { items: ListItem[]; media: Map<string, BodyMed
   );
 }
 
-function Blocks({ blocks, media }: { blocks: BlockNode[]; media: Map<string, BodyMedia> }) {
+function Blocks({ blocks, media, headingIds }: { blocks: BlockNode[]; media: Map<string, BodyMedia>; headingIds?: ReadonlyMap<number, string> }) {
   return (
     <>
       {blocks.map((b, i) => {
@@ -65,11 +65,11 @@ function Blocks({ blocks, media }: { blocks: BlockNode[]; media: Map<string, Bod
             );
           case "heading":
             return b.attrs.level === 2 ? (
-              <h2 key={i}>
+              <h2 key={i} id={headingIds?.get(i)}>
                 <Inline nodes={b.content} />
               </h2>
             ) : (
-              <h3 key={i}>
+              <h3 key={i} id={headingIds?.get(i)}>
                 <Inline nodes={b.content} />
               </h3>
             );
@@ -147,10 +147,10 @@ function Blocks({ blocks, media }: { blocks: BlockNode[]; media: Map<string, Bod
   );
 }
 
-export function ContentBody({ doc, media }: { doc: BodyDoc; media: Map<string, BodyMedia> }) {
+export function ContentBody({ doc, media, headingIds }: { doc: BodyDoc; media: Map<string, BodyMedia>; headingIds?: ReadonlyMap<number, string> }) {
   return (
     <div className={styles.body}>
-      <Blocks blocks={doc.content} media={media} />
+      <Blocks blocks={doc.content} media={media} headingIds={headingIds} />
     </div>
   );
 }

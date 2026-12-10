@@ -1,5 +1,6 @@
 import { connection } from "next/server";
-import { CollectionLinks } from "@/components/site/ContentNavigation";
+import { Breadcrumb, CollectionLinks } from "@/components/site/ContentNavigation";
+import { isEditorialPreview } from "@/config/editorial";
 import { collectionsFor } from "@/content/relationships";
 import type { Metadata } from "next";
 import { Suspense } from "react";
@@ -41,7 +42,9 @@ export default async function FilmsPage() {
   const featured = featuredOf(films);
   const others = films.filter((f) => f !== featured);
   const settings = await getSiteSettings();
+  const editorial = isEditorialPreview(process.env);
   const copy = filmsCopy(settings);
+  const surface = editorial ? "light" : "dark";
   const email = settings["contact.email"] ?? contactConfig.email;
   const items: FilteredItem[] = others.map((f) => ({
     id: f.slug,
@@ -52,8 +55,10 @@ export default async function FilmsPage() {
 
   return (
     <>
-      <Section tone="dark" sub>
+      <Section tone={surface} sub className={pages.editorialListing}>
+        {editorial ? <Breadcrumb items={[{ name: "Home", path: "/" }, { name: "Films", path: "/films" }]} /> : null}
         <SectionHeader
+          surface={surface}
           as="h1"
           size="h1"
           title={
@@ -84,14 +89,14 @@ export default async function FilmsPage() {
                     제작 노트 보기
                   </Button>
                 ) : null}
-                <Button href={`/films/${featured.slug}`} variant={hasNotes ? "outline" : "primary"} size="M">
+                <Button href={`/films/${featured.slug}`} surface={surface} variant={hasNotes ? "outline" : "primary"} size="M">
                   작품 상세
                 </Button>
               </div>
             </div>
           </div>
         ) : (
-          <p className={pages.empty}>{filmsConfig.empty}</p>
+          <p className={editorial ? pages.emptyLight : pages.empty}>{filmsConfig.empty}</p>
         )}
       </Section>
 

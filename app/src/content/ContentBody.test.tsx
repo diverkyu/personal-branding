@@ -2,6 +2,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { sanitizeBody } from "./body";
 import { ContentBody, type BodyMedia } from "./ContentBody";
+import { articleOutline } from "./outline";
 
 const UUID = "123e4567-e89b-42d3-a456-426614174000";
 const MEDIA: BodyMedia = { id: UUID, url: "https://files.example/media/a.webp", alt: "수면 아래", width: 800, height: 600 };
@@ -17,6 +18,21 @@ const p = (...c: unknown[]) => ({ type: "paragraph", content: c });
 const t = (text: string, marks?: unknown[]) => ({ type: "text", text, ...(marks ? { marks } : {}) });
 
 describe("본문 렌더링", () => {
+  it("같은 이름의 두 소제목을 각각 목차에서 가리킬 수 있다", () => {
+    const input = sanitizeBody(doc(
+      { type: "heading", attrs: { level: 2 }, content: [t("준비")] },
+      p(t("서로 다른 두 구역")),
+      { type: "heading", attrs: { level: 3 }, content: [t("준비")] },
+    ));
+    if (!input.ok) throw new Error(input.error);
+    const outline = articleOutline(input.doc);
+    const headingIds = new Map(outline.map((entry) => [entry.index, entry.id]));
+    const markup = renderToStaticMarkup(<ContentBody doc={input.doc} media={new Map()} headingIds={headingIds} />);
+    expect(outline.map((entry) => entry.title)).toEqual(["준비", "준비"]);
+    expect(new Set(outline.map((entry) => entry.id)).size).toBe(2);
+    expect(markup).toContain(`<h2 id="${outline[0]?.id}">`);
+    expect(markup).toContain(`<h3 id="${outline[1]?.id}">`);
+  });
   it("글자는 항상 이스케이프된다 (HTML 이 실행되지 않는다)", () => {
     const out = html(doc(p(t('<script>alert(1)</script> & "따옴표"'))));
     expect(out).toContain("&lt;script&gt;alert(1)&lt;/script&gt;");

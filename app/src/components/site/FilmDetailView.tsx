@@ -17,18 +17,17 @@ import styles from "./FilmDetailView.module.css";
  * 작품 상세 본체 (SCREEN-SPEC §5.15). 공개 `/films/[slug]` 와 어드민 미리보기가 함께 쓴다.
  * 순서는 고정: 경로 → 영상 → AI 제작 표기 → 제목·정보 → 영상 소개와 제작 노트 → 이전·다음 → 특강 소식 띠.
  */
-export function FilmDetailView({ film, newer, older, email, copy = filmsCopy(), collection, related = [], navigation = navigationDefaults }: { film: FilmDetail; newer: FilmItem | null; older: FilmItem | null; email: string; copy?: FilmsCopy; collection?: ContentCollection; related?: NavigationItem[]; navigation?: NavigationCopy }) {
+export function FilmDetailView({ film, newer, older, email, copy = filmsCopy(), collection, related = [], navigation = navigationDefaults, editorial = false }: { film: FilmDetail; newer: FilmItem | null; older: FilmItem | null; email: string; copy?: FilmsCopy; collection?: ContentCollection; related?: NavigationItem[]; navigation?: NavigationCopy; editorial?: boolean }) {
   const meta = [formatDate(film.publishedAt), film.duration, film.hasCaptions ? "자막 있음" : ""].filter(Boolean).join(" · ");
   const hasIntro = film.doc !== null;
   const hasNotes = NOTE_KEYS.some((k) => film.notes[k] !== "");
+  const player = <FilmPlayer videoUrl={film.videoUrl} title={film.title} poster={film.poster} badge={film.cutLabel || undefined} />;
+  const badge = <p className={styles.notice}>AI 제작 · {copy.aiNotice}</p>;
   return (
     <>
-      <Section tone="dark" sub>
+      <Section tone={editorial ? "light" : "dark"} sub className={styles.hero}>
         <Breadcrumb items={[{ name: "Home", path: "/" }, { name: "Films", path: "/films" }, ...(collection ? [{ name: collection.title, path: collection.href }] : []), { name: film.title, path: `/films/${film.slug}` }]} />
-        <FilmPlayer videoUrl={film.videoUrl} title={film.title} poster={film.poster} badge={film.cutLabel || undefined} />
-        <p className={styles.notice}>
-          AI 제작 · {copy.aiNotice}
-        </p>
+        {editorial ? null : <>{player}{badge}</>}
         <p className={styles.meta}>{meta}</p>
         <div className={styles.head}>
           <h1 className={styles.title}>{film.title}</h1>
@@ -43,6 +42,7 @@ export function FilmDetailView({ film, newer, older, email, copy = filmsCopy(), 
           ) : null}
         </div>
         <AuthorByline role="제작" />
+        {editorial ? <div className={styles.playback}>{player}{badge}</div> : null}
       </Section>
 
       {hasIntro || hasNotes ? (
