@@ -30,7 +30,7 @@
 .divep-ocean-copy>p:not(.eyebrow){font-size:16px;line-height:1.8}
 .divep-ocean-copy>.button{margin-top:18px}
 .divep-ocean-copy .divep-signature{display:none}
-.divep-resource-links{display:grid;grid-template-columns:repeat(3,1fr);gap:30px;padding-block:32px 46px}
+.divep-resource-links{display:grid;grid-template-columns:repeat(2,1fr);gap:30px;padding-block:32px 46px}
 .divep-resource-links a{border-bottom:1px solid var(--line);padding-block:12px 22px}
 .divep-resource-links strong{font-size:22px;font-weight:500;display:block;margin-bottom:9px}
 .divep-resource-links span{font-size:16px;line-height:1.7;color:var(--muted)}

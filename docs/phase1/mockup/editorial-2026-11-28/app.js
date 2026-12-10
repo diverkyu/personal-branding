@@ -38,7 +38,7 @@ function route(){
  else if(page==='freediving'){extendedPage.innerHTML=window.KyuDivePages.freediving;title='Freediving — KYU';}
  else if(page==='equipment'){extendedPage.innerHTML=window.KyuResourcePages.renderEquipment(id,params);window.KyuResourcePages.init(extendedPage);nav='freediving';title='Equipment — KYU';}
  else if(page==='reviews'){extendedPage.innerHTML=window.KyuResourcePages.renderReviews(params);nav='freediving';title='Reviews — KYU';}
- else if(page==='travel'){extendedPage.innerHTML=window.KyuResourcePages.renderTravel();nav='freediving';title='Travel — KYU';}
+ else if(page==='travel'){extendedPage.innerHTML=window.KyuResourcePages.renderTravel();title='Travel — KYU';}
  else if(page==='tours'){extendedPage.innerHTML=window.KyuDivePages.tours;nav='freediving';title='Tours — KYU';}
  else if(page==='tour'&&id==='coron'){extendedPage.innerHTML=window.KyuDivePages.coron;nav='freediving';title='2026 코론 프리다이빙 투어 — KYU';}
  else if(page==='films'){extendedPage.innerHTML=window.KyuFilmPages.renderList();window.KyuFilmPages.init(extendedPage);title='만들고 싶은 이야기 · Films — KYU';}

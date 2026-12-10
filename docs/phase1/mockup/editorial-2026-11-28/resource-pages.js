@@ -15,11 +15,12 @@
   }
   function navigation(active) {
     return `<nav class="resource-nav" aria-label="Freediving 하위 메뉴">${[
-      ['freediving', '소개'], ['tours', '투어'], ['equipment', '장비'], ['reviews', '수강 후기'], ['travel', '여행 추천'],
+      ['freediving', '소개'], ['tours', '투어'], ['equipment', '장비'], ['reviews', '수강 후기'],
     ].map(([id, label]) => `<a href="#${id}"${id === active ? ' aria-current="page"' : ''}>${label}</a>`).join('')}</nav>`;
   }
   function heading(label, title, description, active) {
-    return `<section class="wrap resource-heading"><nav class="breadcrumb" aria-label="현재 위치"><a href="#home">Home</a><span>/</span><a href="#freediving">Freediving</a><span>/</span><span>${label}</span></nav>${navigation(active)}<div class="resource-title"><div><p class="eyebrow">${label}</p><h1>${title}</h1></div><p>${description}</p></div></section>`;
+    const parent = active ? '<a href="#freediving">Freediving</a><span>/</span>' : '';
+    return `<section class="wrap resource-heading"><nav class="breadcrumb" aria-label="현재 위치"><a href="#home">Home</a><span>/</span>${parent}<span>${label}</span></nav>${active ? navigation(active) : ''}<div class="resource-title"><div><p class="eyebrow">${label}</p><h1>${title}</h1></div><p>${description}</p></div></section>`;
   }
   function states(route, empty) {
     return `<aside class="wrap preview-controls" aria-label="시안 상태 선택"><span>시안 확인 · 실제 콘텐츠가 아닌 배치 예시입니다.</span><div><a href="#${route}"${!empty ? ' aria-current="page"' : ''}>콘텐츠가 있을 때</a><a href="#${route}?state=empty"${empty ? ' aria-current="page"' : ''}>비어 있을 때</a></div></aside>`;
@@ -47,7 +48,7 @@
       : `<section class="wrap resource-list" aria-label="수강 후기 배치 예시"><div class="review-feature"><p class="eyebrow">대표 후기 · 배치 예시</p><blockquote>이곳에는 수강생이 남긴 후기 원문이 들어갑니다.</blockquote><p>실제 경험이나 평가를 대신 작성한 문장이 아닙니다. 긴 후기와 짧은 후기가 어떻게 보이는지 확인하기 위한 시안입니다.</p><span class="review-byline">작성자 표기 · 작성일 · 연결된 수업 또는 투어</span></div><div class="review-grid">${['짧은 후기', '긴 후기'].map((label, i) => `<figure><span class="eyebrow">${label} · 배치 예시</span><blockquote>${i ? '원문이 길어져도 읽기 편한 줄 길이와 행간을 유지합니다. 수강생이 남긴 이야기는 임의로 요약하거나 과장하지 않고, 공개에 동의한 원문 그대로 보여줍니다.' : '공개 동의를 받은 후기 원문이 표시되는 자리입니다.'}</blockquote><figcaption>샘플 작성자 ${i ? 'B' : 'A'} · 시안 데이터</figcaption></figure>`).join('')}</div><div class="resource-invitation"><h2>나의 첫 바다가 궁금하다면.</h2><p>경험과 궁금한 점을 편하게 들려주세요.</p><a class="button button-ink" href="#contact?type=freediving">강습 문의하기</a></div></section>`}`;
   }
   function renderTravel() {
-    return `${heading('Travel', '바다를 만나러 가는 길.', '여행에 필요한 정보와 직접 다녀온 장소의 기록.', 'travel')}${empty('여행 추천을 준비하고 있어요.', '확인한 정보를 담은 글이 공개되면 이곳에 모입니다. 지금은 Story에서 바다 여행의 기록을 읽어보세요.')}<div class="wrap resource-bottom-link"><a class="text-link" href="#story">Story 여행 기록 보기</a></div>`;
+    return `${heading('Travel', '바다를 만나러 가는 길.', '여행에 필요한 정보와 직접 다녀온 장소의 기록.')}${empty('여행 추천을 준비하고 있어요.', '확인한 정보를 담은 글이 공개되면 이곳에 모입니다. 지금은 Story에서 바다 여행의 기록을 읽어보세요.')}<div class="wrap resource-bottom-link"><a class="text-link" href="#story">Story 여행 기록 보기</a></div>`;
   }
   function init(root) {
     root.querySelectorAll('[data-equipment-filter]').forEach(button => button.addEventListener('click', () => {
