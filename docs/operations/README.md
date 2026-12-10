@@ -41,6 +41,7 @@
 
 | 날짜 | 기록 |
 | --- | --- |
+| 2026-12-10 | [리뉴얼 시안 여백·메뉴·About 사진 보완](2026-12-10-editorial-navigation-layout.md) |
 | 2026-12-10 | [2026-12-10 검색엔진 제출 및 파비콘 보완](2026-12-10-search-submissions.md) |
 | 2026-12-10 | [리뉴얼 시안 콘텐츠 바깥 실선 제거](2026-12-10-editorial-outline-fix.md) |
 | 2026-12-09 | [SEO 연결 구조 개편 · 2026-12-09](2026-12-09-seo-navigation-renewal.md) |
