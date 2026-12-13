@@ -2,7 +2,7 @@
 
 **규강이 이번에 쓸 글, 보완할 글, 서로 연결할 글을 근거와 함께 최대 5개까지 고른다.** 실제로 도움이 됐는지 발행 후 확인하고 다음 기획에 반영한다. 데이터가 부족하면 추천이 0개여도 된다.
 
-[진행 현황과 다음 작업](TRACKING.md) · [운영 현황 조사](P0-01-BASELINE.md) · [제품 기획서](PRODUCT.md) · [개발 설계서](DESIGN.md) · [데이터 출처 검토표](SOURCES.md) · [결정 기록](DECISIONS.md)
+[진행 현황과 다음 작업](TRACKING.md) · [운영 현황 조사](P0-01-BASELINE.md) · [제품 기획서](PRODUCT.md) · [개발 설계서](DESIGN.md) · [데이터 출처 검토표](SOURCES.md) · [화면 흐름과 시안](P0-03-FLOW.md) · [결정 기록](DECISIONS.md)
 
 ## 어디서 이어갈까
 

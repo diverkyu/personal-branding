@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>SEO 콘텐츠 전략 시안 — KYU 어드민</title>
+<link rel="stylesheet" href="strategy.css">
+<script src="strategy.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">본문으로 건너뛰기</a>
+<div class="shell">
+  <aside class="sidebar" aria-label="관리자 메뉴 배치">
+    <p class="brand"><b>KYU</b> <small>어드민</small></p>
+    <div class="side-groups">
+      <div><p>홈</p><span>대시보드</span></div>
+      <div><p>콘텐츠</p><span>전체 콘텐츠</span><span>발행 일정</span><span>태그·카테고리</span></div>
+      <div><p>검색</p><span>SEO 현황</span><strong aria-current="page">SEO 콘텐츠 전략</strong></div>
+      <div><p>운영</p><span>수강 후기</span></div>
+      <div><p>자산</p><span>미디어</span></div>
+    </div>
+  </aside>
+
+  <main id="main">
+    <header class="page-head">
+      <div>
+        <p class="breadcrumb">검색 <span aria-hidden="true">/</span> SEO 콘텐츠 전략</p>
+        <h1>SEO 콘텐츠 전략</h1>
+        <p class="subtitle">어떤 글을 쓰고, 어떤 글을 보완할지 검토합니다.</p>
+      </div>
+      <span class="preview-tag">검토용 시안</span>
+    </header>
+
+    <div class="scenarios">
+      <label for="scenario">시안 상태</label>
+      <select id="scenario">
+        <option value="normal">기본 예시</option>
+        <option value="sparse">검색 데이터 부족</option>
+        <option value="empty">추천 0건 · 조건에 맞는 항목 없음</option>
+        <option value="error">최근 동기화 실패</option>
+      </select>
+      <button type="button" class="plain" id="reset">초기화</button>
+    </div>
+
+    <nav class="tabs" aria-label="콘텐츠 전략 화면">
+      <button type="button" data-view="recommendations" aria-current="page">추천 <span id="recommend-count">1</span></button>
+      <button type="button" data-view="review">확인·보류 <span id="review-count">1</span></button>
+      <button type="button" data-view="plans">콘텐츠 기획 <span id="plan-count">0</span></button>
+    </nav>
+
+    <p id="notice" class="notice" role="status" aria-live="polite"></p>
+
+    <section id="recommendations" aria-labelledby="recommendations-title">
+      <div class="section-head">
+        <div><h2 id="recommendations-title" tabindex="-1">검토할 추천</h2><p id="recommend-summary">검토할 추천 1건</p></div>
+        <div class="filter"><label for="field">분야</label>
+          <select id="field">
+            <option value="all">전체</option><option value="freediving">프리다이빙</option><option value="ai">AI 영상</option>
+          </select>
+        </div>
+      </div>
+      <div id="recommend-body"></div>
+    </section>
+
+    <section id="review" aria-labelledby="review-title" hidden>
+      <div class="section-head">
+        <div><h2 id="review-title" tabindex="-1">확인·보류</h2><p>근거를 더 확인할 주제와 다시 볼 일을 모아둡니다.</p></div>
+      </div>
+      <div id="review-body" class="stack"></div>
+    </section>
+
+    <section id="plans" aria-labelledby="plans-title" hidden>
+      <div class="section-head">
+        <div><h2 id="plans-title" tabindex="-1">콘텐츠 기획</h2><p id="plan-summary">등록한 기획이 없습니다.</p></div>
+      </div>
+      <div id="plans-body" class="stack"></div>
+    </section>
+  </main>
+</div>
+
+<template id="bohol-card">
+  <div class="recommend-grid">
+    <article class="card main-card" aria-labelledby="bohol-title">
+      <div class="tags"><span class="tag action-tag">기존 글 보완</span><span class="tag">프리다이빙</span></div>
+      <h3 id="bohol-title">보홀 교통편에 이동수단 비교 추가</h3>
+      <p class="lead">팡라오에 처음 가는 독자가 그랩과 툭툭 중 자기 일정에 맞는 이동수단을 고를 수 있게 합니다.</p>
+      <dl class="details">
+        <div><dt>대상 글</dt><dd><a href="https://www.diverkyu.com/story/bohol-travel-tips-transport" target="_blank" rel="noopener noreferrer">보홀 여행팁 ― 교통편 ↗</a></dd></div>
+        <div><dt>보완할 내용</dt><dd>짐이 많을 때, 호출이 어려울 때, 요금 확인이 필요할 때를 기준으로 비교합니다.</dd></div>
+        <div><dt>준비할 자료</dt><dd>직접 이용한 경험과 이동 조건을 다시 확인한 날짜</dd></div>
+      </dl>
+      <div class="actions">
+        <button class="primary" type="button" data-adopt="bohol">채택하고 기획에 등록</button>
+        <button class="button" type="button" data-hold="bohol">보류</button>
+      </div>
+      <p class="note">기획을 만들고 기존 글을 연결합니다.</p>
+    </article>
+    <aside class="card evidence" aria-labelledby="evidence-title">
+      <h3 id="evidence-title">추천 근거</h3>
+      <div class="evidence-row"><b>공개 글에서 확인</b><p>기존 교통편에 그랩과 툭툭 안내가 있어 같은 글에서 비교를 보완할 수 있습니다.</p></div>
+      <div class="evidence-row"><b>Google 검색 관측</b><p>교통편 글에 연결된 검색어는 미확인입니다.</p><a href="https://www.diverkyu.com/admin/seo/performance" target="_blank" rel="noopener noreferrer">검색 성과 확인 ↗</a></div>
+      <div class="evidence-row"><b>시장 검색량</b><p>미확인</p></div>
+    </aside>
+  </div>
+</template>
+
+<template id="empty-state">
+  <div class="card empty">
+    <p class="empty-count"><strong>0</strong>건</p>
+    <h3 class="empty-title"></h3>
+    <p class="empty-description"></p>
+    <div class="actions"></div>
+  </div>
+</template>
+
+<template id="review-card">
+  <article class="card review-card">
+    <div class="tags"><span class="tag review-status"></span><span class="tag review-field"></span></div>
+    <h3 class="review-title"></h3>
+    <p class="review-description"></p>
+    <dl class="details review-details"></dl>
+    <div class="actions review-actions"></div>
+  </article>
+</template>
+
+<template id="plan-card">
+  <article class="card plan-card">
+    <div class="tags"><span class="tag action-tag">기획 등록</span><span class="tag plan-field"></span></div>
+    <h3 class="plan-title" tabindex="-1"></h3>
+    <dl class="details plan-details"></dl>
+    <div class="brief-note">
+      <h4>브리프</h4>
+      <ul class="brief-items"></ul>
+    </div>
+    <div class="actions">
+      <button type="button" class="button editor-button">편집 단계 확인</button>
+    </div>
+    <p class="note editor-note" hidden></p>
+  </article>
+</template>
+
+<dialog id="hold-dialog" aria-labelledby="hold-title">
+  <form id="hold-form">
+    <h2 id="hold-title">보류하기</h2>
+    <p id="hold-topic"></p>
+    <label for="hold-reason">보류 이유</label>
+    <select id="hold-reason" required>
+      <option value="">이유 선택</option>
+      <option>정보를 다시 확인해야 함</option>
+      <option>직접 보여줄 자료가 필요함</option>
+      <option>기존 글과 겹치는지 확인해야 함</option>
+      <option>지금은 작업 시간이 부족함</option>
+    </select>
+    <label for="hold-date">다시 볼 날짜 <span class="note">(선택)</span></label>
+    <input id="hold-date" type="date">
+    <div class="actions">
+      <button type="submit" class="primary">보류 저장</button>
+      <button type="button" class="button" id="cancel-hold">취소</button>
+    </div>
+  </form>
+</dialog>
+</body>
+</html>
