@@ -19,6 +19,7 @@ import {
   type ContentState,
 } from "../../contentActions";
 import styles from "../../admin.module.css";
+import { PUBLISH_SUMMARY_MAX } from "@/content/publish";
 import { CONTENT_TYPES } from "@/content/types";
 import { EquipmentFieldsSection, type EquipmentFieldsValues } from "./EquipmentFieldsSection";
 import { TourFieldsSection, type GalleryEntry, type TourFieldsValues } from "./TourFieldsSection";
@@ -139,7 +140,8 @@ export function EditForm({ initial, media }: { initial: EditInitial; media: Pick
     checkedAt: v?.f_checkedAt ?? tvf.checkedAt,
   };
   const typeDef = CONTENT_TYPES[initial.type];
-  const summaryLabel = typeDef?.summaryLabel ? `${typeDef.summaryLabel} (${typeDef.summaryMax}자 이하)` : "요약 (160자 이하)";
+  const summaryMax = Math.min(typeDef?.summaryMax ?? PUBLISH_SUMMARY_MAX, PUBLISH_SUMMARY_MAX);
+  const summaryLabel = `${typeDef?.summaryLabel ?? "요약"} (${summaryMax}자 이하)`;
   const tf = initial.tourFields;
   const tourValues: TourFieldsValues | undefined = tf && {
     startDate: v?.f_startDate ?? tf.startDate,
@@ -176,7 +178,7 @@ export function EditForm({ initial, media }: { initial: EditInitial; media: Pick
         label={summaryLabel}
         rows={2}
         defaultValue={pick("summary")}
-        hint={typeDef?.summaryRequired ? "카드에 보이는 한 줄입니다. 발행하려면 필요합니다." : "발행 전 점검에서 160자를 넘으면 막힙니다. 비우면 본문 앞부분을 씁니다."}
+        hint={typeDef?.summaryRequired ? "카드에 보이는 한 줄입니다. 발행하려면 필요합니다." : `발행 전 점검에서 ${summaryMax}자를 넘으면 막힙니다. 비우면 본문 앞부분을 씁니다.`}
         surface="light"
       />
       {equipmentValues ? <EquipmentFieldsSection values={equipmentValues} images={initial.equipmentImages ?? []} media={media} categories={initial.categories ?? []} keySuffix={k} /> : null}
