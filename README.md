@@ -1,5 +1,7 @@
 # personal-branding
 
+**[SEO 콘텐츠 전략 프로젝트](docs/phase1/seo-content-strategy/README.md)** · [진행 현황과 다음 작업](docs/phase1/seo-content-strategy/TRACKING.md) · [제품 기획](docs/phase1/seo-content-strategy/PRODUCT.md) · [개발 설계](docs/phase1/seo-content-strategy/DESIGN.md)
+
 ## 최신 운영 요약 (2026-12-10)
 
 - Story/Films의 서버 렌더링 목록·페이지 이동·시리즈 모아보기·관련 콘텐츠·본문 링크 정책을 반영했습니다.

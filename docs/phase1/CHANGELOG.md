@@ -1,5 +1,10 @@
 # Phase 1 문서 변경 이력
 
+## 0.84.0 · 2026-12-13 · SEO 콘텐츠 전략 프로젝트 기획
+
+- [프로젝트 홈](seo-content-strategy/README.md)에 제품 요구 S1~S6, 개발 설계, 출처 검토, 단계별 검증과 결정 기록을 연결했다. [진행표](seo-content-strategy/TRACKING.md)에서 다음 작업을 관리한다.
+- PRD·CONCEPT와 SEO Intelligence 2차 범위를 맞추고 기존 메뉴안과 대안을 구분했다. 기획 문서만 추가·개정했으며 앱 구현과 운영 변경은 포함하지 않는다.
+
 ## 0.83.7 · 2026-12-13 · Travel 어드민 안내
 
 - 콘텐츠 목록과 편집 화면에 Travel의 공개 조건과 임시저장 미리보기를 안내한다. Travel·영상의 요약 라벨에 공통 발행 한도 160자를 표시한다. [이슈 #122](https://github.com/diverkyu/personal-branding/issues/122)
