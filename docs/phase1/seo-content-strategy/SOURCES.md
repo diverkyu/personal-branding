@@ -2,13 +2,13 @@
 
 [프로젝트 홈](README.md) · [개발 설계](DESIGN.md) · [진행표 P0](TRACKING.md)
 
-2026-12-13 KST 기준 문서 사전 검토. 아래는 도입 검토 순서다. 이 프로젝트에서 계정 권한, 현재 표본, 비용, 호출 한도, 저장·재사용 허용 여부를 실계정으로 검증하지 않았다. **문서에 기능이 있어도 우리 용도에 허용되고 사용할 수 있는지는 별도로 판정한다.**
+2026-12-13 KST 기준. [P0-01 운영 현황](P0-01-BASELINE.md)에서 Google·Bing의 마지막 성공 저장본과 Naver 수동 기록 상태를 확인했다. 원본의 새 응답, 신규 출처의 접근 권한, 비용, 호출 한도, 저장·재사용 허용 여부는 P0-02에서 검토한다.
 
 ## 1. 출처별로 답할 수 있는 질문
 
 | 후보와 근거 | 확인한 범위 | P0에서 확인할 것과 대안 |
 | --- | --- | --- |
-| 우선 · [Google Search Console 검색 분석](https://developers.google.com/webmaster-tools/v1/searchanalytics/query) · [한도](https://developers.google.com/webmaster-tools/limits) | 우리 속성의 노출·클릭·CTR·게재순위. 요청한 차원으로 집계되며 전 행 반환을 보장하지 않는다. [과거 연결 기록](../../operations/2026-11-30-search-api-production.md)이 있다 | 최신 성공일, 검색어 표본과 잘림, 날짜×검색어×페이지 요청 비용·누락 차이, 속성과 읽기 권한을 확인한다. 결합 관측이 없으면 검색어와 페이지를 따로 본다 |
+| 우선 · [Google Search Console 검색 분석](https://developers.google.com/webmaster-tools/v1/searchanalytics/query) · [한도](https://developers.google.com/webmaster-tools/limits) | 우리 속성의 노출·클릭·CTR·게재순위. 전 행 반환을 보장하지 않는다. 운영의 마지막 성공은 12-07 KST, 검색어 2행·페이지 5행이 따로 집계됐다. [저장본 근거](P0-01-BASELINE.md) | 새 응답의 최신일·검색어 누락과 날짜×검색어×페이지 결합 차원의 범위, 조회 비용, 속성과 읽기 권한을 확인한다. 결합 관측이 없으면 검색어와 페이지를 따로 본다 |
 | 우선 후보 · [네이버 검색광고 공식 문서](https://naver.github.io/searchad-apidoc/) | 키워드 도구 `/keywordstool` 검토 대상. 이번 열람에서 세부 명세를 확인하지 못했다. 기존 Search Advisor 등록·색인 기록과 분리한다 | 광고 집행 없이 사용 가능한지, 인증·서명·계정, PC/모바일 월간량의 정의·저빈도 표기, 광고 경쟁, 보관 조건을 확인한다. 불가하면 허용된 파일만 검토한다 |
 | 우선 대안 · 제공자가 허용한 CSV | 출처별 원자료를 수동으로 전달할 수 있는 경로다. CSV 자체는 수요의 근거가 아니다 | 내보내기·내부 활용 조건, 원본 도구·기간·단위·대상 국가·기기, 검증 가능한 예시 행과 한도를 확인한다. 출처 불명 자료는 순위 산정에서 뺀다 |
 | 보조 · [네이버 데이터랩](https://developers.naver.com/docs/serviceapi/datalab/search/search.md) | 요청 내 최고값 기준의 상대 추세다. 계절성을 살필 수 있다 | 앱 승인·호출량·표시 정책과 주제어 묶음을 확인한다. 기준이 다른 요청의 지수를 직접 비교하거나 월간 건수로 환산하지 않는다 |
