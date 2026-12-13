@@ -2,6 +2,8 @@
 
 [프로젝트 홈](README.md) · [제품 요구 S1~S6](PRODUCT.md) · [출처 검토](SOURCES.md) · [검증 계획](TRACKING.md)
 
+이 문서는 제품 전체의 설계를 다룬다. 1차 구현의 파일·데이터 모델·테스트는 [P0-04 구현 계획](P0-04-IMPLEMENTATION.md)을 기준으로 한다.
+
 ## 1. 현재 경계
 
 저장소 [34bb7b5](https://github.com/diverkyu/personal-branding/tree/34bb7b55af46625b47c7d88b20b7b53102f14034) 기준이다. 실제 공개 목록과 운영 관리자에서 확인한 검색 성과는 [P0-01 조사](P0-01-BASELINE.md)에 있다.
