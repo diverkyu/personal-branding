@@ -27,8 +27,8 @@ export interface ContentTypeDef {
   label: string;
   /** 주소 이름(slug)이 고유한 범위는 유형 안이다 */
   publicPath?: (slug: string) => string;
-  /** 공개 화면이 아직 없는 유형의 안내 문구. 있으면 어드민이 "발행해도 사이트에는 나타나지 않는다"고 알린다 */
-  noPublicNote?: string;
+  /** 어드민에서 이 콘텐츠 유형의 공개 범위를 알려 주는 문구 */
+  publicationNote?: string;
   /** 유형별 항목. 없으면 공통 항목만 쓴다 */
   fields?: FieldsDef;
   /** 제목 최대 글자 수 (기본 80) */
@@ -106,7 +106,7 @@ export const CONTENT_TYPES: Record<string, ContentTypeDef> = {
   travel: {
     key: "travel",
     label: "여행 추천",
-    noPublicNote: "여행 추천은 아직 공개 화면이 없습니다. 발행해도 사이트에는 나타나지 않고, 내용을 미리 준비해 두는 용도입니다.",
+    publicationNote: "여행 추천은 발행하면 공개 사이트의 Travel 목록에 나타납니다. 임시저장한 글은 어드민 미리보기에서 확인할 수 있습니다.",
     summaryLabel: "한 줄 소개",
     summaryRequired: true,
     bodyLabel: "추천 내용",

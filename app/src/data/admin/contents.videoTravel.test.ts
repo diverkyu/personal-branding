@@ -9,6 +9,7 @@ import type { AdminSession } from "@/lib/auth/types";
 import { queryLiveStories } from "../storyQueries";
 import { queryLiveTours } from "../tourQueries";
 import { queryLiveEquipment } from "../equipmentQueries";
+import { queryLiveTravelItem } from "../travelQueries";
 import { createContent, getContent, publishProblems, saveContent, transitionContent, type ContentEdit } from "./contents";
 import { createMedia, deleteMedia, mediaUsageCount } from "./media";
 import type { AdminDb } from "./db";
@@ -135,6 +136,20 @@ describe("여행 추천", () => {
   it("알 수 없는 난이도는 거부한다", async () => {
     const row = await createContent(db, admin, { type: "travel", title: "제주" });
     await expect(saveContent(db, admin, row.id, row.version, edit(row.slug, { fields: { level: "expert" } }))).rejects.toThrow("난이도");
+  });
+
+  it("160자를 넘는 한 줄 소개는 초안에 저장하고 발행 전에 안내한다", async () => {
+    const row = await createContent(db, admin, { type: "travel", title: "Jeju Travel" });
+    const fields = { region: "제주", place: "문섬" };
+    const longer = "가".repeat(161);
+    const saved = await saveContent(db, admin, row.id, row.version, edit(row.slug, { summary: longer, fields }));
+    expect(await getContent(db, admin, row.id)).toMatchObject({ status: "draft", summary: longer });
+    await expect(transitionContent(db, admin, row.id, "published", { version: saved.version })).rejects.toThrow("요약은 160자 이하여야 합니다.");
+    expect(await queryLiveTravelItem(db, row.slug)).toBeNull();
+
+    const ready = await saveContent(db, admin, row.id, saved.version, edit(row.slug, { summary: "가".repeat(160), fields }));
+    await transitionContent(db, admin, row.id, "published", { version: ready.version });
+    expect(await queryLiveTravelItem(db, row.slug)).toMatchObject({ slug: row.slug, summary: "가".repeat(160) });
   });
 });
 

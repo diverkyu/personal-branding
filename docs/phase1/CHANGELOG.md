@@ -1,5 +1,9 @@
 # Phase 1 문서 변경 이력
 
+## 0.83.7 · 2026-12-13 · Travel 어드민 안내
+
+- 콘텐츠 목록과 편집 화면에 Travel의 공개 조건과 임시저장 미리보기를 안내한다. Travel·영상의 요약 라벨에 공통 발행 한도 160자를 표시한다. [이슈 #122](https://github.com/diverkyu/personal-branding/issues/122)
+
 ## 0.83.6 · 2026-12-11 · Travel 목록·상세
 
 - 승인된 목록과 상세를 기존 지역·난이도·페이지 흐름과 관리자 입력·미리보기에 연결했다. [승인 시안과 구현 기록](EDITORIAL-REDESIGN-PLAN.md#travel-후속-구현--2026-12-11).

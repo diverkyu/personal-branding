@@ -54,13 +54,15 @@ export interface PublishCheckInput {
   reviewed: boolean;
 }
 
+export const PUBLISH_SUMMARY_MAX = 160;
+
 /** 발행(공개·예약)하기 전 점검. 문제 목록을 돌려주고, 비어 있으면 통과다 */
 export function publishChecks(input: PublishCheckInput): string[] {
   const problems: string[] = [];
   if (!input.title.trim()) problems.push("제목을 입력해 주세요.");
   if (!input.slug) problems.push("주소 이름이 필요합니다.");
   if (input.bodyEmpty) problems.push("본문을 입력해 주세요.");
-  if (input.summary.length > 160) problems.push("요약은 160자 이하여야 합니다.");
+  if (input.summary.length > PUBLISH_SUMMARY_MAX) problems.push(`요약은 ${PUBLISH_SUMMARY_MAX}자 이하여야 합니다.`);
   if (requiresReview(input.origin) && !input.reviewed) problems.push("자동으로 만든 글은 먼저 '검토 필요'에서 확인한 뒤 발행할 수 있습니다.");
   return problems;
 }

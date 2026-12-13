@@ -37,6 +37,7 @@ export default async function ContentEditPage({ params }: { params: Promise<{ id
   const body = sanitizeBody(view.body);
   const pickerMedia = await listMediaForPicker(db, admin);
   const status = row.status as ContentStatus;
+  const typeDef = CONTENT_TYPES[row.type];
   const problems = await publishProblems(db, admin, row, status === "review");
   const nextWeek = suggestPublishAt();
   const isTour = row.type === "tour";
@@ -60,14 +61,14 @@ export default async function ContentEditPage({ params }: { params: Promise<{ id
         <a href={`/admin/contents/${row.id}/preview`} target="_blank" rel="noopener noreferrer" className={styles.linkButton}>
           미리보기 (새 탭)
         </a>{" · "}
-        {CONTENT_TYPES[row.type]?.label ?? row.type} · <span className={styles.statusTag}>{STATUS_LABELS[status]}</span>
+        {typeDef?.label ?? row.type} · <span className={styles.statusTag}>{STATUS_LABELS[status]}</span>
         {status === "scheduled" && row.publishAt ? ` · ${formatDateTimeKst(row.publishAt)}에 공개 예정` : ""}
         {status === "published" && row.publishedAt ? ` · ${formatDateTimeKst(row.publishedAt)} 발행` : ""}
       </p>
 
-      {CONTENT_TYPES[row.type]?.noPublicNote ? (
+      {typeDef?.publicationNote ? (
         <p role="note" className={styles.alert} style={{ marginBottom: 16 }}>
-          {CONTENT_TYPES[row.type]?.noPublicNote}
+          {typeDef.publicationNote}
         </p>
       ) : null}
       <div className={styles.twoCol}>

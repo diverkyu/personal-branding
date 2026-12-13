@@ -2,7 +2,8 @@
 
 | 문서 버전 | 최종 수정 | 상태 | 작성 |
 | --- | --- | --- | --- |
-| **0.83.6** | 2026-12-11 | 공개 리뉴얼 v6 · Travel 목록·상세 후속 구현 | 규강 + Claude + Codex |
+| **0.83.7** | 2026-12-13 | Travel 어드민 공개 안내·요약 라벨 | 규강 + Codex |
+| 0.83.6 | 2026-12-11 | 공개 리뉴얼 v6 · Travel 목록·상세 후속 구현 | 규강 + Claude + Codex |
 
 변경 이력: [CHANGELOG.md](CHANGELOG.md) · 상위: [PRD.md](PRD.md) · [CONCEPT.md](CONCEPT.md) · 시각: [DESIGN-SYSTEM.md](DESIGN-SYSTEM.md) · 화면 시안: [mockup/](mockup/README.md) · 지침: [DEVELOPMENT.md](DEVELOPMENT.md) · [SECURITY.md](SECURITY.md)
 
@@ -573,6 +574,8 @@ AI 영상 섹션이다(0.35.0 제안). 규강의 구상([PRODUCT-CONCEPT](../PRO
 ### 7.5 콘텐츠 필드 정의
 
 필수 여부, 제약은 서버 검증 기준이다. "공개 위치"는 값이 화면 어디에 나오는지 가리킨다.
+
+콘텐츠 목록과 Travel 편집 화면은 발행한 여행 추천이 공개 Travel에 표시되고 임시저장한 글은 어드민에서 미리 볼 수 있다고 안내한다. Travel의 한 줄 소개와 Films의 영상 설명은 발행 기준 160자, 장비의 한 줄 추천 이유는 100자로 표시한다. 임시저장 검증은 기존 글자 수 한도를 따른다.
 
 #### 스토리 (ADM-STORY)
 
