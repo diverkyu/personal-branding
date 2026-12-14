@@ -1,12 +1,13 @@
-/** Exercise the P1 mutations against a confirmed Neon dev branch. Test records are tagged per run. */
+/** Exercise strategy mutations against a confirmed Neon dev branch. Test records are tagged per run. */
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { eq } from "drizzle-orm";
 import { it, vi } from "vitest";
 import type { AdminDb } from "@/data/admin/db";
-import { createStrategyCandidate, createStrategyPlan, readStrategyGooglePage, reviewStrategyCandidate, saveStrategyBrief } from "@/data/seo/strategy";
+import { createStrategyCandidate, createStrategyPlan, openStrategyPlanContent, readStrategyGooglePage, reviewStrategyCandidate, saveStrategyBrief } from "@/data/seo/strategy";
 import { getDb } from "@/db/client";
-import { auditLog, seoStrategyCandidates, seoStrategyPlans } from "@/db/schema";
+import { EMPTY_BODY } from "@/content/body";
+import { auditLog, contents, seoStrategyCandidates, seoStrategyPlans } from "@/db/schema";
 
 async function allWrites<T>(writes: Promise<T>[]): Promise<T[]> {
   // Wait for all concurrent calls before cleanup, including on failure.
@@ -19,7 +20,7 @@ async function allWrites<T>(writes: Promise<T>[]): Promise<T[]> {
 
 vi.mock("server-only", () => ({}));
 
-it.runIf(process.env.SEO_STRATEGY_DEV_SMOKE === "1")("Neon dev P1 저장과 동시 요청", async () => {
+it.runIf(process.env.SEO_STRATEGY_DEV_SMOKE === "1")("Neon dev 후보·기획·Story 저장과 동시 요청", async () => {
   const url = new URL(process.env.DATABASE_URL ?? "");
   const site = new URL(process.env.SITE_URL ?? "");
   if (process.env.SEO_TEST_DB_BRANCH !== "dev" || process.env.VERCEL_ENV === "production" ||
@@ -53,6 +54,40 @@ it.runIf(process.env.SEO_STRATEGY_DEV_SMOKE === "1")("Neon dev P1 저장과 동�
     const [persisted] = await db.select().from(seoStrategyPlans).where(eq(seoStrategyPlans.id, plan.id));
     assert.equal(persisted?.brief, "수정한 개발용 브리프");
 
+    await assert.rejects(openStrategyPlanContent(db, admin, plan.id, plan.version, "create"), /새로고침/);
+    const draftVersion = plan.version + 1;
+    const editorResults = await allWrites(Array.from({ length: 8 }, () =>
+      openStrategyPlanContent(db, admin, plan.id, draftVersion, "create")));
+    const draftId = editorResults[0]!.contentId;
+    assert.deepEqual(new Set(editorResults.map(result => result.contentId)), new Set([draftId]));
+    assert.equal(editorResults.filter(result => result.created).length, 1);
+    assert.deepEqual(await openStrategyPlanContent(db, admin, plan.id, draftVersion, "create"), { contentId: draftId, created: false });
+    const [linked] = await db.select().from(seoStrategyPlans).where(eq(seoStrategyPlans.id, plan.id));
+    assert.equal(linked?.contentId, draftId);
+    assert.equal(linked.version, draftVersion + 1);
+    const [draft] = await db.select().from(contents).where(eq(contents.id, draftId));
+    assert.equal(draft?.status, "draft");
+    assert.equal(draft.type, "story");
+    assert.equal(draft.publishAt, null);
+    assert.equal(draft.publishedAt, null);
+    assert.deepEqual(draft.body, EMPTY_BODY);
+
+    const [existing] = await db.insert(contents).values({
+      type: "story", slug: actor, title: "P3 개발 시험 · 보홀 교통편", status: "published",
+      body: { type: "doc", content: [{ type: "paragraph", content: [{ type: "text", text: "기존 보홀 Story" }] }] },
+      draft: { title: "기존 수정 초안" }, createdBy: actor, updatedBy: actor, publishedAt: new Date(),
+    }).returning();
+    const bohol = await createStrategyCandidate(db, admin, {
+      ...input, field: "freediving", action: "improve", title: "보홀 교통편 보완",
+      question: actor + " 보홀", source: "public_review", targetContentId: existing!.id,
+    });
+    const reviewed = await reviewStrategyCandidate(db, admin, bohol.id, bohol.version, { status: "reviewed" });
+    const boholPlan = await createStrategyPlan(db, admin, bohol.id, reviewed.version, "교통편 비교");
+    assert.deepEqual(await openStrategyPlanContent(db, admin, boholPlan.id, boholPlan.version, "open"),
+      { contentId: existing!.id, created: false });
+    assert.deepEqual((await db.select().from(contents).where(eq(contents.id, existing!.id)))[0], existing);
+    assert.equal((await db.select({ id: contents.id }).from(contents).where(eq(contents.createdBy, actor))).length, 2);
+
     const race = await createStrategyCandidate(db, admin, { ...input, question: actor + " 검토" });
     const outcomes = await Promise.allSettled([
       reviewStrategyCandidate(db, admin, race.id, race.version, { status: "held", reason: "근거 확인" }),
@@ -66,16 +101,21 @@ it.runIf(process.env.SEO_STRATEGY_DEV_SMOKE === "1")("Neon dev P1 저장과 동�
     const events = await db.select({ kind: auditLog.action, target: auditLog.targetId }).from(auditLog).where(eq(auditLog.actorId, actor));
     assert.equal(events.filter(event => event.kind === "seo.strategy.candidate.create" && event.target === candidate.id).length, 1);
     assert.equal(events.filter(event => event.kind === "seo.strategy.plan.create" && event.target === plan.id).length, 1);
+    assert.equal(events.filter(event => event.kind === "content.create" && event.target === draftId).length, 1);
+    assert.equal(events.filter(event => event.kind === "seo.strategy.plan.link" && event.target === plan.id).length, 1);
     const observed = await readStrategyGooglePage(db, admin, site.origin, "/");
     process.stdout.write("PASS: Neon dev 후보 4회 → 1건, 채택 8회 → 1건, 재요청, 낡은 저장 거부, 채택·보류 충돌, 활동 기록\n");
+    process.stdout.write("PASS: Neon dev 보홀 기존 Story 보존, 생성 8회 → Story 초안 1건, 같은 Story 다시 열기, 활동 기록 각 1건\n");
     process.stdout.write("Google dev 저장본 있음: " + observed.hasSnapshot + "\n");
   } finally {
     await db.delete(seoStrategyPlans).where(eq(seoStrategyPlans.createdBy, actor));
     await db.delete(seoStrategyCandidates).where(eq(seoStrategyCandidates.createdBy, actor));
+    await db.delete(contents).where(eq(contents.createdBy, actor));
     await db.delete(auditLog).where(eq(auditLog.actorId, actor));
     const leftovers = await Promise.all([
       db.select({ id: seoStrategyPlans.id }).from(seoStrategyPlans).where(eq(seoStrategyPlans.createdBy, actor)),
       db.select({ id: seoStrategyCandidates.id }).from(seoStrategyCandidates).where(eq(seoStrategyCandidates.createdBy, actor)),
+      db.select({ id: contents.id }).from(contents).where(eq(contents.createdBy, actor)),
       db.select({ id: auditLog.id }).from(auditLog).where(eq(auditLog.actorId, actor)),
     ]);
     assert.ok(leftovers.every(rows => rows.length === 0));

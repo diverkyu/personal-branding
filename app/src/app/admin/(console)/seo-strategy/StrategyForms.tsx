@@ -3,7 +3,7 @@
 import { useActionState, useId, useRef, useState } from "react";
 import type { StrategyContentOption } from "@/data/seo/strategyWorkspace";
 import { STRATEGY_ACTIONS, STRATEGY_FIELDS, STRATEGY_SOURCES } from "@/seo/strategy/view";
-import { briefAction, candidateAction, planAction, reviewAction, type StrategyFormState } from "./actions";
+import { briefAction, candidateAction, contentEditorAction, planAction, reviewAction, type StrategyFormState } from "./actions";
 import styles from "./strategy.module.css";
 
 type Mutation = (state: StrategyFormState, form: FormData) => Promise<StrategyFormState>;
@@ -126,6 +126,16 @@ export function BriefForm({ plan }: { plan: Identity & { brief: string } }) {
     <RecordFields row={plan} />
     <label>브리프<textarea name="brief" required rows={6} maxLength={5000} value={brief} onChange={e => setBrief(e.target.value)} /></label>
     <div className={styles.actions}><button className={styles.primary} type="submit" disabled={pending}>{pending ? "저장 중…" : "브리프 저장"}</button></div>
+    <Feedback state={state} />
+  </form>;
+}
+
+export function PlanEditorButton({ plan, intent, label }: { plan: Identity; intent: "open" | "create"; label: string }) {
+  const [state, submit, pending] = useActionState(contentEditorAction, {});
+  return <form action={submit}>
+    <RecordFields row={plan} />
+    <input name="intent" type="hidden" value={intent} />
+    <button className={styles.primary} type="submit" disabled={pending}>{pending ? "편집기 여는 중…" : label}</button>
     <Feedback state={state} />
   </form>;
 }

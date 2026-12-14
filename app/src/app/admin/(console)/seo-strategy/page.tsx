@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { resolveSiteUrl } from "@/config/env";
+import { STATUS_LABELS } from "@/content/publish";
 import { adminDb } from "@/data/admin/dbServer";
 import { listStrategyCandidates, listStrategyPlans, readStrategyGoogleSnapshot } from "@/data/seo/strategy";
 import { listStrategyPublicContent, type StrategyContentOption } from "@/data/seo/strategyWorkspace";
@@ -12,7 +13,7 @@ import {
 } from "@/seo/strategy/view";
 import adminStyles from "../../admin.module.css";
 import tabs from "../AdminTabs.module.css";
-import { BriefForm, CandidateButton, CandidateEditor, ReviewDecision } from "./StrategyForms";
+import { BriefForm, CandidateButton, CandidateEditor, PlanEditorButton, ReviewDecision } from "./StrategyForms";
 import styles from "./strategy.module.css";
 
 export const metadata = { title: "SEO 콘텐츠 전략 · KYU 어드민" };
@@ -137,7 +138,9 @@ function Plans({ plans, selected, field, byId }: {
     <Link className={styles.button} href={strategyHref("review", field)}>확인·보류 보기</Link>
   </div>;
   const active = plans.find(row => row.plan.id === selected) ?? plans[0]!;
-  const { plan, title, field: area, action, question } = active;
+  const { plan, title, field: area, action, question, linkedContent } = active;
+  const publicTarget = linkedContent && !linkedContent.deletedAt ? byId.get(linkedContent.id) : undefined;
+  const canCreate = action === "new" && !plan.everLinked && !linkedContent;
   return <div className={styles.planLayout}>
     <nav aria-label="등록한 기획" className={styles.planList}>
       {plans.map(item => <Link key={item.plan.id} href={strategyHref("plans", field, item.plan.id)}
@@ -148,11 +151,18 @@ function Plans({ plans, selected, field, byId }: {
       <h3 id="plan-title">{title}</h3>
       <dl className={styles.details}>
         <div><dt>독자 질문</dt><dd>{question}</dd></div>
-        <div><dt>대상</dt><dd>{plan.everLinked
-          ? <Target item={byId.get(plan.contentId ?? "")} fallback="연결된 글을 공개 목록에서 확인할 수 없습니다." />
-          : "신규 Story 기획"}</dd></div>
+        <div><dt>대상</dt><dd>{publicTarget ? <Target item={publicTarget} fallback={publicTarget.title} />
+          : linkedContent?.title ?? (canCreate ? "신규 Story 기획" : "연결된 글을 찾을 수 없습니다.")}</dd></div>
+        {linkedContent && <div><dt>CMS 상태</dt><dd>{linkedContent.deletedAt
+          ? "휴지통 · 복원 후 편집 가능"
+          : label(STATUS_LABELS, linkedContent.status) + (publicTarget ? " · 공개" : "")}</dd></div>}
         <div><dt>등록 경로</dt><dd>{action === "new" ? "수동 기획 · 시장 검색량 미확인" : "기존 글 추천 채택"}</dd></div>
       </dl>
+      <div className={styles.actions}>
+        {canCreate && <PlanEditorButton key={plan.id + "-create"} plan={plan} intent="create" label="새 Story 초안 만들기" />}
+        {linkedContent && !linkedContent.deletedAt && <PlanEditorButton key={plan.id + "-open"} plan={plan} intent="open"
+          label={action === "new" && linkedContent.status === "draft" ? "Story 초안 다시 열기" : "기존 글 편집 열기"} />}
+      </div>
       <BriefForm key={plan.id} plan={plan} />
     </article>
   </div>;

@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import { resolveSiteUrl } from "@/config/env";
 import type { AdminDb } from "@/data/admin/db";
 import { adminDb } from "@/data/admin/dbServer";
-import { createStrategyCandidate, createStrategyPlan, getStrategyCandidate, reviewStrategyCandidate, saveStrategyBrief, saveStrategyCandidate } from "@/data/seo/strategy";
+import { createStrategyCandidate, createStrategyPlan, getStrategyCandidate, openStrategyPlanContent, reviewStrategyCandidate, saveStrategyBrief, saveStrategyCandidate } from "@/data/seo/strategy";
 import { listStrategyPublicContent } from "@/data/seo/strategyWorkspace";
 import { requireAdmin } from "@/lib/auth/session";
 import type { AdminSession } from "@/lib/auth/types";
@@ -98,4 +98,15 @@ export async function planAction(_: StrategyFormState, form: FormData): Promise<
 export async function briefAction(_: StrategyFormState, form: FormData): Promise<StrategyFormState> {
   const saved = await perform((db, admin) => saveStrategyBrief(db, admin, value(form, "id"), Number(value(form, "version")), value(form, "brief")));
   return saved.ok ? { message: "브리프를 저장했습니다." } : { error: saved.error };
+}
+
+export async function contentEditorAction(_: StrategyFormState, form: FormData): Promise<StrategyFormState> {
+  const saved = await perform(async (db, admin) => {
+    const intent = value(form, "intent");
+    if (intent !== "open" && intent !== "create") throw new AppError("validation", "편집 작업을 확인해 주세요.");
+    return openStrategyPlanContent(db, admin, value(form, "id"), Number(value(form, "version")), intent);
+  });
+  if (!saved.ok) return { error: saved.error };
+  if (saved.result.created) revalidatePath("/admin/contents");
+  redirect("/admin/contents/" + saved.result.contentId);
 }
