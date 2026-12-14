@@ -19,7 +19,10 @@ const GROUPS: { title: string; items: { href: string; label: string }[] }[] = [
     ],
   },
   {
-    title: "검색", items: [{ href: "/admin/seo/overview", label: "SEO 현황" }],
+    title: "검색", items: [
+      { href: "/admin/seo/overview", label: "SEO 현황" },
+      { href: "/admin/seo-strategy", label: "SEO 콘텐츠 전략" },
+    ],
   },
   {
     title: "운영",
