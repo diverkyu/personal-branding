@@ -8,6 +8,7 @@ import { requireAdmin } from "@/lib/auth/session";
 import { formatDateTimeKst } from "@/lib/format";
 import { logger } from "@/lib/logger";
 import { performanceDays, type PerformanceDays } from "@/seo/strategy/performance";
+import { routineRun } from "@/seo/strategy/routines";
 import {
   googleStrategyStatus, recommendations, STRATEGY_ACTIONS, STRATEGY_FIELDS, STRATEGY_SOURCES, STRATEGY_VIEWS,
   strategyFilter, strategyHref, strategyView, type StrategyFilter, type StrategyView,
@@ -16,6 +17,7 @@ import adminStyles from "../../admin.module.css";
 import tabs from "../AdminTabs.module.css";
 import { BriefForm, CandidateButton, CandidateEditor, PlanEditorButton, ReviewDecision } from "./StrategyForms";
 import { PerformancePanel } from "./PerformancePanel";
+import { StrategyRoutines } from "./StrategyRoutines";
 import styles from "./strategy.module.css";
 
 export const metadata = { title: "SEO 콘텐츠 전략 · KYU 어드민" };
@@ -28,11 +30,11 @@ const reviewLabels: Record<string, string> = { pending: "확인 대기", reviewe
 const formatNumber = new Intl.NumberFormat("ko-KR", { maximumFractionDigits: 2 });
 const label = (labels: Record<string, string>, key: string) => labels[key] ?? "미분류";
 
-function StrategyTabs({ view, field, counts }: { view: StrategyView; field: StrategyFilter; counts: Record<StrategyView, number> }) {
+function StrategyTabs({ view, field, counts = {} }: { view: StrategyView; field: StrategyFilter; counts?: Partial<Record<StrategyView, number>> }) {
   return <nav aria-label="콘텐츠 전략 메뉴" className={tabs.tabs}>
     {(Object.keys(STRATEGY_VIEWS) as StrategyView[]).map(key => <Link key={key} className={tabs.tab}
       href={strategyHref(key, field)} aria-current={view === key ? "page" : undefined}>
-      {STRATEGY_VIEWS[key]} <span className={styles.count}>{counts[key]}</span>
+      {STRATEGY_VIEWS[key]} {counts[key] !== undefined && <span className={styles.count}>{counts[key]}</span>}
     </Link>)}
   </nav>;
 }
@@ -186,6 +188,11 @@ export default async function SeoStrategyPage({ searchParams }: { searchParams: 
   const days = performanceDays(params.days);
   const origin = resolveSiteUrl(process.env).url.origin;
   const now = new Date();
+  if (view === "routines") return <>
+    <h1 className={adminStyles.h1}>SEO 콘텐츠 전략</h1>
+    <StrategyTabs view={view} field="all" />
+    <StrategyRoutines run={routineRun(params.run)} admin={admin} origin={origin} now={now} />
+  </>;
   const today = now.toLocaleDateString("sv-SE", { timeZone: "Asia/Seoul" });
   let result;
   try {
