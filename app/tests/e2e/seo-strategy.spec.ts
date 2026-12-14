@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-for (const query of ["", "?view=review", "?view=plans"]) {
+for (const query of ["", "?view=review", "?view=plans", "?view=performance"]) {
   test("SEO 콘텐츠 전략 비로그인 접근 차단 " + query, async ({ page }) => {
     await page.goto("/admin/seo-strategy" + query);
     await expect(page).toHaveURL(/\/admin\/login$/);

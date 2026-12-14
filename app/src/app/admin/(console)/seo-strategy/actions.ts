@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import { resolveSiteUrl } from "@/config/env";
 import type { AdminDb } from "@/data/admin/db";
 import { adminDb } from "@/data/admin/dbServer";
-import { createStrategyCandidate, createStrategyPlan, getStrategyCandidate, openStrategyPlanContent, reviewStrategyCandidate, saveStrategyBrief, saveStrategyCandidate } from "@/data/seo/strategy";
+import { createStrategyCandidate, createStrategyFollowUp, createStrategyPlan, getStrategyCandidate, openStrategyPlanContent, reviewStrategyCandidate, saveStrategyBrief, saveStrategyCandidate } from "@/data/seo/strategy";
 import { listStrategyPublicContent } from "@/data/seo/strategyWorkspace";
 import { requireAdmin } from "@/lib/auth/session";
 import type { AdminSession } from "@/lib/auth/types";
@@ -109,4 +109,19 @@ export async function contentEditorAction(_: StrategyFormState, form: FormData):
   if (!saved.ok) return { error: saved.error };
   if (saved.result.created) revalidatePath("/admin/contents");
   redirect("/admin/contents/" + saved.result.contentId);
+}
+
+export async function followUpAction(_: StrategyFormState, form: FormData): Promise<StrategyFormState> {
+  const saved = await perform(async (db, admin) => createStrategyFollowUp(
+    db, admin, value(form, "id"), Number(value(form, "version")), {
+      title: value(form, "title"), question: value(form, "question"), evidence: value(form, "evidence"),
+    }, await publicIds(db, admin),
+  ));
+  if (!saved.ok) return { error: saved.error };
+  if (saved.result.existingPlanId) {
+    return { error: "같은 질문이 이미 기획에 등록돼 있습니다. 이번에 새로 확인할 질문을 입력해 주세요." };
+  }
+  const href = strategyHref("review") + "#candidate-" + saved.result.id;
+  if (!saved.result.created) return { message: "같은 질문의 후보가 이미 있습니다.", href };
+  redirect(href);
 }

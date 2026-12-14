@@ -34,20 +34,28 @@ async function writeWithAudit(
 }
 
 export async function createStrategyCandidate(db: AdminDb, admin: AdminSession, input: StrategyCandidateInput, now = new Date()) {
+  return insertStrategyCandidate(db, admin, input, now);
+}
+
+async function insertStrategyCandidate(db: AdminDb, admin: AdminSession, input: StrategyCandidateInput, now: Date, followUp?: Saved) {
   const c = cleanStrategyCandidate(input, now);
+  const claim = followUp && sql`select id from ${plans}
+    where id = ${followUp.id} and version = ${followUp.version} and content_id = ${c.targetContentId}
+      and ${liveContent(sql`${plans.contentId}`, now)}`;
+  const origin = followUp ? sql`id from claimed where true` : sql`null::uuid`;
   const saved = await writeWithAudit(db, admin, "seo.strategy.candidate.create", "seo_strategy_candidate", sql`
     insert into ${candidates} (field, title, question, question_key, action, source, evidence, checked_on,
-      target_content_id, related_content_id, created_by, updated_by)
-    values (${c.field}, ${c.title}, ${c.question}, ${c.questionKey}, ${c.action}, ${c.source}, ${c.evidence}, ${c.checkedOn},
-      ${c.targetContentId}, ${c.relatedContentId}, ${admin.userId}, ${admin.userId})
+      target_content_id, related_content_id, created_by, updated_by, follow_up_plan_id)
+    select ${c.field}, ${c.title}, ${c.question}, ${c.questionKey}, ${c.action}, ${c.source}, ${c.evidence}, ${c.checkedOn}::date,
+      ${c.targetContentId}::uuid, ${c.relatedContentId}::uuid, ${admin.userId}, ${admin.userId}, ${origin}
     on conflict (field, question_key) do nothing
-    returning id, version`);
+    returning id, version`, claim);
   if (saved) return { ...saved, created: true };
   // A competing INSERT can commit after the INSERT statement's read snapshot.
-  const [existing] = await db.select({ id: candidates.id, version: candidates.version }).from(candidates)
+  const [existing] = await strategyCandidates(db)
     .where(and(eq(candidates.field, c.field), eq(candidates.questionKey, c.questionKey))).limit(1);
   if (!existing) throw conflict();
-  return { ...existing, created: false };
+  return { id: existing.candidate.id, version: existing.candidate.version, created: false, existingPlanId: existing.planId };
 }
 
 export async function reviewStrategyCandidate(db: AdminDb, admin: AdminSession, id: string, version: number, input: StrategyReviewInput) {
@@ -146,7 +154,10 @@ export async function getStrategyCandidate(db: AdminDb, admin: AdminSession, id:
 function strategyPlans(db: AdminDb) {
   return db.select({
     plan: plans, title: candidates.title, field: candidates.field, action: candidates.action, question: candidates.question,
-    linkedContent: { id: contents.id, title: contents.title, status: contents.status, deletedAt: contents.deletedAt },
+    linkedContent: {
+      id: contents.id, title: contents.title, status: contents.status, deletedAt: contents.deletedAt,
+      publishAt: contents.publishAt, publishedAt: contents.publishedAt,
+    },
   }).from(plans)
     .innerJoin(candidates, eq(plans.candidateId, candidates.id))
     .leftJoin(contents, eq(plans.contentId, contents.id));
@@ -161,6 +172,21 @@ async function planById(db: AdminDb, id: string) {
   const [row] = await strategyPlans(db).where(eq(plans.id, id)).limit(1);
   if (!row) throw new AppError("not_found", "기획을 찾을 수 없습니다.");
   return row;
+}
+
+export async function createStrategyFollowUp(
+  db: AdminDb, admin: AdminSession, id: string, version: number,
+  input: Pick<StrategyCandidateInput, "title" | "question" | "evidence">,
+  publicIds: ReadonlySet<string>, now = new Date(),
+) {
+  assertStrategyVersion(id, version);
+  const { plan, field } = await planById(db, id);
+  if (plan.version !== version) throw conflict();
+  if (!plan.contentId || !publicIds.has(plan.contentId)) throw new AppError("validation", "현재 공개된 연결 글이 있어야 개선 후보를 등록할 수 있습니다.");
+  return insertStrategyCandidate(db, admin, {
+    ...input, field, action: "improve", source: "public_review", targetContentId: plan.contentId,
+    checkedOn: now.toLocaleDateString("sv-SE", { timeZone: "Asia/Seoul" }),
+  }, now, { id, version });
 }
 
 function attachedContent(row: Awaited<ReturnType<typeof planById>>) {
@@ -277,5 +303,5 @@ export async function readStrategyGoogleSnapshot(
     }
     return { latestPageDate, metrics: aggregate(rows) };
   };
-  return { state, page };
+  return { state, page, snapshot };
 }

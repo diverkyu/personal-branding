@@ -1,3 +1,5 @@
+import type { PerformanceDays } from "./performance";
+
 export const STRATEGY_PATH = "/admin/seo-strategy";
 
 export const STRATEGY_FIELDS = {
@@ -5,7 +7,7 @@ export const STRATEGY_FIELDS = {
 } as const;
 
 export const STRATEGY_VIEWS = {
-  recommendations: "추천", review: "확인·보류", plans: "콘텐츠 기획",
+  recommendations: "추천", review: "확인·보류", plans: "콘텐츠 기획", performance: "성과 비교",
 } as const;
 
 export const STRATEGY_ACTIONS = { improve: "기존 글 보완", link: "내부 링크 개선", new: "신규 글 검토" } as const;
@@ -23,11 +25,12 @@ export function strategyView(value: unknown): StrategyView {
   return typeof value === "string" && Object.hasOwn(STRATEGY_VIEWS, value) ? value as StrategyView : "recommendations";
 }
 
-export function strategyHref(view: StrategyView = "recommendations", field: StrategyFilter = "all", plan?: string) {
+export function strategyHref(view: StrategyView = "recommendations", field: StrategyFilter = "all", plan?: string, days?: PerformanceDays) {
   const params = new URLSearchParams();
   if (view !== "recommendations") params.set("view", view);
   if (field !== "all") params.set("field", field);
-  if (view === "plans" && plan) params.set("plan", plan);
+  if ((view === "plans" || view === "performance") && plan) params.set("plan", plan);
+  if (view === "performance" && days) params.set("days", String(days));
   const query = params.toString();
   return query ? STRATEGY_PATH + "?" + query : STRATEGY_PATH;
 }

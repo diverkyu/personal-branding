@@ -6,7 +6,7 @@
 import { sql } from "drizzle-orm";
 import type { Snapshot } from "@/seo/model";
 import type { Analysis } from "@/seo/diagnostics/analysis";
-import { boolean, check, date, index, integer, jsonb, pgTable, text, timestamp, unique, uniqueIndex, uuid } from "drizzle-orm/pg-core";
+import { boolean, check, date, index, integer, jsonb, pgTable, text, timestamp, unique, uniqueIndex, uuid, type AnyPgColumn } from "drizzle-orm/pg-core";
 
 /** Imported observations are separate from search performance and human journal decisions. */
 export const seoDiagnosticRuns = pgTable("seo_diagnostic_runs", {
@@ -287,6 +287,7 @@ export const seoStrategyCandidates = pgTable("seo_strategy_candidates", {
   checkedOn: date("checked_on").notNull(),
   targetContentId: uuid("target_content_id").references(() => contents.id, { onDelete: "set null" }),
   relatedContentId: uuid("related_content_id").references(() => contents.id, { onDelete: "set null" }),
+  followUpPlanId: uuid("follow_up_plan_id").references((): AnyPgColumn => seoStrategyPlans.id, { onDelete: "set null" }),
   status: text("status").notNull().default("pending"),
   reviewReason: text("review_reason"),
   revisitOn: date("revisit_on"),

@@ -7,6 +7,7 @@ import { listStrategyPublicContent, type StrategyContentOption } from "@/data/se
 import { requireAdmin } from "@/lib/auth/session";
 import { formatDateTimeKst } from "@/lib/format";
 import { logger } from "@/lib/logger";
+import { performanceDays, type PerformanceDays } from "@/seo/strategy/performance";
 import {
   googleStrategyStatus, recommendations, STRATEGY_ACTIONS, STRATEGY_FIELDS, STRATEGY_SOURCES, STRATEGY_VIEWS,
   strategyFilter, strategyHref, strategyView, type StrategyFilter, type StrategyView,
@@ -14,6 +15,7 @@ import {
 import adminStyles from "../../admin.module.css";
 import tabs from "../AdminTabs.module.css";
 import { BriefForm, CandidateButton, CandidateEditor, PlanEditorButton, ReviewDecision } from "./StrategyForms";
+import { PerformancePanel } from "./PerformancePanel";
 import styles from "./strategy.module.css";
 
 export const metadata = { title: "SEO 콘텐츠 전략 · KYU 어드민" };
@@ -114,6 +116,7 @@ function ReviewCard({ candidate, byId, items, today }: {
       <div><dt>검토 근거</dt><dd>{candidate.evidence}<p className={styles.note}>{label(STRATEGY_SOURCES, candidate.source)} · {candidate.checkedOn} 확인</p></dd></div>
       {candidate.action !== "new" && <div><dt>대상 글</dt><dd><Target item={byId.get(candidate.targetContentId ?? "")} fallback="현재 공개 목록에 없음" /></dd></div>}
       {candidate.relatedContentId && <div><dt>관련 글</dt><dd><Target item={byId.get(candidate.relatedContentId)} fallback="현재 공개 목록에 없음" /></dd></div>}
+      {candidate.followUpPlanId && <div><dt>이전 기획</dt><dd><Link href={strategyHref("performance", "all", candidate.followUpPlanId)}>이전 기획 성과 다시 보기</Link></dd></div>}
       {stopped && <div><dt>{candidate.status === "held" ? "보류" : "제외"} 이유</dt><dd>{candidate.reviewReason}</dd></div>}
       {candidate.revisitOn && <div><dt>다시 볼 날짜</dt><dd>{candidate.revisitOn}</dd></div>}
     </dl>
@@ -130,22 +133,27 @@ function ReviewCard({ candidate, byId, items, today }: {
   </article>;
 }
 
-function Plans({ plans, selected, field, byId }: {
-  plans: Plan[]; selected?: string; field: StrategyFilter; byId: Map<string, StrategyContentOption>;
+function PlanList({ plans, active, field, view, days }: {
+  plans: Plan[]; active: Plan; field: StrategyFilter; view: "plans" | "performance"; days?: PerformanceDays;
 }) {
-  if (!plans.length) return <div className={styles.card}><h3>등록한 기획이 없습니다</h3>
+  return <nav aria-label="등록한 기획" className={styles.planList}>
+    {plans.map(item => <Link key={item.plan.id} href={strategyHref(view, field, item.plan.id, days)}
+      aria-current={item.plan.id === active.plan.id ? "page" : undefined}>{item.title}</Link>)}
+  </nav>;
+}
+
+function Plans({ plans, active, field, byId }: {
+  plans: Plan[]; active?: Plan; field: StrategyFilter; byId: Map<string, StrategyContentOption>;
+}) {
+  if (!active) return <div className={styles.card}><h3>등록한 기획이 없습니다</h3>
     <p>추천을 채택하거나 확인 목록에서 새 주제를 수동 기획에 등록할 수 있습니다.</p>
     <Link className={styles.button} href={strategyHref("review", field)}>확인·보류 보기</Link>
   </div>;
-  const active = plans.find(row => row.plan.id === selected) ?? plans[0]!;
   const { plan, title, field: area, action, question, linkedContent } = active;
   const publicTarget = linkedContent && !linkedContent.deletedAt ? byId.get(linkedContent.id) : undefined;
   const canCreate = action === "new" && !plan.everLinked && !linkedContent;
   return <div className={styles.planLayout}>
-    <nav aria-label="등록한 기획" className={styles.planList}>
-      {plans.map(item => <Link key={item.plan.id} href={strategyHref("plans", field, item.plan.id)}
-        aria-current={item.plan.id === plan.id ? "page" : undefined}>{item.title}</Link>)}
-    </nav>
+    <PlanList plans={plans} active={active} field={field} view="plans" />
     <article className={styles.card} aria-labelledby="plan-title">
       <div className={styles.tags}><strong>기획 등록</strong><span>{label(STRATEGY_FIELDS, area)}</span></div>
       <h3 id="plan-title">{title}</h3>
@@ -159,6 +167,7 @@ function Plans({ plans, selected, field, byId }: {
         <div><dt>등록 경로</dt><dd>{action === "new" ? "수동 기획 · 시장 검색량 미확인" : "기존 글 추천 채택"}</dd></div>
       </dl>
       <div className={styles.actions}>
+        <Link className={styles.button} href={strategyHref("performance", field, plan.id)}>발행·수정 성과 보기</Link>
         {canCreate && <PlanEditorButton key={plan.id + "-create"} plan={plan} intent="create" label="새 Story 초안 만들기" />}
         {linkedContent && !linkedContent.deletedAt && <PlanEditorButton key={plan.id + "-open"} plan={plan} intent="open"
           label={action === "new" && linkedContent.status === "draft" ? "Story 초안 다시 열기" : "기존 글 편집 열기"} />}
@@ -174,6 +183,7 @@ export default async function SeoStrategyPage({ searchParams }: { searchParams: 
   const field = strategyFilter(params.field);
   const view = strategyView(params.view);
   const selected = typeof params.plan === "string" ? params.plan : undefined;
+  const days = performanceDays(params.days);
   const origin = resolveSiteUrl(process.env).url.origin;
   const now = new Date();
   const today = now.toLocaleDateString("sv-SE", { timeZone: "Asia/Seoul" });
@@ -197,6 +207,7 @@ export default async function SeoStrategyPage({ searchParams }: { searchParams: 
   const recommended = recommendations(rows, publicIds, field);
   const queue = rows.filter(row => !row.planId && matches(row.candidate.field));
   const visiblePlans = plans.filter(row => matches(row.field));
+  const activePlan = visiblePlans.find(row => row.plan.id === selected) ?? visiblePlans[0];
   const filterEmpty = field !== "all" && recommendations(rows, publicIds, "all").length > 0;
   const googleStatus = googleStrategyStatus(google.state);
   const noRecommendationTitle = filterEmpty ? "선택한 분야의 추천이 없습니다" : "지금 검토할 추천이 없습니다";
@@ -207,7 +218,9 @@ export default async function SeoStrategyPage({ searchParams }: { searchParams: 
 
   return <>
     <h1 className={adminStyles.h1}>SEO 콘텐츠 전략</h1>
-    <StrategyTabs view={view} field={field} counts={{ recommendations: recommended.length, review: queue.length, plans: visiblePlans.length }} />
+    <StrategyTabs view={view} field={field} counts={{
+      recommendations: recommended.length, review: queue.length, plans: visiblePlans.length, performance: visiblePlans.length,
+    }} />
     <section aria-labelledby="strategy-view-title" className={styles.workspace}>
       <header className={styles.sectionHead}><h2 id="strategy-view-title">{view === "recommendations" ? "검토할 추천" : STRATEGY_VIEWS[view]}</h2>
         <FieldLinks view={view} field={field} /></header>
@@ -231,7 +244,15 @@ export default async function SeoStrategyPage({ searchParams }: { searchParams: 
         {queue.length ? queue.map(({ candidate }) => <ReviewCard key={candidate.id} candidate={candidate} byId={byId} items={items} today={today} />)
           : <p className={styles.card}>이 분야에 확인하거나 보류한 후보가 없습니다.</p>}
       </div>}
-      {view === "plans" && <Plans plans={visiblePlans} selected={selected} byId={byId} field={field} />}
+      {view === "plans" && <Plans plans={visiblePlans} active={activePlan} byId={byId} field={field} />}
+      {view === "performance" && <>
+        <GoogleStatus state={google.state} />
+        {activePlan ? <div className={styles.planLayout}>
+          <PlanList plans={visiblePlans} active={activePlan} field={field} view="performance" days={days} />
+          <PerformancePanel active={activePlan} target={byId.get(activePlan.plan.contentId ?? "")}
+            field={field} days={days} snapshot={google.snapshot ?? undefined} origin={origin} now={now} />
+        </div> : <p className={styles.card}>성과를 확인할 기획이 없습니다.</p>}
+      </>}
     </section>
   </>;
 }
