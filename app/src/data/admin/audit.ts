@@ -8,9 +8,16 @@ import type { AdminSession } from "@/lib/auth/types";
 import { logger } from "@/lib/logger";
 import type { AdminDb } from "./db";
 
-export type AuditAction = "seo.diagnostic.import" | "seo.journal.create" | "seo.journal.save" | "seo.journal.delete" | "seo.field.save" | "inquiry.view" | "inquiry.status_change" | "inquiry.memo_update" | "inquiry.delete" | "inquiry.export" | "settings.update" | "consent.publish" | "media.upload" | "media.alt_update" | "media.delete" | "content.create" | "content.save" | "content.transition" | "content.discard_draft" | "content.publish_draft" | "content.recruit_status" | "review.create" | "review.save" | "review.status" | "review.withdraw" | "review.delete" | "content.delete" | "content.retry_job" | "content.publish_scheduled" | "trash.restore" | "trash.purge" | "about.save" | "about.publish" | "about.discard" | "about.unpublish" | "taxonomy.rename" | "taxonomy.remove" | "taxonomy.add" | "taxonomy.unregister" | "hero.save" | "hero.publish" | "hero.discard" | "hero.reset";
+export type AuditAction = "seo.diagnostic.import" | "seo.journal.create" | "seo.journal.save" | "seo.journal.delete" | "seo.field.save" | "inquiry.view" | "inquiry.status_change" | "inquiry.memo_update" | "inquiry.delete" | "inquiry.export" | "settings.update" | "consent.publish" | "media.upload" | "media.alt_update" | "media.delete" | "content.create" | "content.save" | "content.transition" | "content.discard_draft" | "content.publish_draft" | "content.recruit_status" | "review.create" | "review.save" | "review.status" | "review.withdraw" | "review.delete" | "content.delete" | "content.retry_job" | "content.publish_scheduled" | "trash.restore" | "trash.purge" | "about.save" | "about.publish" | "about.discard" | "about.unpublish" | "taxonomy.rename" | "taxonomy.remove" | "taxonomy.add" | "taxonomy.unregister" | "hero.save" | "hero.publish" | "hero.discard" | "hero.reset"
+  | "seo.strategy.candidate.create" | "seo.strategy.candidate.review" | "seo.strategy.candidate.save"
+  | "seo.strategy.plan.create" | "seo.strategy.plan.save";
 
 export const AUDIT_LABELS: Record<AuditAction, string> = {
+  "seo.strategy.candidate.create": "콘텐츠 전략 후보 등록",
+  "seo.strategy.candidate.review": "콘텐츠 전략 후보 검토",
+  "seo.strategy.candidate.save": "콘텐츠 전략 후보 수정",
+  "seo.strategy.plan.create": "SEO 콘텐츠 기획 등록",
+  "seo.strategy.plan.save": "SEO 콘텐츠 기획 수정",
   "seo.diagnostic.import": "SEO 진단 가져오기",
   "seo.journal.create": "SEO 점검 등록", "seo.journal.save": "SEO 점검 수정", "seo.journal.delete": "SEO 점검 삭제", "seo.field.save": "SEO 분야 지정",
   "inquiry.view": "신청·문의 열람",

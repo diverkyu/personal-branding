@@ -1,0 +1,182 @@
+import "server-only";
+import { and, desc, eq, sql, type SQL } from "drizzle-orm";
+import type { AuditAction } from "@/data/admin/audit";
+import type { AdminDb } from "@/data/admin/db";
+import { auditLog, contents, seoStrategyCandidates as candidates, seoStrategyPlans as plans, seoSync } from "@/db/schema";
+import type { AdminSession } from "@/lib/auth/types";
+import { AppError } from "@/lib/errors";
+import { aggregate, dateRange, safeUrl, type Metric } from "@/seo/model";
+import {
+  assertStrategyVersion, cleanStrategyBrief, cleanStrategyCandidate, cleanStrategyReview,
+  type StrategyCandidateInput, type StrategyReviewInput,
+} from "@/seo/strategy/model";
+import { connection } from "./providers";
+
+interface Saved { id: string; version: number }
+const conflict = () => new AppError("validation", "다른 곳에서 변경되었거나 저장할 수 없는 상태입니다. 새로고침해 주세요.");
+
+/** Neon HTTP executes the mutation and its audit in the same PostgreSQL statement. */
+async function writeWithAudit(
+  db: AdminDb, admin: AdminSession, action: AuditAction,
+  target: "seo_strategy_candidate" | "seo_strategy_plan", write: SQL, claim?: SQL,
+) {
+  const prefix = claim ? sql`claimed as (${claim}),` : sql.empty();
+  const result = await db.execute(sql`with ${prefix} saved as (${write}),
+    logged as (
+      insert into ${auditLog} (actor_id, action, target_type, target_id, meta)
+      select ${admin.userId}, ${action}, ${target}, id::text, jsonb_build_object('version', version)
+      from saved returning id
+    )
+    select id, version from saved`) as { rows: Saved[] };
+  return result.rows[0];
+}
+
+export async function createStrategyCandidate(db: AdminDb, admin: AdminSession, input: StrategyCandidateInput, now = new Date()) {
+  const c = cleanStrategyCandidate(input, now);
+  const saved = await writeWithAudit(db, admin, "seo.strategy.candidate.create", "seo_strategy_candidate", sql`
+    insert into ${candidates} (field, title, question, question_key, action, source, evidence, checked_on,
+      target_content_id, related_content_id, created_by, updated_by)
+    values (${c.field}, ${c.title}, ${c.question}, ${c.questionKey}, ${c.action}, ${c.source}, ${c.evidence}, ${c.checkedOn},
+      ${c.targetContentId}, ${c.relatedContentId}, ${admin.userId}, ${admin.userId})
+    on conflict (field, question_key) do nothing
+    returning id, version`);
+  if (saved) return { ...saved, created: true };
+  // A competing INSERT can commit after the INSERT statement's read snapshot.
+  const [existing] = await db.select({ id: candidates.id, version: candidates.version }).from(candidates)
+    .where(and(eq(candidates.field, c.field), eq(candidates.questionKey, c.questionKey))).limit(1);
+  if (!existing) throw conflict();
+  return { ...existing, created: false };
+}
+
+export async function reviewStrategyCandidate(db: AdminDb, admin: AdminSession, id: string, version: number, input: StrategyReviewInput) {
+  assertStrategyVersion(id, version);
+  const review = cleanStrategyReview(input);
+  const saved = await writeWithAudit(db, admin, "seo.strategy.candidate.review", "seo_strategy_candidate", sql`
+    update ${candidates}
+    set status = ${review.status}, review_reason = ${review.reviewReason}, revisit_on = ${review.revisitOn},
+      version = version + 1, updated_at = now(), updated_by = ${admin.userId}
+    where id = ${id} and version = ${version}
+      and status <> ${review.status}
+      and (status in ('pending','reviewed') or ${review.status} = 'pending')
+      and not exists (select 1 from ${plans} where ${plans.candidateId} = ${id})
+    returning id, version`);
+  if (!saved) throw conflict();
+  return saved;
+}
+
+export async function saveStrategyCandidate(db: AdminDb, admin: AdminSession, id: string, version: number, input: StrategyCandidateInput, now = new Date()) {
+  assertStrategyVersion(id, version);
+  const c = cleanStrategyCandidate(input, now);
+  const saved = await writeWithAudit(db, admin, "seo.strategy.candidate.save", "seo_strategy_candidate", sql`
+    update ${candidates}
+    set field = ${c.field}, title = ${c.title}, question = ${c.question}, question_key = ${c.questionKey},
+      action = ${c.action}, source = ${c.source}, evidence = ${c.evidence}, checked_on = ${c.checkedOn},
+      target_content_id = ${c.targetContentId}, related_content_id = ${c.relatedContentId},
+      status = 'pending', review_reason = null, revisit_on = null,
+      version = version + 1, updated_at = now(), updated_by = ${admin.userId}
+    where id = ${id} and version = ${version} and status in ('pending','reviewed')
+      and not exists (select 1 from ${plans} where ${plans.candidateId} = ${id})
+    returning id, version`);
+  if (!saved) throw conflict();
+  return saved;
+}
+
+/** Publication predicate shared by both content references in the adoption statement. */
+function liveContent(ref: SQL, now: Date) {
+  return sql`exists (select 1 from ${contents}
+    where ${contents.id} = ${ref} and ${contents.deletedAt} is null
+    and (${contents.status} = 'published' or
+      (${contents.status} = 'scheduled' and ${contents.publishAt} <= ${now.toISOString()}::timestamptz)))`;
+}
+
+export async function createStrategyPlan(db: AdminDb, admin: AdminSession, candidateId: string, version: number, brief: string, now = new Date()) {
+  assertStrategyVersion(candidateId, version);
+  const content = cleanStrategyBrief(brief);
+  const claim = sql`update ${candidates}
+      set version = version + 1, updated_at = now(), updated_by = ${admin.userId}
+      where id = ${candidateId} and version = ${version}
+        and (
+          (action = 'new' and status in ('pending','reviewed')) or
+          (status = 'reviewed' and source = 'public_review' and ${liveContent(sql`${candidates.targetContentId}`, now)}
+            and (action = 'improve' or (action = 'link' and ${liveContent(sql`${candidates.relatedContentId}`, now)})))
+        )
+        and not exists (select 1 from ${plans} where ${plans.candidateId} = ${candidateId})
+      returning id, target_content_id, source, checked_on`;
+  const saved = await writeWithAudit(db, admin, "seo.strategy.plan.create", "seo_strategy_plan", sql`
+    insert into ${plans} (candidate_id, content_id, ever_linked, brief, evidence_source, evidence_checked_on, created_by, updated_by)
+      select id, target_content_id, target_content_id is not null, ${content}, source, checked_on, ${admin.userId}, ${admin.userId} from claimed
+    returning id, version`, claim);
+  if (saved) return { ...saved, created: true };
+
+  const [existing] = await db.select({ id: plans.id, version: plans.version }).from(plans)
+    .where(eq(plans.candidateId, candidateId)).limit(1);
+  if (!existing) throw conflict();
+  return { ...existing, created: false };
+}
+
+export async function saveStrategyBrief(db: AdminDb, admin: AdminSession, id: string, version: number, brief: string) {
+  assertStrategyVersion(id, version);
+  const saved = await writeWithAudit(db, admin, "seo.strategy.plan.save", "seo_strategy_plan", sql`
+    update ${plans} set brief = ${cleanStrategyBrief(brief)}, version = version + 1, updated_at = now(), updated_by = ${admin.userId}
+    where id = ${id} and version = ${version}
+    returning id, version`);
+  if (!saved) throw conflict();
+  return saved;
+}
+
+export async function listStrategyCandidates(db: AdminDb, admin: AdminSession) {
+  void admin;
+  return db.select({ candidate: candidates, planId: plans.id }).from(candidates)
+    .leftJoin(plans, eq(plans.candidateId, candidates.id))
+    .orderBy(desc(candidates.checkedOn), candidates.id).limit(100);
+}
+
+export async function listStrategyPlans(db: AdminDb, admin: AdminSession) {
+  void admin;
+  return db.select({ plan: plans, title: candidates.title }).from(plans)
+    .innerJoin(candidates, eq(plans.candidateId, candidates.id))
+    .orderBy(desc(plans.updatedAt), plans.id).limit(100);
+}
+
+function pageKey(url: string, origin: string) {
+  const address = new URL(safeUrl(url, origin));
+  address.pathname = address.pathname.replace(/\/+$/, "") || "/";
+  return address.href;
+}
+
+/** Google page rows only. Keep the saved scope, coverage dates and error independent of the aggregate. */
+export async function readStrategyGooglePage(
+  db: AdminDb, admin: AdminSession, origin: string, url: string, days: 7 | 28 | 90 = 28,
+  now = new Date(), env: Record<string, string | undefined> = process.env,
+) {
+  void admin;
+  const key = pageKey(url, origin);
+  const config = connection("google", env);
+  const [stored] = config.property ? await db.select().from(seoSync)
+    .where(and(eq(seoSync.scope, config.scope), eq(seoSync.engine, "google"))).limit(1) : [];
+  const snapshot = stored?.snapshot;
+  const period = dateRange(days, now);
+  const rows: Metric[] = [];
+  let latestDate: string | null = null;
+  let latestPageDate: string | null = null;
+  for (const row of snapshot?.rows ?? []) {
+    if (latestDate === null || row.date > latestDate) latestDate = row.date;
+    if (row.dimension !== "page" || row.date < period.start || row.date > period.end) continue;
+    try {
+      if (pageKey(row.key, origin) !== key) continue;
+    } catch {
+      // A saved property can include other origins. Do not attach them to a local page.
+      continue;
+    }
+    rows.push(row);
+    if (latestPageDate === null || row.date > latestPageDate) latestPageDate = row.date;
+  }
+  return {
+    configured: config.configured, hasSnapshot: !!snapshot, errorCode: stored?.errorCode ?? null,
+    lastAttempt: stored?.attemptedAt ?? null, lastSuccess: stored?.succeededAt ?? null,
+    latestDate, latestPageDate, requestedPeriod: period,
+    snapshotPeriod: snapshot ? { start: snapshot.start, end: snapshot.end } : null,
+    truncated: snapshot?.truncated ?? false,
+    metrics: aggregate(rows),
+  };
+}
