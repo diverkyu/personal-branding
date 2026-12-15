@@ -65,6 +65,7 @@ export interface AuditEntry {
   action: AuditAction;
   targetType: string;
   targetId?: string;
+  at?: Date;
   meta?: Record<string, string | number | boolean | null>;
 }
 
@@ -77,6 +78,7 @@ function safeMeta(meta: AuditEntry["meta"]): Record<string, string | number | bo
 
 export async function recordAudit(db: AdminDb, admin: AdminSession, entry: AuditEntry): Promise<void> {
   await db.insert(auditLog).values({
+    at: entry.at,
     actorId: admin.userId,
     action: entry.action,
     targetType: entry.targetType,
