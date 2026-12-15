@@ -123,9 +123,9 @@ function ReviewCard({ candidate, byId, items, today }: {
       {candidate.revisitOn && <div><dt>다시 볼 날짜</dt><dd>{candidate.revisitOn}</dd></div>}
     </dl>
     <div className={styles.actions}>
-      {stopped ? <CandidateButton row={candidate} status="pending" label="다시 검토" /> : <>
+      {stopped ? <CandidateButton key="reopen" row={candidate} status="pending" label="다시 검토" /> : <>
         {candidate.action === "new"
-          ? <CandidateButton row={candidate} label="수동 기획에 등록" accept />
+          ? <CandidateButton key="adopt" row={candidate} label="수동 기획에 등록" accept />
           : candidate.status === "pending" && <CandidateButton row={candidate} status="reviewed" label="검토 완료" />}
         <ReviewDecision row={candidate} title={candidate.title} decision="held" />
         <ReviewDecision row={candidate} title={candidate.title} decision="excluded" />
