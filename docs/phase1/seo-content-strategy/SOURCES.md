@@ -51,8 +51,13 @@ CSV의 데이터는 보고서의 필터·묶음 방식과 최대 1,000개 대표
 
 당장 추가 지출 없이 사용할 흐름은 **기존 GSC 관측 + 콘텐츠 목록 + 규강이 확인한 질문**이다. 보홀 교통편은 실제 글에서 빠진 답을 확인하면 보완 후보로 검토한다. AI 제작기는 공개작과 직접 보여줄 작업 기록에서 출발해 수동 기획으로 둔다. Google CSV는 한 번의 내부 확인에 사용할 수 있으므로 MVP의 범용 업로드 기능은 필수가 아니다. 다운로드와 검토에 드는 사람의 시간, 이후 자동화의 서버 실행·보관 비용은 P0-04에서 비교한다.
 
-- [네이버 데이터랩](https://developers.naver.com/docs/serviceapi/datalab/search/search.md)은 동일 조건에서의 상대값을 제공하며 공식 문서의 호출 한도는 하루 1,000회다. [Google Trends](https://support.google.com/trends/answer/4365533)도 정규화된 상대 추세이고 저빈도 검색에서 0이 표시될 수 있다. 두 서비스 모두 계절성 보조 후보로 둔다. 별도 키·호출·상용 저장 조건은 검증하지 않았다.
-- [Bing](https://learn.microsoft.com/en-us/bingwebmaster/)은 현행 일별 자체 성과를 유지한다. [Google Ads 키워드 계획](https://developers.google.com/google-ads/api/docs/api-policy/access-levels)은 API 토큰의 승인된 용도에 좌우된다. 독립적인 콘텐츠 SEO 활용을 확인하지 않았으므로 첫 구현 대상에서 뺀다.
+### 2026-12-15 · 후속 설계의 출처 변경
+
+- [네이버 이전 공지](https://developers.naver.com/notice/article/32530)에 따라 신규 연동은 NAVER API HUB를 사용한다. 구 개발자센터의 일 1,000회 기준은 신규 설계에 적용하지 않는다. [현재 안내](https://guide.ncloud-docs.com/docs/apihub-overview)는 한시적 무료, 검색어 트렌드 월 최대 50,000건이다. FAQ는 5개 그룹당 각 5개, [요청 명세](https://api.ncloud-docs.com/docs/naver-api-hub-search-trend)는 5개 그룹당 각 20개로 다르다. P6은 최대 5개 그룹에 표현 하나씩만 넣는다. 정식 호출 전 요금·약관과 자료 사용 범위를 다시 확인한다.
+- Google Trends의 [관련 인기·급상승 표현](https://support.google.com/trends/answer/4355000?hl=ko)과 [CSV](https://support.google.com/trends/answer/4365538)는 수동 조사 후보, [공식 API](https://developers.google.com/search/apis/trends)는 제한된 알파다. [RSS](https://support.google.com/trends/answer/3076011?hl=ko)와 [국가별 인기어](https://cloud.google.com/blog/products/data-analytics/international-google-trends-datasets-in-bigquery)는 넓은 주제 탐색용이다. 저빈도 0을 검색 0회로 해석하지 않는다.
+- [Bing Keyword Research](https://www.bing.com/webmasters/help/keyword-research-628070b6)의 질문·연관어와 기존 일별 사이트 합계를 구분한다. [현행 API](https://learn.microsoft.com/en-us/bingwebmaster/)의 REST 지원과 한국어 응답은 실검증 전이다. [Google 월간 추정치](https://developers.google.com/google-ads/api/docs/keyword-planning/generate-historical-metrics)는 조건부 후보로 둔다. [YouTube 채널 검색 유입어](https://developers.google.com/youtube/reporting/v1/reports/)는 채널 근거로만 본다.
+- [P6 상세 계약](P6-SOURCES.md)에서 각 출처의 상태를 구분한다. 공식 기능 확인은 실제 연동·저장 허가·한국어 데이터 검증과 별개다.
+- [Google Ads 토큰의 허용 용도](https://developers.google.com/google-ads/api/docs/api-policy/access-levels)를 확인하기 전까지 독립적인 콘텐츠 SEO용 자동 조회를 켜지 않는다.
 
 ## 4. 남은 검증과 다음 화면 단계
 

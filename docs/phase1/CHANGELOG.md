@@ -2,6 +2,8 @@
 
 ## 0.84.0 · 2026-12-13 · SEO 콘텐츠 전략 프로젝트 기획
 
+- 2026-12-15 · [P6~P8 상세 설계와 개발 인수인계](seo-content-strategy/P6-P8-HANDOFF.md)를 추가했다. 외부 수요 조사와 기존 후보 등록의 경계를 정리했다. 기존 S1~S4 상세화이며 운영 변경은 없다.
+
 - [프로젝트 홈](seo-content-strategy/README.md)에 제품 요구 S1~S6, 개발 설계, 출처 검토, 단계별 검증과 결정 기록을 연결했다. [진행표](seo-content-strategy/TRACKING.md)에서 다음 작업을 관리한다.
 - PRD·CONCEPT와 SEO Intelligence 2차 범위를 맞추고 기존 메뉴안과 대안을 구분했다. 기획 문서만 추가·개정했으며 앱 구현과 운영 변경은 포함하지 않는다.
 

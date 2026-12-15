@@ -4,6 +4,12 @@
 
 [진행 현황과 다음 작업](TRACKING.md) · [운영 전 병합·DB·롤백 절차](P1-P5-RELEASE-RUNBOOK.md) · [P1~P5 통합 검증과 미리보기](P1-P5-INTEGRATION-VERIFICATION.md) · [P5 수동 정기 점검 검증](P5-MANUAL-ROUTINES-VERIFICATION.md) · [P4 성과 비교 검증](P4-PERFORMANCE-VERIFICATION.md) · [P3 Story 편집기 연결 검증](P3-EDITOR-VERIFICATION.md) · [P2 실제 화면과 검증](P2-ADMIN-VERIFICATION.md) · [1차 구현 계획](P0-04-IMPLEMENTATION.md) · [화면 흐름과 시안](P0-03-FLOW.md) · [제품 기획서](PRODUCT.md) · [개발 설계서](DESIGN.md) · [운영 현황 조사](P0-01-BASELINE.md) · [데이터 출처 검토표](SOURCES.md) · [결정 기록](DECISIONS.md)
 
+## 시장 수요와 롱테일 기획
+
+[P6 출처와 수집](P6-SOURCES.md) · [P7 검색량과 트렌드](P7-TRENDS.md) · [P8 롱테일 추천](P8-LONGTAIL.md) · [다음 개발 채팅 인수인계](P6-P8-HANDOFF.md)
+
+기존 글의 성과가 부족해도 새 질문을 조사할 수 있다. 직접 관측한 표현과 AI 가설을 구분하고 사람이 확인한 질문만 기존 후보로 넘긴다. P6~P8은 설계 단계다.
+
 ## 어디서 이어갈까
 
 1. 저장소의 [작업 규약](../../../AGENTS.md)과 최신 main, 진행 중인 PR을 확인한다. 대화나 예전 체크아웃만 근거로 착수하지 않는다.
@@ -20,7 +26,7 @@
 | 무엇을 준비해 어디에 쓸까? | 기획 목록과 브리프 → 기존 콘텐츠 편집기 | 실제 경험과 근거, 연결할 글, 작성 대상 |
 | 작업한 뒤 무엇이 달라졌나? | 발행·수정 기록 → 성과 비교 → 다음 판단 | 유지·수정·연결·추가 확인 |
 
-기존 [SEO Intelligence 2차](../SEO-INTELLIGENCE.md)의 ‘키워드 기회’를 콘텐츠 기획과 검증까지 확장한다. 이 폴더는 사이트의 `docs/phase1` 명세에 속한다. **SEO 2차**는 프로젝트 이름이고, **P0~P5**는 이 프로젝트 내부 순서다. 기존 SEO 구축 단계나 공개 사이트 디자인 개편과 별개로 추적한다.
+기존 [SEO Intelligence 2차](../SEO-INTELLIGENCE.md)의 ‘키워드 기회’를 콘텐츠 기획과 검증까지 확장한다. 이 폴더는 사이트의 `docs/phase1` 명세에 속한다. **SEO 2차**는 프로젝트 이름이고, **P0~P8**는 이 프로젝트 내부 순서다. 기존 SEO 구축 단계나 공개 사이트 디자인 개편과 별개로 추적한다.
 
 ## 문서 사용 원칙
 
