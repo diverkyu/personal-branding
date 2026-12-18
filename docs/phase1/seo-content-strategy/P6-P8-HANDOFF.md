@@ -6,8 +6,8 @@
 
 1. GitHub에서 최신 main과 [문서 PR #124](https://github.com/diverkyu/personal-branding/pull/124), [P1 PR #125](https://github.com/diverkyu/personal-branding/pull/125), 후속 PR의 병합 상태를 본다. 이번 설계 기준은 [main a1e7268](https://github.com/diverkyu/personal-branding/commit/a1e72682768e8471603ae3283e73a37649cb52f7), [P5 통합 코드 5514ee2](https://github.com/diverkyu/personal-branding/tree/5514ee23f0c1dd8d9925644b36460b216967e1d6)다. 문서 브랜치에는 P5 앱이 없다. 브랜치가 삭제돼도 위 커밋과 병합 결과를 대조할 수 있다.
 2. [P1~P5 배포 순서](P1-P5-RELEASE-RUNBOOK.md)와 [개발 검증](P1-P5-INTEGRATION-VERIFICATION.md)을 확인한다. P2의 보류 해제 수정과 P4의 수정 시각 보정을 포함해야 한다. 기존 0013·0014를 재작성하거나 예상 번호로 다음 마이그레이션을 만들지 않는다. P6~P8 첫 설계는 스키마 변경이 없다.
-3. [P6-01 초안 PR #128](https://github.com/diverkyu/personal-branding/pull/128)과 [P6-02 개발 커밋](https://github.com/diverkyu/personal-branding/commit/823069897828c3cc2a62e5e201de9d84f99953a7)을 확인한다. dev/seo-research-p602는 선행 작업까지 포함한 검증용 브랜치다. P5와 P6-01 병합 후 최신 main에서 P6-02 기능 커밋만 cherry-pick하고 다시 검증한다. 진행 중인 다른 채팅의 브랜치는 수정하지 않는다.
-   - 관리자 /admin/seo-strategy?view=research에서 저장된 Google 검색어를 최대 5개 표현으로 조회한다. 최근 7·28·90일 중 노출 상위 30개를 표시한다. 분야는 기획용이며 페이지와 검색어를 임의 연결하지 않는다. 실계정 로그인과 실제 저장본 대조는 남아 있다.
+3. [P6-01 초안 PR #128](https://github.com/diverkyu/personal-branding/pull/128)과 P6-02 [화면 연결](https://github.com/diverkyu/personal-branding/commit/823069897828c3cc2a62e5e201de9d84f99953a7) · [자료 범위와 동기화 상태 보강](https://github.com/diverkyu/personal-branding/commit/f19897f5d454227fd367831a45a74a83d94229b5)을 확인한다. `dev/seo-research-p602`는 선행 작업을 포함한 검증용 브랜치다. P5와 P6-01 병합 후 최신 `main`에서 두 P6-02 커밋을 위 순서로 적용하고 다시 검증한다.
+   - 관리자 `/admin/seo-strategy?view=research`에서 저장된 Google 검색어를 최대 5개 표현으로 조회한다. 최근 7·28·90일 중 노출 상위 30개를 표시한다. 분야는 기획용이다. Neon 개발 DB의 합성 저장본으로 보홀·AI 지표, 저장된 0과 자료 부족, 동기화 시도·성공 시각, 지연·인증 오류까지 확인했다. 실제 운영 자료 대조는 남아 있다. [검증 결과](P6-SOURCES.md#p6-02-개발-db-검증)
    - 다음은 **P6-03**이다. 최신 P6-01의 dimension 및 단위 검증을 재사용한다. 네이버 상대 관심도는 group 단위다. 모의 자료만 사용하고 실제 키·외부 호출·저장은 제외한다.
 4. 실제 자료를 쓰기 전에 Google·Bing의 마지막 시도와 성공, 관측 최종일, 오류와 잘림을 다시 확인한다. 12/15 오전 운영 점검에서 양쪽 마지막 시도는 12/7 KST였다. 주간 GitHub 진단이 성공해도 일간 성과 동기화는 별개다. 지연 사례를 시험에 넣고 최신성 문제가 남으면 연동 성공으로 기록하지 않는다. 크론 복구를 P6의 부수 효과로 처리하지 않는다.
 
