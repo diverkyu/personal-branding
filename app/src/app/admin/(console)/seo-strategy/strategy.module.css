@@ -84,3 +84,10 @@
   .sectionHead { align-items: flex-start; }
   .filters .button { padding-inline: 7px; font-size: 13px; }
 }
+
+.trends { overflow: auto; max-height: 26rem; margin-block: 12px; }
+.trends table { width: 100%; border-spacing: 0; font-size: 14px; font-variant-numeric: tabular-nums; }
+.trends th, .trends td { text-align: right; padding: 8px 5px; border-bottom: 1px solid var(--kyu-line); }
+.trends th:first-child { text-align: left; white-space: nowrap; }
+.trends thead th { position: sticky; top: 0; background: var(--kyu-paper); min-width: 5rem; }
+.trends tbody th { font-weight: normal; }

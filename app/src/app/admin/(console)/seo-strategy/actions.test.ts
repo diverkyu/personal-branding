@@ -33,6 +33,22 @@ it("리서치는 인증 전에 DB를 열지 않고 식별정보가 섞인 입력
   expect(adminDb).not.toHaveBeenCalled();
 });
 
+it("네이버 조회도 인증과 입력 검사를 먼저 거치고 기본 비활성 시 DB를 열지 않는다", async () => {
+  const form = new FormData();
+  form.set("source", "naver");
+  form.set("field", "freediving");
+  form.set("seeds", "보홀");
+  vi.mocked(requireAdmin).mockRejectedValueOnce(new Error("NEXT_REDIRECT"));
+  await expect(researchAction({}, form)).rejects.toThrow("NEXT_REDIRECT");
+  vi.stubEnv("NAVER_TREND_ENABLED", "false");
+  try {
+    expect((await researchAction({}, form)).error).toContain("비활성");
+    form.set("seeds", "sample@example.org");
+    expect((await researchAction({}, form)).error).toContain("식별");
+    expect(adminDb).not.toHaveBeenCalled();
+  } finally { vi.unstubAllEnvs(); }
+});
+
 it("모든 쓰기 경로는 관리자 확인이 실패하면 DB에 접근하지 않는다", async () => {
   vi.mocked(requireAdmin).mockRejectedValue(new Error("NEXT_REDIRECT"));
   for (const action of [candidateAction, reviewAction, planAction, briefAction, contentEditorAction, followUpAction]) {
@@ -74,4 +90,37 @@ it("기획을 열 때 서버에서 확인한 글의 편집기로 이동한다", 
   await contentEditorAction({}, form);
   expect(openStrategyPlanContent).toHaveBeenCalledWith(expect.anything(), admin, "plan", 1, "open");
   expect(redirect).toHaveBeenCalledWith("/admin/contents/linked-story");
+});
+
+it("네이버를 선택하면 같은 요청의 그룹 순서로 0과 누락을 구분하고 Google DB를 열지 않는다", async () => {
+  const form = new FormData();
+  form.set("source", "naver");
+  form.set("field", "freediving");
+  form.set("seeds", "보홀\n보홀 다이빙");
+  form.set("days", "7");
+  vi.stubEnv("VERCEL", undefined);
+  vi.stubEnv("NAVER_TREND_ENABLED", "true");
+  vi.stubEnv("NAVER_TREND_CLIENT_ID", "fixture-id");
+  vi.stubEnv("NAVER_TREND_CLIENT_SECRET", "fixture-secret");
+  vi.stubEnv("NAVER_TREND_REMAINING", "1");
+  vi.stubEnv("NAVER_TREND_BUDGET", "1");
+  const http = vi.fn(async (_url, options) => {
+    const { startDate, endDate, timeUnit } = JSON.parse(options.body);
+    return Response.json({ startDate, endDate, timeUnit, results: [
+      { title: "보홀 다이빙", keywords: ["보홀 다이빙"], data: [] },
+      { title: "보홀", keywords: ["보홀"], data: [{ period: endDate, ratio: 0 }] },
+    ] });
+  });
+  vi.stubGlobal("fetch", http);
+  try {
+    const result = await researchAction({}, form);
+    expect(result.trend?.dates).toHaveLength(7);
+    expect(result.trend?.dates[0]?.values).toEqual([0, null]);
+    expect(JSON.stringify(result)).not.toContain("fixture");
+    expect(http).toHaveBeenCalledTimes(1);
+    expect(adminDb).not.toHaveBeenCalled();
+  } finally {
+    vi.unstubAllGlobals();
+    vi.unstubAllEnvs();
+  }
 });
