@@ -227,7 +227,7 @@ async function uniqueSlug(db: AdminDb, type: string, base: string): Promise<stri
   throw new AppError("validation", "주소 이름을 만들 수 없습니다. 직접 입력해 주세요.");
 }
 
-export async function createContent(db: AdminDb, admin: AdminSession, input: { type: string; title: string }): Promise<ContentRow> {
+export async function prepareContentDraft(db: AdminDb, admin: AdminSession, input: { type: string; title: string }) {
   if (!isContentType(input.type)) throw new AppError("validation", "알 수 없는 콘텐츠 유형입니다.");
   const title = input.title.replace(/\s+/g, " ").trim();
   const titleMax = CONTENT_TYPES[input.type]?.titleMax ?? LIMITS.title;
@@ -236,16 +236,24 @@ export async function createContent(db: AdminDb, admin: AdminSession, input: { t
   const fromTitle = slugFromTitle(title);
   const base = validateSlug(fromTitle) === null ? fromTitle : `${input.type}-${new Date().toISOString().slice(0, 10).replace(/-/g, "")}`;
   const slug = await uniqueSlug(db, input.type, base);
+  return {
+    type: input.type, slug, title, body: EMPTY_BODY as unknown as Record<string, unknown>,
+    fields: CONTENT_TYPES[input.type]?.fields?.empty() ?? {}, createdBy: admin.userId, updatedBy: admin.userId,
+  };
+}
+
+export async function createContent(db: AdminDb, admin: AdminSession, input: { type: string; title: string }): Promise<ContentRow> {
+  const draft = await prepareContentDraft(db, admin, input);
   const [row] = await db
     .insert(contents)
-    .values({ type: input.type, slug, title, body: EMPTY_BODY as unknown as Record<string, unknown>, fields: CONTENT_TYPES[input.type]?.fields?.empty() ?? {}, createdBy: admin.userId, updatedBy: admin.userId })
+    .values(draft)
     .returning();
   if (!row) throw new AppError("external", "저장 결과가 비어 있습니다.");
   await recordAudit(db, admin, { action: "content.create", targetType: "content", targetId: row.id, meta: { type: input.type } });
   return row;
 }
 
-function isUniqueViolation(error: unknown): boolean {
+export function isUniqueViolation(error: unknown): boolean {
   const e = error as { code?: string; cause?: { code?: string } } | null;
   return e?.code === "23505" || e?.cause?.code === "23505";
 }
@@ -442,19 +450,20 @@ export async function publishDraft(db: AdminDb, admin: AdminSession, id: string,
   const problems = await publishProblems(db, admin, row, true);
   if (problems.length > 0) throw new AppError("validation", problems.join(" "));
   const clean = cleanEdit({ ...editableView(row), slug: row.slug }, row.type);
+  const appliedAt = new Date();
   const updated = await db
     .update(contents)
     .set({
       ...columnsOf(clean),
       draft: null,
       version: version + 1,
-      updatedAt: new Date(),
+      updatedAt: appliedAt,
       updatedBy: admin.userId,
     })
     .where(and(eq(contents.id, id), eq(contents.version, version), eq(contents.status, "published")))
     .returning({ version: contents.version });
   if (updated.length === 0) throw new AppError("validation", "다른 곳에서 먼저 저장했습니다. 새로고침한 뒤 다시 시도해 주세요.");
-  await recordAudit(db, admin, { action: "content.publish_draft", targetType: "content", targetId: id });
+  await recordAudit(db, admin, { action: "content.publish_draft", targetType: "content", targetId: id, at: appliedAt });
   return { version: version + 1 };
 }
 

@@ -193,6 +193,8 @@ describe("발행된 글 수정 (초안 칸)", () => {
     expect(row.title).toBe("바꾼 제목");
     expect(row.draft).toBeNull();
     expect(row.publishedAt?.toISOString()).toBe(NOW.toISOString()); // 처음 공개된 시각은 유지
+    const event = (await listAudit(db, admin, 1)).items.find((item) => item.action === "content.publish_draft" && item.targetId === c.id);
+    expect(event?.at).toEqual(row.updatedAt);
   });
 
   it("수정 내용을 버릴 수 있고, 발행된 글의 주소 이름은 바꿀 수 없다", async () => {

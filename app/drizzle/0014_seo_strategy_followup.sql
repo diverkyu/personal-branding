@@ -1,0 +1,2 @@
+ALTER TABLE "seo_strategy_candidates" ADD COLUMN "follow_up_plan_id" uuid;--> statement-breakpoint
+ALTER TABLE "seo_strategy_candidates" ADD CONSTRAINT "seo_strategy_candidates_follow_up_plan_id_seo_strategy_plans_id_fk" FOREIGN KEY ("follow_up_plan_id") REFERENCES "public"."seo_strategy_plans"("id") ON DELETE set null ON UPDATE no action;
