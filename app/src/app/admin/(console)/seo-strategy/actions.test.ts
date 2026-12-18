@@ -16,9 +16,22 @@ import { createStrategyCandidate, createStrategyPlan, getStrategyCandidate, open
 import { listStrategyPublicContent } from "@/data/seo/strategyWorkspace";
 import { requireAdmin } from "@/lib/auth/session";
 import { redirect } from "next/navigation";
-import { briefAction, candidateAction, contentEditorAction, followUpAction, planAction, reviewAction } from "./actions";
+import { researchAction, briefAction, candidateAction, contentEditorAction, followUpAction, planAction, reviewAction } from "./actions";
 
 beforeEach(() => { vi.resetAllMocks(); });
+
+it("리서치는 인증 전에 DB를 열지 않고 식별정보가 섞인 입력을 반사하지 않는다", async () => {
+  const form = new FormData();
+  form.set("field", "freediving");
+  form.set("seeds", "sample@example.org");
+  vi.mocked(requireAdmin).mockRejectedValueOnce(new Error("NEXT_REDIRECT"));
+  await expect(researchAction({}, form)).rejects.toThrow("NEXT_REDIRECT");
+  vi.mocked(requireAdmin).mockResolvedValue({ userId: "test", name: "시험", email: "admin@example.test" });
+  const result = await researchAction({}, form);
+  expect(result.error).toContain("식별");
+  expect(result.error).not.toContain("@");
+  expect(adminDb).not.toHaveBeenCalled();
+});
 
 it("모든 쓰기 경로는 관리자 확인이 실패하면 DB에 접근하지 않는다", async () => {
   vi.mocked(requireAdmin).mockRejectedValue(new Error("NEXT_REDIRECT"));

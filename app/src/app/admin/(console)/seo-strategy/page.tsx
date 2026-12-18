@@ -17,6 +17,7 @@ import adminStyles from "../../admin.module.css";
 import tabs from "../AdminTabs.module.css";
 import { BriefForm, CandidateButton, CandidateEditor, PlanEditorButton, ReviewDecision } from "./StrategyForms";
 import { PerformancePanel } from "./PerformancePanel";
+import { ResearchPanel } from "./ResearchPanel";
 import { StrategyRoutines } from "./StrategyRoutines";
 import styles from "./strategy.module.css";
 
@@ -188,6 +189,11 @@ export default async function SeoStrategyPage({ searchParams }: { searchParams: 
   const days = performanceDays(params.days);
   const origin = resolveSiteUrl(process.env).url.origin;
   const now = new Date();
+  if (view === "research") return <>
+    <h1 className={adminStyles.h1}>SEO 콘텐츠 전략</h1>
+    <StrategyTabs view={view} field={field} />
+    <ResearchPanel key={field} field={field} />
+  </>;
   if (view === "routines") return <>
     <h1 className={adminStyles.h1}>SEO 콘텐츠 전략</h1>
     <StrategyTabs view={view} field="all" />

@@ -5,7 +5,9 @@ import { redirect } from "next/navigation";
 import { resolveSiteUrl } from "@/config/env";
 import type { AdminDb } from "@/data/admin/db";
 import { adminDb } from "@/data/admin/dbServer";
-import { createStrategyCandidate, createStrategyFollowUp, createStrategyPlan, getStrategyCandidate, openStrategyPlanContent, reviewStrategyCandidate, saveStrategyBrief, saveStrategyCandidate } from "@/data/seo/strategy";
+import { queryReport, queryRequest, type QueryReport } from "@/seo/strategy/research/queries";
+import { performanceDays } from "@/seo/strategy/performance";
+import { readStrategyGoogleSnapshot, createStrategyCandidate, createStrategyFollowUp, createStrategyPlan, getStrategyCandidate, openStrategyPlanContent, reviewStrategyCandidate, saveStrategyBrief, saveStrategyCandidate } from "@/data/seo/strategy";
 import { listStrategyPublicContent } from "@/data/seo/strategyWorkspace";
 import { requireAdmin } from "@/lib/auth/session";
 import type { AdminSession } from "@/lib/auth/types";
@@ -22,6 +24,23 @@ export interface StrategyFormState {
 function value(form: FormData, name: string) {
   const field = form.get(name);
   return typeof field === "string" ? field : "";
+}
+
+interface ResearchState { report?: QueryReport; error?: string }
+
+export async function researchAction(_: ResearchState, form: FormData): Promise<ResearchState> {
+  const admin = await requireAdmin();
+  const now = new Date();
+  const days = performanceDays(value(form, "days"));
+  try {
+    const seeds = value(form, "seeds").split(/\r?\n/).filter(line => line.trim());
+    const request = queryRequest(value(form, "field"), seeds, days, now);
+    const google = await readStrategyGoogleSnapshot(adminDb(), admin, days, now);
+    return { report: queryReport(request, google.snapshot, google.state, now) };
+  } catch (error) {
+    if (error instanceof AppError && error.kind === "validation") return { error: error.message };
+    return { error: "저장된 검색어를 불러오지 못했습니다. 잠시 뒤 다시 시도해 주세요." };
+  }
 }
 
 async function perform<T>(write: (db: AdminDb, admin: AdminSession) => Promise<T>) {
