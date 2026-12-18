@@ -15,6 +15,8 @@ import pages from "../../../pages.module.css";
 import styles from "../../tours/[slug]/page.module.css";
 import { pageMeta } from "@/lib/seo";
 import { usesEditorialDesign } from "@/config/editorial";
+import { contactConfig } from "@/config/site";
+import { getSiteSettings } from "@/settings/read";
 
 interface Props {
   params: Promise<{ slug: string }>;
@@ -37,6 +39,9 @@ export default async function EquipmentDetailPage({ params }: Props) {
   const item = await getEquipment((await params).slug);
   if (!item) notFound();
   const others = (await listEquipment()).filter((e) => e.category === item.category && e.slug !== item.slug).slice(0, 3);
+  const inquiryEmail =
+    item.action === "inquiry" ? (await getSiteSettings())["contact.email"] || contactConfig.email : null;
+  const inquirySubject = `[KYU] ${item.name.replace(/\s+/g, " ").trim()} 문의`;
   const info = [
     { label: "카테고리", value: <Link href={`/freediving/equipment?category=${encodeURIComponent(item.category)}`}>{item.category}</Link> },
     ...(item.brand ? [{ label: "브랜드", value: item.brand }] : []),
@@ -81,9 +86,9 @@ export default async function EquipmentDetailPage({ params }: Props) {
           {item.affiliate ? <p style={{ marginTop: 12, fontSize: 13, color: "var(--kyu-ink-sub)" }}>{AFFILIATE_NOTICE}</p> : null}
         </div>
       ) : null}
-      {item.action === "inquiry" ? (
+      {inquiryEmail ? (
         <div className={pages.after}>
-          <Button href="/contact" variant="outline" surface="light" size="M">
+          <Button href={`mailto:${inquiryEmail}?subject=${encodeURIComponent(inquirySubject)}`} variant="outline" surface="light" size="M">
             {item.buttonLabel || "문의하기"}
           </Button>
         </div>
