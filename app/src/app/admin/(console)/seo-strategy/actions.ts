@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { resolveSiteUrl } from "@/config/env";
 import type { AdminDb } from "@/data/admin/db";
 import { adminDb } from "@/data/admin/dbServer";
+import { ERROR_LABELS } from "@/data/seo/providers";
 import { queryReport, queryRequest, type QueryReport } from "@/seo/strategy/research/queries";
 import { performanceDays } from "@/seo/strategy/performance";
 import { readStrategyGoogleSnapshot, createStrategyCandidate, createStrategyFollowUp, createStrategyPlan, getStrategyCandidate, openStrategyPlanContent, reviewStrategyCandidate, saveStrategyBrief, saveStrategyCandidate } from "@/data/seo/strategy";
@@ -32,13 +33,21 @@ export async function researchAction(_: ResearchState, form: FormData): Promise<
   const admin = await requireAdmin();
   const now = new Date();
   const days = performanceDays(value(form, "days"));
+  let request: ReturnType<typeof queryRequest>;
   try {
     const seeds = value(form, "seeds").split(/\r?\n/).filter(line => line.trim());
-    const request = queryRequest(value(form, "field"), seeds, days, now);
-    const google = await readStrategyGoogleSnapshot(adminDb(), admin, days, now);
-    return { report: queryReport(request, google.snapshot, google.state, now) };
+    request = queryRequest(value(form, "field"), seeds, days, now);
   } catch (error) {
     if (error instanceof AppError && error.kind === "validation") return { error: error.message };
+    throw error;
+  }
+  try {
+    const google = await readStrategyGoogleSnapshot(adminDb(), admin, days, now);
+    const { errorCode } = google.state;
+    const syncError = errorCode ? (Object.hasOwn(ERROR_LABELS, errorCode) ? ERROR_LABELS[errorCode]! : "연동 오류") : null;
+    return { report: { ...queryReport(request, google.snapshot, google.state, now), syncError } };
+  } catch (error) {
+    logger.warn("seo.strategy.research.read", { outcome: "failed", errorKind: errorKindOf(error) });
     return { error: "저장된 검색어를 불러오지 못했습니다. 잠시 뒤 다시 시도해 주세요." };
   }
 }

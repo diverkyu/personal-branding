@@ -1,6 +1,8 @@
 "use client";
 
 import { useActionState, useState } from "react";
+import Link from "next/link";
+import { formatDateTimeKst } from "@/lib/format";
 import { OFFICIAL } from "@/seo/model";
 import { STRATEGY_FIELDS, type StrategyFilter } from "@/seo/strategy/view";
 import { PERFORMANCE_DAYS } from "@/seo/strategy/performance";
@@ -9,19 +11,26 @@ import { researchAction } from "./actions";
 import styles from "./strategy.module.css";
 
 const number = new Intl.NumberFormat("ko-KR", { maximumFractionDigits: 2 });
+const stamp = (date: string | null) => date ? formatDateTimeKst(date) + " KST" : "기록 없음";
 
 export function QueryResults({ report: r }: { report: QueryReport }) {
+  const syncStatus = r.syncError ? "동기화 실패" : !r.configured ? "미연동" :
+    r.attemptedAt && (!r.fetchedAt || r.attemptedAt > r.fetchedAt) ? "최근 시도 결과 미확인" :
+    r.hasSnapshot ? "마지막 성공 자료" : "성공 기록 없음";
   return <section className={styles.card} aria-label="Google 검색어 관측">
-    <h3>{r.keys.join(" · ")} 검색 결과</h3>
+    <h3>{r.seeds.join(" · ")} 검색 결과</h3>
     <p className={styles.note}>{STRATEGY_FIELDS[r.field]} 기획 · {r.start} ~ {r.end} (미국 태평양 시간)</p>
-    <p className={styles.note}>사이트 일별 자료 {r.coverage}/{r.days}일 · 검색어 자료 최종일 {r.latest ?? "미확인"}</p>
-    <p className={styles.note}>마지막 수집 성공 {r.fetchedAt ? new Date(r.fetchedAt).toLocaleString("ko-KR", { timeZone: "Asia/Seoul" }) + " KST" : "기록 없음"}</p>
-    {!r.configured && <p>Google 연동 설정을 확인해 주세요.</p>}
-    {r.failed && <p>최근 동기화가 실패했습니다. 이전에 저장된 자료만 표시합니다.</p>}
+    <p className={styles.note}>검색어 자료 {r.queryDays}/{r.days}일 · 검색어 자료 최종일 {r.latest ?? "미확인"}</p>
+    <p><strong>Google · {syncStatus}</strong>{r.syncError && <> · {r.syncError}</>}</p>
+    <p className={styles.note}>마지막 시도 {stamp(r.attemptedAt)} · 마지막 성공 {stamp(r.fetchedAt)}</p>
+    {!r.configured && <p><Link href="/admin/seo/connections">Google 연동 설정 확인</Link></p>}
+    {r.syncError && r.hasSnapshot && <p>이전에 저장된 성공 자료를 표시합니다.</p>}
     {r.stale && <p>수집이 지연됐습니다. 최신 검색 추이는 원본에서 확인해 주세요.</p>}
-    {r.truncated && <p>상위 검색어 일부만 수집됐습니다.</p>}
+    {r.truncated && <p>저장본이 수집 한도에 도달했습니다. 검색어 자료가 일부 빠졌을 수 있습니다.</p>}
     {r.invalid && <p>서로 다른 값이 있거나 형식이 맞지 않는 관측값을 제외했습니다.</p>}
-    {!r.rows.length ? <p>해당 기간에 확인된 검색어가 없습니다. 검색 수요는 미확인입니다.</p> : <>
+    {!r.rows.length ? <p>자료 부족 · {!r.hasSnapshot ? "아직 성공 저장본이 없습니다." : !r.queryDays ?
+      "선택 기간에 확인 가능한 검색어 자료가 없습니다." : "저장본에 입력한 표현과 일치하는 검색어가 없습니다."} 검색 수요는 미확인입니다.</p> : <>
+      {r.queryDays < r.days && <p>일부 날짜의 검색어 자료만 확인됩니다.</p>}
       <p className={styles.note}>노출순 {r.rows.length}개 / 전체 일치 {r.count}개 · 관측일에 한해 집계</p>
       <dl className={styles.details}>
         {r.rows.map(row => <div key={row.phrase}>
@@ -44,7 +53,7 @@ export function ResearchPanel({ field }: { field: StrategyFilter }) {
     <div className={styles.stack}>
       <div className={styles.card}>
         <h2>우리 사이트가 노출된 검색어</h2>
-        <p className={styles.note}>Google 웹 검색에서 입력한 표현 중 하나라도 포함된 검색어를 찾습니다. 전체 지역과 기기를 포함하며 시장 검색량은 알 수 없습니다.</p>
+        <p className={styles.note}>Google 웹 검색 저장본에서 입력한 표현을 포함한 검색어를 찾습니다. 전체 지역·기기의 자사 노출이며 시장 검색량은 미확인입니다.</p>
         <form action={action} onReset={event => event.preventDefault()} className={styles.editor} autoComplete="off">
           <div className={styles.fields}>
             <label>기획 분야<select name="field" value={topic} onChange={e => setTopic(e.target.value)} disabled={pending}>
@@ -58,7 +67,7 @@ export function ResearchPanel({ field }: { field: StrategyFilter }) {
             <textarea name="seeds" rows={3} required value={seeds} onChange={e => setSeeds(e.target.value)}
               disabled={pending} placeholder={"보홀\n발리카삭"} />
           </label>
-          <p className={styles.note}>분야는 기획용입니다. 페이지별 유입과 연결하지 않습니다. 입력한 표현은 저장하지 않습니다.</p>
+          <p className={styles.note}>분야는 기획용입니다. 페이지별 유입은 검색 성과 메뉴에서 확인하세요. 입력한 표현과 조회 결과는 화면을 나가면 사라집니다.</p>
           <div className={styles.actions}><button disabled={pending} className={styles.primary}>{pending ? "조회 중…" : "저장된 검색어 조회"}</button></div>
         </form>
       </div>
