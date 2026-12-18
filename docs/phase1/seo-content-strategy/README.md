@@ -8,7 +8,7 @@
 
 [P6 출처와 수집](P6-SOURCES.md) · [P7 검색량과 트렌드](P7-TRENDS.md) · [P8 롱테일 추천](P8-LONGTAIL.md) · [다음 개발 채팅 인수인계](P6-P8-HANDOFF.md)
 
-기존 글의 성과가 부족해도 새 질문을 조사할 수 있다. 직접 관측한 표현과 AI 가설을 구분하고 사람이 확인한 질문만 기존 후보로 넘긴다. [P6-01 초안 PR #128](https://github.com/diverkyu/personal-branding/pull/128)에 입력·관측 검증을 구현했다. [P6-02 개발 커밋](https://github.com/diverkyu/personal-branding/commit/823069897828c3cc2a62e5e201de9d84f99953a7)에서 저장된 Google 검색어 조회를 추가했다. 자사 노출은 시장 검색량과 구분한다. 운영 반영 전이며 다음은 [P6-03 네이버 모의 검증](P6-P8-HANDOFF.md)이다.
+기존 글의 성과가 부족해도 새 질문을 조사할 수 있다. 직접 관측한 표현과 AI 가설을 구분하고 사람이 확인한 질문만 기존 후보로 넘긴다. [P6-01 초안 PR #128](https://github.com/diverkyu/personal-branding/pull/128)에 입력·관측 검증을 구현했다. [P6-02 개발 커밋](https://github.com/diverkyu/personal-branding/commit/823069897828c3cc2a62e5e201de9d84f99953a7)에서 저장된 Google 검색어 조회를 추가했다. 자사 노출은 시장 검색량과 구분한다. [P6-03 개발 커밋](https://github.com/diverkyu/personal-branding/commit/5e21a6108ed1bb0c689c23f77753749a547fb591)에서 [네이버 모의 검증](P6-SOURCES.md#p6-03-모의-검증)을 마쳤다. 실제 조회와 운영 반영은 대기 중이며 다음은 [P7-01](P6-P8-HANDOFF.md)이다.
 
 ## 어디서 이어갈까
 
