@@ -7,6 +7,8 @@ import type { AdminDb } from "@/data/admin/db";
 import { adminDb } from "@/data/admin/dbServer";
 import { ERROR_LABELS } from "@/data/seo/providers";
 import { queryReport, queryRequest, type QueryReport } from "@/seo/strategy/research/queries";
+import { fetchTrend } from "@/data/seo/research/naverServer";
+import { trendRequest } from "@/seo/strategy/research/naver";
 import { performanceDays } from "@/seo/strategy/performance";
 import { readStrategyGoogleSnapshot, createStrategyCandidate, createStrategyFollowUp, createStrategyPlan, getStrategyCandidate, openStrategyPlanContent, reviewStrategyCandidate, saveStrategyBrief, saveStrategyCandidate } from "@/data/seo/strategy";
 import { listStrategyPublicContent } from "@/data/seo/strategyWorkspace";
@@ -27,7 +29,36 @@ function value(form: FormData, name: string) {
   return typeof field === "string" ? field : "";
 }
 
-interface ResearchState { report?: QueryReport; error?: string }
+interface ResearchState {
+  report?: QueryReport;
+  trend?: { start: string; end: string; groups: string[]; dates: { day: string; values: (number | null)[] }[] };
+  error?: string;
+}
+
+async function naverReport(req: ReturnType<typeof trendRequest>): Promise<ResearchState> {
+  const result = await fetchTrend(req);
+  if ("error" in result) {
+    const messages = {
+      disabled: "네이버 조회가 비활성화되어 있습니다.",
+      denied: "네이버 API 사용 권한을 확인해 주세요.",
+      busy: "다른 네이버 조회가 진행 중입니다.",
+      limited: "네이버 조회 한도에 도달했습니다.",
+      failed: "네이버 응답을 확인할 수 없습니다. 잠시 뒤 다시 시도해 주세요.",
+    };
+    const retry = result.retryAt ? " 재시도 가능 시각 " +
+      new Date(result.retryAt).toLocaleString("ko-KR", { timeZone: "Asia/Seoul" }) + " KST" : "";
+    return { error: messages[result.error] + retry };
+  }
+  const groups = req.keywordGroups.map(g => g.groupName);
+  const byDay = new Map<string, Map<string, number>>();
+  for (const row of result.data.rows) {
+    const group = byDay.get(row.start) ?? new Map<string, number>();
+    if (row.state === "observed" && typeof row.value === "number") group.set(row.original, row.value);
+    byDay.set(row.start, group);
+  }
+  const dates = [...byDay].reverse().map(([day, values]) => ({ day, values: groups.map(g => values.get(g) ?? null) }));
+  return { trend: { start: req.startDate, end: req.endDate, groups, dates } };
+}
 
 export async function researchAction(_: ResearchState, form: FormData): Promise<ResearchState> {
   const admin = await requireAdmin();
@@ -36,6 +67,9 @@ export async function researchAction(_: ResearchState, form: FormData): Promise<
   let request: ReturnType<typeof queryRequest>;
   try {
     const seeds = value(form, "seeds").split(/\r?\n/).filter(line => line.trim());
+    if (value(form, "source") === "naver") {
+      return await naverReport(trendRequest(value(form, "field"), seeds, days, now));
+    }
     request = queryRequest(value(form, "field"), seeds, days, now);
   } catch (error) {
     if (error instanceof AppError && error.kind === "validation") return { error: error.message };

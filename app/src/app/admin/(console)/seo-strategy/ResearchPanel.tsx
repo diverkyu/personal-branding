@@ -44,7 +44,7 @@ export function QueryResults({ report: r }: { report: QueryReport }) {
   </section>;
 }
 
-export function ResearchPanel({ field }: { field: StrategyFilter }) {
+export function ResearchPanel({ field, naver }: { field: StrategyFilter; naver: boolean }) {
   const [state, action, pending] = useActionState(researchAction, {});
   const [seeds, setSeeds] = useState("");
   const [topic, setTopic] = useState<string>(field === "all" ? "freediving" : field);
@@ -52,7 +52,7 @@ export function ResearchPanel({ field }: { field: StrategyFilter }) {
   return <section className={styles.workspace} aria-label="검색어 리서치">
     <div className={styles.stack}>
       <div className={styles.card}>
-        <h2>우리 사이트가 노출된 검색어</h2>
+        <h2>검색어 리서치</h2>
         <p className={styles.note}>Google 웹 검색 저장본에서 입력한 표현을 포함한 검색어를 찾습니다. 전체 지역·기기의 자사 노출이며 시장 검색량은 미확인입니다.</p>
         <form action={action} onReset={event => event.preventDefault()} className={styles.editor} autoComplete="off">
           <div className={styles.fields}>
@@ -68,11 +68,34 @@ export function ResearchPanel({ field }: { field: StrategyFilter }) {
               disabled={pending} placeholder={"보홀\n발리카삭"} />
           </label>
           <p className={styles.note}>분야는 기획용입니다. 페이지별 유입은 검색 성과 메뉴에서 확인하세요. 입력한 표현과 조회 결과는 화면을 나가면 사라집니다.</p>
-          <div className={styles.actions}><button disabled={pending} className={styles.primary}>{pending ? "조회 중…" : "저장된 검색어 조회"}</button></div>
+          <div className={styles.actions}><button disabled={pending} className={styles.primary}>{pending ? "조회 중…" : "Google 저장 자료 조회"}</button></div>
+          <details>
+            <summary>네이버 데이터랩 · 상대 관심도</summary>
+            <p className={styles.note}>위 검색어를 한 줄씩 개별 그룹으로 묶어 최근 {days}일(한국 시간 어제까지)의 일별 추이를 비교합니다. 모든 기기·연령·성별을 포함합니다.</p>
+            {naver ? <>
+              <p>네이버에 보낼 검색어 · {seeds.split(/\r?\n/).filter(s => s.trim()).join(" · ") || "입력 대기"}</p>
+              <button className={styles.primary} name="source" value="naver" disabled={pending}>네이버에 전송하고 조회 (1회)</button>
+            </> : <p>네이버 조회가 꺼져 있습니다. Google 저장 자료는 계속 조회할 수 있습니다.</p>}
+          </details>
         </form>
       </div>
       <div aria-live="polite" aria-busy={pending}>
         {!pending && state.error && <p role="alert">{state.error}</p>}
+        {!pending && state.trend && <section className={styles.card}>
+          <h3>네이버 일별 상대 관심도</h3>
+          <p>{state.trend.start} ~ {state.trend.end} (한국 시간)</p>
+          <p className={styles.note}>이번 조회에서 가장 높은 관심도가 100입니다. 월간 검색 횟수로 환산하거나 다른 조회와 직접 비교할 수 없습니다. — 표시는 자료 누락입니다.</p>
+          <div className={styles.trends} tabIndex={0} role="region" aria-label="검색어별 일별 상대 관심도">
+            <table>
+              <thead><tr><th scope="col">날짜</th>{state.trend.groups.map(g => <th scope="col" key={g}>{g}</th>)}</tr></thead>
+              <tbody>{state.trend.dates.map(({ day, values }) => <tr key={day}>
+                <th scope="row">{day}</th>
+                {values.map((v, i) => <td key={i}>{v ?? "—"}</td>)}
+              </tr>)}</tbody>
+            </table>
+          </div>
+          <a href="https://datalab.naver.com/keyword/trendSearch.naver" target="_blank" rel="noopener noreferrer">네이버 데이터랩에서 확인 ↗</a>
+        </section>}
         {!pending && state.report && <QueryResults report={state.report} />}
       </div>
     </div>
