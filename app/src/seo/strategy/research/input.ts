@@ -4,14 +4,15 @@ import { FIELD_LABELS, validDate, type ContentField } from "@/seo/model";
 export type ResearchField = Exclude<ContentField, "unknown">;
 export const MAX_GROUPS = 5;
 const MAX_LENGTH = 80;
-const control = /[\p{Cc}\p{Cf}]/u;
+const control = /[\p{Cc}\p{Cf}\p{Cs}\p{Zl}\p{Zp}]/u;
 const identifier = /@|(?:\+?82[ .-]?)?0?1[016789][ .-]?\d{3,4}[ .-]?\d{4}|\d{6}[ -]?[1-8]\d{6}/u;
 
 export function keyword(value: unknown) {
   if (typeof value === "string" && !control.test(value)) {
-    const text = value.normalize("NFKC").trim().replace(/\s+/gu, " ");
-    if (text && Array.from(text).length <= MAX_LENGTH && !identifier.test(text)) {
-      return { original: value, key: text.toLowerCase() };
+    const original = value.trim();
+    const key = original.normalize("NFKC").trim().replace(/\s+/gu, " ").toLowerCase();
+    if (key && Array.from(original).length <= MAX_LENGTH && Array.from(key).length <= MAX_LENGTH && !identifier.test(key)) {
+      return { original, key };
     }
   }
   throw new AppError("validation", "개인 식별 정보 없이 검색어를 1~80자로 입력해 주세요.");
