@@ -1,12 +1,12 @@
 # 다음 개발 채팅 인수인계 · P6~P8
 
-**2026-12-15 · 설계 완료, 구현 전**. 이 파일은 개발 순서와 인수 기준을 설명한다. 현재 진행 상태와 실제 승인 내역은 [TRACKING](TRACKING.md)이 기준이다. [프로젝트 홈](README.md) · [작업 규약](../../../AGENTS.md) · [결정 기록](DECISIONS.md) · [출처 검토](SOURCES.md)
+**2026-12-18 · P6-01 로컬 검증 완료, 미병합**. 이 파일은 개발 순서와 인수 기준을 설명한다. 현재 진행 상태와 실제 승인 내역은 [TRACKING](TRACKING.md)이 기준이다. [프로젝트 홈](README.md) · [작업 규약](../../../AGENTS.md) · [결정 기록](DECISIONS.md) · [출처 검토](SOURCES.md)
 
 ## 시작할 때 확인할 것
 
 1. GitHub에서 최신 main과 [문서 PR #124](https://github.com/diverkyu/personal-branding/pull/124), [P1 PR #125](https://github.com/diverkyu/personal-branding/pull/125), 후속 PR의 병합 상태를 본다. 이번 설계 기준은 [main a1e7268](https://github.com/diverkyu/personal-branding/commit/a1e72682768e8471603ae3283e73a37649cb52f7), [P5 통합 코드 5514ee2](https://github.com/diverkyu/personal-branding/tree/5514ee23f0c1dd8d9925644b36460b216967e1d6)다. 문서 브랜치에는 P5 앱이 없다. 브랜치가 삭제돼도 위 커밋과 병합 결과를 대조할 수 있다.
 2. [P1~P5 배포 순서](P1-P5-RELEASE-RUNBOOK.md)와 [개발 검증](P1-P5-INTEGRATION-VERIFICATION.md)을 확인한다. P2의 보류 해제 수정과 P4의 수정 시각 보정을 포함해야 한다. 기존 0013·0014를 재작성하거나 예상 번호로 다음 마이그레이션을 만들지 않는다. P6~P8 첫 설계는 스키마 변경이 없다.
-3. 개발을 요청받으면 **P6-01의 합성 표본과 반환 계약부터** 시작한다. P5 미병합 시 위 통합 코드는 읽기 기준으로 두고 독립 순수 함수·합성 테스트는 최신 main에서 가능하다. P5 의존 UI·DB 연결은 해당 코드가 들어온 최신 main에서 작업한다. 진행 중인 다른 채팅의 브랜치에 기능 커밋을 추가하지 않는다.
+3. [P6-01 초안 PR #128](https://github.com/diverkyu/personal-branding/pull/128)의 [소스와 합성 시험](https://github.com/diverkyu/personal-branding/tree/a8060e9b4e0ca84cec94555ea9ef6c5184c40d1c/app/src/seo/strategy/research)을 확인한다. 다음은 **P6-02**다. 서버에서 권한과 실제 출처·필터·완료일을 결정한다. researchInput과 prepareBatch를 재사용한다. 비공개 검색어를 로그에 남기지 않고 query를 page에 임의 연결하지 않는다. P5 미병합 시 위 통합 코드는 읽기 기준으로 두고 독립 순수 함수·합성 테스트는 최신 main에서 가능하다. P5 의존 UI·DB 연결은 해당 코드가 들어온 최신 main에서 작업한다. 진행 중인 다른 채팅의 브랜치에 기능 커밋을 추가하지 않는다.
 4. 실제 자료를 쓰기 전에 Google·Bing의 마지막 시도와 성공, 관측 최종일, 오류와 잘림을 다시 확인한다. 12/15 오전 운영 점검에서 양쪽 마지막 시도는 12/7 KST였다. 주간 GitHub 진단이 성공해도 일간 성과 동기화는 별개다. 지연 사례를 시험에 넣고 최신성 문제가 남으면 연동 성공으로 기록하지 않는다. 크론 복구를 P6의 부수 효과로 처리하지 않는다.
 
 ## 구현할 순서와 완료 증거
@@ -41,4 +41,4 @@
 
 ## 다음 채팅에 전달할 문장
 
-> diverkyu/personal-branding의 SEO 콘텐츠 전략 프로젝트를 이어서 개발해 줘. PR #124의 최신 TRACKING.md와 P6-P8-HANDOFF.md를 먼저 읽고 P1~P5 병합 상태를 확인해. P6-01부터 합성 표본으로 수요 데이터 계약과 검증을 구현해. 실제 검색량과 상대 관심도, 자사 노출을 구분하고 기존 후보·기획·Story 연결을 보존해. 단계별 검증 결과와 다음 작업을 진행표에 남겨 줘.
+> diverkyu/personal-branding의 SEO 콘텐츠 전략 프로젝트를 이어서 개발해 줘. PR #124의 최신 TRACKING.md와 P6-P8-HANDOFF.md를 먼저 읽고 P1~P5 병합 상태를 확인해. PR #128과 P5의 병합 상태를 확인하고 P6-02의 관리자 전용 Google 검색어 조회와 리서치 화면을 이어서 개발해. 실제 검색량과 상대 관심도, 자사 노출을 구분하고 기존 후보·기획·Story 연결을 보존해. 단계별 검증 결과와 다음 작업을 진행표에 남겨 줘.
