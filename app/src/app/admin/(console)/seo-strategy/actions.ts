@@ -1,0 +1,101 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
+import { resolveSiteUrl } from "@/config/env";
+import type { AdminDb } from "@/data/admin/db";
+import { adminDb } from "@/data/admin/dbServer";
+import { createStrategyCandidate, createStrategyPlan, getStrategyCandidate, reviewStrategyCandidate, saveStrategyBrief, saveStrategyCandidate } from "@/data/seo/strategy";
+import { listStrategyPublicContent } from "@/data/seo/strategyWorkspace";
+import { requireAdmin } from "@/lib/auth/session";
+import type { AdminSession } from "@/lib/auth/types";
+import { AppError, errorKindOf } from "@/lib/errors";
+import { logger } from "@/lib/logger";
+import { canRecommend, STRATEGY_PATH, strategyHref } from "@/seo/strategy/view";
+
+export interface StrategyFormState {
+  error?: string;
+  message?: string;
+  href?: string;
+}
+
+function value(form: FormData, name: string) {
+  const field = form.get(name);
+  return typeof field === "string" ? field : "";
+}
+
+async function perform<T>(write: (db: AdminDb, admin: AdminSession) => Promise<T>) {
+  const admin = await requireAdmin();
+  try {
+    const result = await write(adminDb(), admin);
+    revalidatePath(STRATEGY_PATH);
+    return { ok: true as const, result };
+  } catch (error) {
+    logger.warn("seo.strategy.write", { outcome: "failed", errorKind: errorKindOf(error) });
+    const message = error instanceof AppError && (error.kind === "validation" || error.kind === "not_found")
+      ? error.message : "저장하지 못했습니다. 잠시 뒤 다시 시도해 주세요.";
+    return { ok: false as const, error: message };
+  }
+}
+
+async function publicIds(db: AdminDb, admin: AdminSession) {
+  const origin = resolveSiteUrl(process.env).url.origin;
+  return new Set((await listStrategyPublicContent(db, admin, origin)).map(item => item.id));
+}
+
+export async function candidateAction(_: StrategyFormState, form: FormData): Promise<StrategyFormState> {
+  const saved = await perform(async (db, admin) => {
+    const id = value(form, "id");
+    const input = {
+      field: value(form, "field"), title: value(form, "title"), question: value(form, "question"),
+      action: value(form, "action"), source: value(form, "source"), evidence: value(form, "evidence"), checkedOn: value(form, "checkedOn"),
+      targetContentId: value(form, "targetContentId"), relatedContentId: value(form, "relatedContentId"),
+    };
+    if (input.targetContentId || input.relatedContentId) {
+      const allowed = await publicIds(db, admin);
+      if ([input.targetContentId, input.relatedContentId].some(ref => ref && !allowed.has(ref))) {
+        throw new AppError("validation", "현재 공개된 콘텐츠를 선택해 주세요.");
+      }
+    }
+    const result = id
+      ? { ...await saveStrategyCandidate(db, admin, id, Number(value(form, "version")), input), message: "후보를 수정했습니다. 근거를 다시 검토해 주세요." }
+      : await createStrategyCandidate(db, admin, input).then(row => ({
+        ...row, message: row.created ? "후보를 등록했습니다." : "같은 질문의 후보가 이미 있습니다.",
+      }));
+    return result;
+  });
+  if (!saved.ok) return { error: saved.error };
+  return { message: saved.result.message, href: strategyHref("review") + "#candidate-" + saved.result.id };
+}
+
+export async function reviewAction(_: StrategyFormState, form: FormData): Promise<StrategyFormState> {
+  const status = value(form, "status");
+  const saved = await perform((db, admin) => reviewStrategyCandidate(db, admin, value(form, "id"), Number(value(form, "version")), {
+    status, reason: value(form, "reason"), revisitOn: value(form, "revisitOn"),
+  }));
+  if (!saved.ok) return { error: saved.error };
+  if (status === "held" || status === "excluded") redirect(strategyHref("review") + "#candidate-" + saved.result.id);
+  return { message: status === "reviewed" ? "검토 결과를 저장했습니다." : "상태를 변경했습니다." };
+}
+
+export async function planAction(_: StrategyFormState, form: FormData): Promise<StrategyFormState> {
+  const saved = await perform(async (db, admin) => {
+    const id = value(form, "id");
+    const row = await getStrategyCandidate(db, admin, id);
+    if (!row) throw new AppError("not_found", "후보를 찾을 수 없습니다.");
+    if (row.planId) return { id: row.planId };
+    const { candidate } = row;
+    if (candidate.action !== "new" && !canRecommend(candidate, await publicIds(db, admin))) {
+      throw new AppError("validation", "현재 검토 상태와 대상 글을 확인해 주세요.");
+    }
+    const brief = "독자 질문\n" + candidate.question + "\n\n확인한 근거\n" + candidate.evidence;
+    return createStrategyPlan(db, admin, id, Number(value(form, "version")), brief);
+  });
+  if (!saved.ok) return { error: saved.error };
+  redirect(strategyHref("plans", "all", saved.result.id));
+}
+
+export async function briefAction(_: StrategyFormState, form: FormData): Promise<StrategyFormState> {
+  const saved = await perform((db, admin) => saveStrategyBrief(db, admin, value(form, "id"), Number(value(form, "version")), value(form, "brief")));
+  return saved.ok ? { message: "브리프를 저장했습니다." } : { error: saved.error };
+}

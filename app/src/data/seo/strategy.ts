@@ -124,18 +124,28 @@ export async function saveStrategyBrief(db: AdminDb, admin: AdminSession, id: st
   return saved;
 }
 
+function strategyCandidates(db: AdminDb) {
+  return db.select({ candidate: candidates, planId: plans.id }).from(candidates)
+    .leftJoin(plans, eq(plans.candidateId, candidates.id));
+}
+
 export async function listStrategyCandidates(db: AdminDb, admin: AdminSession) {
   void admin;
-  return db.select({ candidate: candidates, planId: plans.id }).from(candidates)
-    .leftJoin(plans, eq(plans.candidateId, candidates.id))
-    .orderBy(desc(candidates.checkedOn), candidates.id).limit(100);
+  return strategyCandidates(db).orderBy(desc(candidates.checkedOn), candidates.id);
+}
+
+export async function getStrategyCandidate(db: AdminDb, admin: AdminSession, id: string) {
+  void admin;
+  assertStrategyVersion(id, 1);
+  const [result] = await strategyCandidates(db).where(eq(candidates.id, id)).limit(1);
+  return result ?? null;
 }
 
 export async function listStrategyPlans(db: AdminDb, admin: AdminSession) {
   void admin;
-  return db.select({ plan: plans, title: candidates.title }).from(plans)
+  return db.select({ plan: plans, title: candidates.title, field: candidates.field, action: candidates.action, question: candidates.question }).from(plans)
     .innerJoin(candidates, eq(plans.candidateId, candidates.id))
-    .orderBy(desc(plans.updatedAt), plans.id).limit(100);
+    .orderBy(desc(plans.updatedAt), plans.id);
 }
 
 function pageKey(url: string, origin: string) {
@@ -149,34 +159,47 @@ export async function readStrategyGooglePage(
   db: AdminDb, admin: AdminSession, origin: string, url: string, days: 7 | 28 | 90 = 28,
   now = new Date(), env: Record<string, string | undefined> = process.env,
 ) {
+  const google = await readStrategyGoogleSnapshot(db, admin, days, now, env);
+  return { ...google.state, ...google.page(url, origin) };
+}
+
+export async function readStrategyGoogleSnapshot(
+  db: AdminDb, admin: AdminSession, days: 7 | 28 | 90 = 28,
+  now = new Date(), env: Record<string, string | undefined> = process.env,
+) {
   void admin;
-  const key = pageKey(url, origin);
   const config = connection("google", env);
   const [stored] = config.property ? await db.select().from(seoSync)
     .where(and(eq(seoSync.scope, config.scope), eq(seoSync.engine, "google"))).limit(1) : [];
   const snapshot = stored?.snapshot;
   const period = dateRange(days, now);
-  const rows: Metric[] = [];
   let latestDate: string | null = null;
-  let latestPageDate: string | null = null;
   for (const row of snapshot?.rows ?? []) {
     if (latestDate === null || row.date > latestDate) latestDate = row.date;
-    if (row.dimension !== "page" || row.date < period.start || row.date > period.end) continue;
-    try {
-      if (pageKey(row.key, origin) !== key) continue;
-    } catch {
-      // A saved property can include other origins. Do not attach them to a local page.
-      continue;
-    }
-    rows.push(row);
-    if (latestPageDate === null || row.date > latestPageDate) latestPageDate = row.date;
   }
-  return {
+  const state = {
     configured: config.configured, hasSnapshot: !!snapshot, errorCode: stored?.errorCode ?? null,
     lastAttempt: stored?.attemptedAt ?? null, lastSuccess: stored?.succeededAt ?? null,
-    latestDate, latestPageDate, requestedPeriod: period,
+    latestDate, requestedPeriod: period,
     snapshotPeriod: snapshot ? { start: snapshot.start, end: snapshot.end } : null,
     truncated: snapshot?.truncated ?? false,
-    metrics: aggregate(rows),
   };
+  const page = (url: string, origin: string) => {
+    const key = pageKey(url, origin);
+    const rows: Metric[] = [];
+    let latestPageDate: string | null = null;
+    for (const row of snapshot?.rows ?? []) {
+      if (row.dimension !== "page" || row.date < period.start || row.date > period.end) continue;
+      try {
+        if (pageKey(row.key, origin) !== key) continue;
+      } catch {
+        // Saved rows from other origins cannot be attached to this site.
+        continue;
+      }
+      rows.push(row);
+      if (latestPageDate === null || row.date > latestPageDate) latestPageDate = row.date;
+    }
+    return { latestPageDate, metrics: aggregate(rows) };
+  };
+  return { state, page };
 }
