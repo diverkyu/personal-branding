@@ -4,12 +4,13 @@ import { eq, sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/pglite";
 import { migrate } from "drizzle-orm/pglite/migrator";
 import { afterAll, beforeAll, expect, it, vi } from "vitest";
+import { EMPTY_BODY } from "@/content/body";
 import type { AdminDb } from "@/data/admin/db";
 import { auditLog, contents, seoStrategyCandidates, seoStrategyPlans, seoSync } from "@/db/schema";
 import { connection } from "./providers";
 import {
   createStrategyCandidate, createStrategyPlan, listStrategyCandidates, listStrategyPlans,
-  readStrategyGooglePage, reviewStrategyCandidate, saveStrategyBrief, saveStrategyCandidate,
+  openStrategyPlanContent, readStrategyGooglePage, reviewStrategyCandidate, saveStrategyBrief, saveStrategyCandidate,
 } from "./strategy";
 
 vi.mock("server-only", () => ({}));
@@ -67,11 +68,61 @@ it("보류, 낡은 버전 거부, 재검토, 공개 Story 연결과 삭제 후 �
   const ready = await reviewStrategyCandidate(db, admin, candidate.id, updated.version, { status: "reviewed" });
   const plan = await createStrategyPlan(db, admin, candidate.id, ready.version, "비교표 추가", now);
   expect((await db.select().from(seoStrategyPlans).where(eq(seoStrategyPlans.id, plan.id)))[0]).toMatchObject({ contentId: story!.id, everLinked: true });
+  const events = await db.select().from(auditLog);
+  expect(await openStrategyPlanContent(db, admin, plan.id, plan.version, "open"))
+    .toEqual({ contentId: story!.id, created: false });
   expect((await db.select().from(contents).where(eq(contents.id, story!.id)))[0]).toEqual(story);
+  expect(await db.select().from(auditLog)).toEqual(events);
+  await db.update(contents).set({ deletedAt: now }).where(eq(contents.id, story!.id));
+  await expect(openStrategyPlanContent(db, admin, plan.id, plan.version, "open")).rejects.toThrow("휴지통");
+  await db.update(contents).set({ deletedAt: null }).where(eq(contents.id, story!.id));
+  expect(await openStrategyPlanContent(db, admin, plan.id, plan.version, "open"))
+    .toEqual({ contentId: story!.id, created: false });
   await db.delete(contents).where(eq(contents.id, story!.id));
   expect((await db.select().from(seoStrategyPlans).where(eq(seoStrategyPlans.id, plan.id)))[0]).toMatchObject({
     contentId: null, everLinked: true,
   });
+  await expect(openStrategyPlanContent(db, admin, plan.id, plan.version, "create")).rejects.toThrow("연결된 글을 찾을 수 없습니다");
+});
+
+it("신규 기획은 Story 초안을 한 건만 만들고 이전 요청으로도 같은 글을 연다", async () => {
+  const candidate = await createStrategyCandidate(db, admin, { ...input, title: "AI 영상 제작기", question: "제작기 초안 검증" }, now);
+  const plan = await createStrategyPlan(db, admin, candidate.id, candidate.version, "기획 브리프", now);
+  await expect(openStrategyPlanContent(db, admin, plan.id, plan.version, "open")).rejects.toThrow("연결된 글");
+  await expect(openStrategyPlanContent(db, admin, plan.id, plan.version + 1, "create")).rejects.toThrow("새로고침");
+
+  const opened = await Promise.all(Array.from({ length: 8 }, () =>
+    openStrategyPlanContent(db, admin, plan.id, plan.version, "create")));
+  const [created] = opened.filter(result => result.created);
+  expect(opened.filter(result => result.created)).toHaveLength(1);
+  expect(new Set(opened.map(result => result.contentId))).toEqual(new Set([created!.contentId]));
+  const [story] = await db.select().from(contents).where(eq(contents.id, created!.contentId));
+  expect(story).toMatchObject({ type: "story", status: "draft", title: "AI 영상 제작기", body: EMPTY_BODY, publishAt: null });
+  const reopen = { contentId: story!.id, created: false };
+  expect(await openStrategyPlanContent(db, admin, plan.id, plan.version, "create")).toEqual(reopen);
+  expect(await openStrategyPlanContent(db, admin, plan.id, plan.version + 1, "open")).toEqual(reopen);
+  const [saved] = await db.select().from(seoStrategyPlans).where(eq(seoStrategyPlans.id, plan.id));
+  expect(saved).toMatchObject({ contentId: story!.id, everLinked: true, brief: "기획 브리프", version: plan.version + 1 });
+  const events = await db.select().from(auditLog);
+  expect(events.filter(event => event.action === "content.create" && event.targetId === story!.id)).toHaveLength(1);
+  expect(events.filter(event => event.action === "seo.strategy.plan.link" && event.targetId === plan.id)).toHaveLength(1);
+  await db.delete(contents).where(eq(contents.id, story!.id));
+  await expect(openStrategyPlanContent(db, admin, plan.id, plan.version + 1, "create")).rejects.toThrow("연결된 글을 찾을 수 없습니다");
+});
+
+it("초안 활동 기록을 저장할 수 없으면 Story와 기획 연결을 함께 롤백한다", async () => {
+  const candidate = await createStrategyCandidate(db, admin, { ...input, question: "초안 연결 롤백 확인" }, now);
+  const plan = await createStrategyPlan(db, admin, candidate.id, candidate.version, "검증", now);
+  const blocked = { ...admin, userId: "blocked-strategy-draft" };
+  await db.execute(sql`alter table audit_log add constraint test_draft_audit_failure check (actor_id <> 'blocked-strategy-draft')`);
+  try {
+    await expect(openStrategyPlanContent(db, blocked, plan.id, plan.version, "create")).rejects.toThrow();
+    expect(await db.select().from(contents).where(eq(contents.createdBy, blocked.userId))).toHaveLength(0);
+    const [saved] = await db.select().from(seoStrategyPlans).where(eq(seoStrategyPlans.id, plan.id));
+    expect(saved).toMatchObject({ contentId: null, everLinked: false, version: plan.version });
+  } finally {
+    await db.execute(sql`alter table audit_log drop constraint test_draft_audit_failure`);
+  }
 });
 
 it("활동 기록 저장 실패 시 채택과 후보 버전을 함께 롤백한다", async () => {

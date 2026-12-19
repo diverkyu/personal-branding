@@ -1,6 +1,8 @@
 import "server-only";
+import { randomUUID } from "node:crypto";
 import { and, desc, eq, sql, type SQL } from "drizzle-orm";
 import type { AuditAction } from "@/data/admin/audit";
+import { isUniqueViolation, LIMITS, prepareContentDraft } from "@/data/admin/contents";
 import type { AdminDb } from "@/data/admin/db";
 import { auditLog, contents, seoStrategyCandidates as candidates, seoStrategyPlans as plans, seoSync } from "@/db/schema";
 import type { AdminSession } from "@/lib/auth/types";
@@ -141,11 +143,85 @@ export async function getStrategyCandidate(db: AdminDb, admin: AdminSession, id:
   return result ?? null;
 }
 
+function strategyPlans(db: AdminDb) {
+  return db.select({
+    plan: plans, title: candidates.title, field: candidates.field, action: candidates.action, question: candidates.question,
+    linkedContent: { id: contents.id, title: contents.title, status: contents.status, deletedAt: contents.deletedAt },
+  }).from(plans)
+    .innerJoin(candidates, eq(plans.candidateId, candidates.id))
+    .leftJoin(contents, eq(plans.contentId, contents.id));
+}
+
 export async function listStrategyPlans(db: AdminDb, admin: AdminSession) {
   void admin;
-  return db.select({ plan: plans, title: candidates.title, field: candidates.field, action: candidates.action, question: candidates.question }).from(plans)
-    .innerJoin(candidates, eq(plans.candidateId, candidates.id))
-    .orderBy(desc(plans.updatedAt), plans.id);
+  return strategyPlans(db).orderBy(desc(plans.updatedAt), plans.id);
+}
+
+async function planById(db: AdminDb, id: string) {
+  const [row] = await strategyPlans(db).where(eq(plans.id, id)).limit(1);
+  if (!row) throw new AppError("not_found", "기획을 찾을 수 없습니다.");
+  return row;
+}
+
+function attachedContent(row: Awaited<ReturnType<typeof planById>>) {
+  if (row.linkedContent?.deletedAt) throw new AppError("validation", "연결된 글이 휴지통에 있습니다. 복원한 뒤 다시 열어 주세요.");
+  if (row.linkedContent) return { contentId: row.linkedContent.id, created: false };
+  if (row.plan.everLinked) throw new AppError("validation", "연결된 글을 찾을 수 없습니다.");
+  return null;
+}
+
+/** The guarded plan, new draft and both audit entries commit together on Neon HTTP. */
+export async function openStrategyPlanContent(db: AdminDb, admin: AdminSession, id: string, version: number, intent: "open" | "create") {
+  assertStrategyVersion(id, version);
+  const row = await planById(db, id);
+  const linked = attachedContent(row);
+  if (linked) return linked;
+  if (intent !== "create" || row.action !== "new") {
+    throw new AppError("validation", "이 기획에 연결된 글을 찾을 수 없습니다.");
+  }
+  if (row.plan.version !== version) throw conflict();
+
+  // Strategy titles allow more characters than Story titles. Keep the planning title intact.
+  const title = row.title.replace(/\s+/g, " ").trim().slice(0, LIMITS.title).replace(/[\uD800-\uDBFF]$/, "");
+  const contentId = randomUUID();
+  for (let attempt = 0; attempt < 3; attempt++) {
+    const draft = await prepareContentDraft(db, admin, { type: "story", title });
+    try {
+      const result = await db.execute(sql`
+        with claimed as (
+          update ${plans}
+          set content_id = ${contentId}, ever_linked = true, version = version + 1, updated_at = now(), updated_by = ${admin.userId}
+          where id = ${id} and version = ${version} and content_id is null and not ever_linked
+            and exists (select 1 from ${candidates} where ${candidates.id} = ${plans.candidateId} and ${candidates.action} = 'new')
+          returning id, content_id, version
+        ), draft as (
+          insert into ${contents} (id, type, slug, title, body, fields, status, created_by, updated_by)
+          select content_id, ${draft.type}, ${draft.slug}, ${draft.title}, ${JSON.stringify(draft.body)}::jsonb,
+            ${JSON.stringify(draft.fields)}::jsonb, 'draft', ${draft.createdBy}, ${draft.updatedBy}
+          from claimed returning id
+        ), content_audit as (
+          insert into ${auditLog} (actor_id, action, target_type, target_id, meta)
+          select ${admin.userId}, 'content.create', 'content', draft.id::text, jsonb_build_object('type', 'story')
+          from draft
+        ), plan_audit as (
+          insert into ${auditLog} (actor_id, action, target_type, target_id, meta)
+          select ${admin.userId}, 'seo.strategy.plan.link', 'seo_strategy_plan', claimed.id::text,
+            jsonb_build_object('version', claimed.version)
+          from claimed join draft on draft.id = claimed.content_id
+        )
+        select id as "contentId" from draft`) as { rows: { contentId: string }[] };
+      if (result.rows[0]) return { contentId: result.rows[0].contentId, created: true };
+      const current = attachedContent(await planById(db, id));
+      if (current) return current;
+      throw conflict();
+    } catch (error) {
+      if (!isUniqueViolation(error)) throw error;
+      const current = attachedContent(await planById(db, id));
+      if (current) return current;
+      // Another draft can claim the same slug. The failed statement left this plan unchanged.
+    }
+  }
+  throw new AppError("validation", "초안 주소가 겹쳤습니다. 잠시 뒤 다시 시도해 주세요.");
 }
 
 function pageKey(url: string, origin: string) {
