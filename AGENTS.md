@@ -37,7 +37,7 @@ Next.js 16.4(App Router) + React 19 + TypeScript strict + CSS 변수·CSS Module
 
 | 영역 | 선택 | 비고 |
 | --- | --- | --- |
-| 호스팅 | Vercel | Hobby로 시작, **공개 운영 전 Pro 전환이 조건** |
+| 호스팅 | Vercel | 개인 비상업 운영 중 Hobby 유지. 상업화 전 약관과 Pro 전환 재검토 (#139) |
 | 데이터베이스 | Neon Postgres + Drizzle | 로컬·프리뷰는 `dev` 브랜치, 운영만 `production` 브랜치 |
 | 어드민 인증 | Better Auth + TOTP 2차 인증 | 가입 화면 없음, 계정은 스크립트로 생성 |
 | 편집기 | Tiptap | 허용 목록 밖의 서식은 서버가 거른다 |
