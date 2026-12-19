@@ -5,6 +5,10 @@
 | **0.83.7** | 2026-12-13 | Travel 어드민 공개 안내·요약 라벨 | 규강 + Codex |
 | 0.83.6 | 2026-12-11 | 공개 리뉴얼 v6 · Travel 목록·상세 후속 구현 | 규강 + Claude + Codex |
 
+| 관리자 화면 증보 버전 | 날짜 | 대상 |
+| --- | --- | --- |
+| 0.84.0 | 2026-12-19 | SEO 콘텐츠 전략 P2 및 후속 화면 계약 |
+
 변경 이력: [CHANGELOG.md](CHANGELOG.md) · 상위: [PRD.md](PRD.md) · [CONCEPT.md](CONCEPT.md) · 시각: [DESIGN-SYSTEM.md](DESIGN-SYSTEM.md) · 화면 시안: [mockup/](mockup/README.md) · 지침: [DEVELOPMENT.md](DEVELOPMENT.md) · [SECURITY.md](SECURITY.md)
 
 ## 에디토리얼 리뉴얼의 화면·동작 기준 · 2026-12-10
@@ -896,3 +900,19 @@ ADM-SEO-D (0.75.0): 기술 진단 메뉴는 JSON 가져오기, 결과/오류 안
 STORY-D/FILMD: Home→영역→유효한 모아보기→현재 글 Breadcrumb, 시리즈 전체 목록/현재 회차/이전·다음. 일반 글은 동일 분야 태그 추천 최대 3개, 중복·무관 글 생략. STORY-05/FILMS 목록은 초기 HTML 카드와 href 페이지 링크. 작은 화면은 1열, 큰 화면은 2열 탐색. GL-F에 주요 영역 링크 추가.
 
 [근거·범위·검증 기록](../operations/2026-12-09-seo-navigation-renewal.md).
+
+## SEO 콘텐츠 전략 · 관리자 전용
+
+`/admin/seo-strategy`는 기존 `/admin/seo`와 구분한다. 비로그인은 로그인으로 이동한다. 분야 필터와 view를 URL에 유지하며 유효하지 않은 view는 추천으로 연다. P1의 0013에 후보와 기획을 저장한다.
+
+| 단계 | view | 관리자 동작과 상태 |
+| --- | --- | --- |
+| P2 | recommendations | 근거가 있는 후보 최대 5개. 근거 부족 시 0개. 신규 글·기존 글 보완·내부 링크 개선을 구분한다 |
+| P2 | review | 확인·보류·제외·재검토. 중복 채택은 동일 기획을 연다 |
+| P2 | plans | 기획과 브리프 편집. 저장 충돌을 알리고 기존 자료를 보존한다 |
+| P3 이후 | plans | Story 초안 열기. 기존 편집본 보존, 자동 발행 없음 |
+| P4 이후 | performance | Google 7·28·90일 비교. 자료 부족 표시. 0014가 개선 후보와 원기획을 연결한다 |
+| P5 이후 | routines | 주간·월간 사용자 실행. 예약 실행 없음 |
+| P6 이후 | research | Google 저장 검색어와 네이버 상대지수 분리. 네이버는 로컬에서 명시적으로 설정했을 때만 별도 전송한다 |
+
+후속 행은 각 단계가 반영된 뒤에만 제공한다. 관리자 입력 검색어는 URL에 기록하지 않는다.
