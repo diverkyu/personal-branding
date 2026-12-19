@@ -1,6 +1,7 @@
 name: SEO Lighthouse baseline
 on:
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
     paths: ['app/**', '.github/workflows/seo-lighthouse.yml']
   push:
     branches: [main]
@@ -16,7 +17,7 @@ concurrency:
 jobs:
   lighthouse:
     # Disable by repository variable if Actions quota needs to be conserved.
-    if: vars.SEO_LHCI_DISABLED != 'true'
+    if: vars.SEO_LHCI_DISABLED != 'true' && (github.event_name != 'pull_request' || !github.event.pull_request.draft)
     runs-on: ubuntu-latest
     timeout-minutes: 20
     defaults:
