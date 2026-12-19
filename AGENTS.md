@@ -4,6 +4,8 @@
 
 ## 1. 읽는 순서
 
+**SEO 콘텐츠 전략(SEO 2차)** 작업은 [프로젝트 문서](docs/phase1/seo-content-strategy/README.md)와 [진행표](docs/phase1/seo-content-strategy/TRACKING.md)에서 다음 작업·승인 범위·근거를 확인한다. 같은 PR에서 결정 변경과 후속 작업을 기록한다. 기획안과 구현 승인을 구분한다.
+
 **진행 중인 디자인 개편:** 공개 화면·리뉴얼 시안·파비콘 작업을 시작하거나 재개할 때 [EDITORIAL-REDESIGN-PLAN.md](docs/phase1/EDITORIAL-REDESIGN-PLAN.md)의 현재 단계·승인 기록·다음 행동을 먼저 확인한다. 최신 main·다른 PR과 대조하고, 종료 전 실제 완료 근거와 다음 행동을 갱신한다. **최종 시안 컴펌 전에는 새 디자인·새 파비콘을 운영 앱에 적용하지 않는다.** 계획 승인과 최종 디자인 승인을 구분한다(2026-12-10 규강 요청).
 
 1. [docs/phase1/PRD.md](docs/phase1/PRD.md) — 무엇을 만드는가 (요구사항 ID)
