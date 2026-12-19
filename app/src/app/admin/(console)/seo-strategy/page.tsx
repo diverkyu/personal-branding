@@ -17,6 +17,7 @@ import adminStyles from "../../admin.module.css";
 import tabs from "../AdminTabs.module.css";
 import { BriefForm, CandidateButton, CandidateEditor, PlanEditorButton, ReviewDecision } from "./StrategyForms";
 import { PerformancePanel } from "./PerformancePanel";
+import { trendEnabled } from "@/data/seo/research/naverServer";
 import { ResearchPanel } from "./ResearchPanel";
 import { StrategyRoutines } from "./StrategyRoutines";
 import styles from "./strategy.module.css";
@@ -192,7 +193,7 @@ export default async function SeoStrategyPage({ searchParams }: { searchParams: 
   if (view === "research") return <>
     <h1 className={adminStyles.h1}>SEO 콘텐츠 전략</h1>
     <StrategyTabs view={view} field={field} />
-    <ResearchPanel key={field} field={field} />
+    <ResearchPanel key={field} field={field} naver={trendEnabled()} />
   </>;
   if (view === "routines") return <>
     <h1 className={adminStyles.h1}>SEO 콘텐츠 전략</h1>
