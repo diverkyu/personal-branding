@@ -2,29 +2,25 @@
 
 [프로젝트 홈](README.md) · [제품 기획](PRODUCT.md) · [개발 설계](DESIGN.md) · [출처 검토](SOURCES.md) · [결정 기록](DECISIONS.md)
 
-## 2026-12-19 루시아 인수인계
+## 2026-12-19 · #140 검토 기준
 
-**중단 지점은 P6-03 모의 검증 완료다.** 기준 main은 `43311f2`, 문서 갱신 전 #124는 `282d378`이다. 아래 SHA는 마지막 기능 또는 당시 설계본을 가리킨다. 현재 코드가 운영에 반영됐다는 의미는 아니다.
+**다음 한 건**은 [#138](https://github.com/diverkyu/personal-branding/issues/138)의 운영 크론 등록·호출 이력을 소유자가 읽기 전용으로 확인하고 결과를 남기는 것이다. 결과가 나온 뒤에만 #141을 시작한다. P7·P8은 설계 단계다. 아래 순서는 승인 후의 검토 순서다.
 
-**다음 한 건**은 [#135](https://github.com/diverkyu/personal-branding/pull/135)의 검증용 통합본 `5e21a61`에서 [P6-03 모의 검증](P6-SOURCES.md#p6-03-모의-검증)을 독립 재현하는 것이다. 외부 키 없이 app 폴더에서 `npm run test -- src/data/seo/research/naver.test.ts "src/app/admin/(console)/seo-strategy/actions.test.ts"`를 실행해 그룹 순서·0과 누락·인증·호출 제한을 확인한다. P7-01은 검토 후 별도 개발 요청으로 남긴다.
+| 순서 | 단계 · 브랜치 | PR · 현재 SHA | 선행 PR | 운영 DB 적용 시점 | 다음 한 건 |
+|---|---|---|---|---|---|
+| 1/8 | P1 · feat/seo-strategy-p1 | [#125](https://github.com/diverkyu/personal-branding/pull/125) dbdff19 | 없음 | 승인 후 P1 직전 0013 확인 | 복구 가능 시점·적용 이력 확인 |
+| 2/8 | P2 · feat/seo-strategy-p2 | [#130](https://github.com/diverkyu/personal-branding/pull/130) ac3bbb8 | [#125](https://github.com/diverkyu/personal-branding/pull/125) | 추가 없음 | 추천·보류 전환 확인 |
+| 3/8 | P3 · feat/seo-strategy-p3 | [#131](https://github.com/diverkyu/personal-branding/pull/131) 7c23525 | [#130](https://github.com/diverkyu/personal-branding/pull/130) | 추가 없음 | 초안 중복 확인 |
+| 4/8 | P4 · feat/seo-strategy-p4 | [#132](https://github.com/diverkyu/personal-branding/pull/132) 93627ad | [#131](https://github.com/diverkyu/personal-branding/pull/131) | 승인 후 P4 직전 0014 확인 | 후속 기획 참조 확인 |
+| 5/8 | P5 · feat/seo-strategy-p5 | [#133](https://github.com/diverkyu/personal-branding/pull/133) 5514ee2 | [#132](https://github.com/diverkyu/personal-branding/pull/132) | 추가 없음 | f44642c와 5514ee2 통합 보정 확인 |
+| 6/8 | P6-01 · feat/seo-strategy-p6-01 | [#128](https://github.com/diverkyu/personal-branding/pull/128) ed73beb | [#133](https://github.com/diverkyu/personal-branding/pull/133) | 추가 없음 | 입력과 출처 계약 확인 |
+| 7/8 | P6-02 · feat/seo-strategy-p6-02 | [#143](https://github.com/diverkyu/personal-branding/pull/143) 9c94ff3 | [#128](https://github.com/diverkyu/personal-branding/pull/128) | 추가 없음 | Google 실제 저장본 대조 |
+| 8/8 | P6-03 · feat/seo-strategy-p6-03 | [#144](https://github.com/diverkyu/personal-branding/pull/144) b95ba96 | [#143](https://github.com/diverkyu/personal-branding/pull/143) | 추가 없음 | 네이버 무료 조건과 콘솔 설정 확인 전 실호출 보류 |
 
-| 단계 | GitHub 브랜치 | 작업 기준 → 결과 | PR | 당시 검증 및 대기 사항 |
-|---|---|---|---|---|
-| P0 | `docs/seo-content-strategy` | `34bb7b5` → `91a2c59` | [#124](https://github.com/diverkyu/personal-branding/pull/124) | 기준선 afd899e, 출처 953a840, 화면 005fcea, 구현 계획 91a2c59 검토 완료. 외부 자료 사용 조건 일부 미확인 |
-| P1 | `feat/seo-strategy-p1` | `34bb7b5` → `9b68ff5` | [#125](https://github.com/diverkyu/personal-branding/pull/125) | 770건 통과. 개발 DB 0013·중복 방지 통과. 운영 대기 |
-| P2 | `feat/seo-strategy-p2` | `9b68ff5` → `2fc61ce` | [#130](https://github.com/diverkyu/personal-branding/pull/130) | 775건·브라우저 39건 통과. 보류 해제 후속 보정은 P5 f44642c |
-| P3 | `feat/seo-strategy-p3` | `2fc61ce` → `7c23525` | [#131](https://github.com/diverkyu/personal-branding/pull/131) | 778건·브라우저 39건 통과. 동시 요청 8회에 Story 초안 1건 |
-| P4 | `feat/seo-strategy-p4` | `7c23525` → `49e2426` | [#132](https://github.com/diverkyu/personal-branding/pull/132) | 782건·브라우저 42건 통과. 실제 Google 대조 미검증. 수정 시각 보정은 P5 5514ee2 |
-| P5 | `feat/seo-strategy-p5` | `49e2426` → `5514ee2` | [#133](https://github.com/diverkyu/personal-branding/pull/133) | 수동 점검 9fb1fc1 및 보정 2건. 785건·브라우저 48건, 별도 통합 120건 통과. 자동화 보류 |
-| P6-01 | `feat/seo-strategy-p6-01` | `a1e7268` → `ed73beb` | [#128](https://github.com/diverkyu/personal-branding/pull/128) | a8060e9, a0f619a 및 당시 main 97b8671 통합. 합성 25건·전체 789건 통과 |
-| P6-02 | `dev/seo-research-p602` | `93da836` → `f19897f` | [#134](https://github.com/diverkyu/personal-branding/pull/134) | 8230698 및 f19897f. 개발 DB 합성 조회, 816건·브라우저 51건 통과. 운영 저장본 미검증 |
-| P6-03 | `dev/seo-research-p603` | `f19897f` → `5e21a61` | [#135](https://github.com/diverkyu/personal-branding/pull/135) | 모의 응답 포함 844건·비로그인 21건·빌드 통과. DB 전용 1건 생략. 실호출·비용·권한 미검증 |
-| P7 | `docs/seo-content-strategy` | `60bfdc0` → `282d378` | [#124](https://github.com/diverkyu/personal-branding/pull/124) | 설계 문서만 있음. P7-01 미착수, 구현·검증 대기 |
-| P8 | `docs/seo-content-strategy` | `60bfdc0` → `282d378` | [#124](https://github.com/diverkyu/personal-branding/pull/124) | 설계 문서만 있음. 구현·검증 대기 |
-
-- #130~133은 직전 단계 대비 검토용 초안이다. #134의 비교 대상은 P5지만 작업 기준 93da836에는 97b8671·5514ee2·#128도 들어 있다. [P6-02 변경만 보기](https://github.com/diverkyu/personal-branding/compare/93da836...f19897f). #135는 #134 대비 변경만 담는다. 검증용 브랜치 전체를 main에 병합하지 않는다.
-- 이번에는 SHA·파일·문서와 기존 검증 기록만 대조했다. 앱 재시험·운영 검증은 하지 않았다. 당시 실패했던 P6-02 시차 표본과 P6-03 줄바꿈 표본은 수정 후 통과했다. 기존 Travel 린트 경고가 남아 있다. security-guidance 플러그인은 미실행이다. GitHub 검사 상태는 각 PR의 Checks에서 별도로 확인한다.
-- #124 CHANGELOG 충돌 해결, 단계별 재정리, 운영 DB 0013·0014 적용, 병합·배포·자동화는 모두 보류했다. 운영 동기화와 색인 자료는 [#137](https://github.com/diverkyu/personal-branding/pull/137)을 참조한다. [#136](https://github.com/diverkyu/personal-branding/pull/136)은 11월 당시 기록이다.
+- 12/19 Claude 독립 검증은 기존 5e21a61 타입·린트·빌드와 Vitest 844건 통과, DB 전용 1건 생략, 모의 시험 33건 통과다. 당시 #124~137 원격 검사는 통과했고 public-audit은 건너뛰었다. 브라우저·개발 DB 재시험과 운영 Google·네이버 실호출은 미검증이다.
+- Codex는 main 43311f2를 #124에 반영해 장비 문의 변경과 SEO 이력을 보존했다. 신규 8단계 모의 통합 충돌은 0건이다. 5e21a61 대비 CLAUDE.md, 관리자·화면 명세, 서버 설정 예시만 다르다. #143은 816건, #144는 844건 및 각각 빌드 통과, DB 시험 각 1건 생략, 기존 Travel 경고 1건이다.
+- [#143](https://github.com/diverkyu/personal-branding/pull/143)은 121efbb에서 4942887·9c94ff3을 적용했다. [#144](https://github.com/diverkyu/personal-branding/pull/144)의 f510fc7은 기존 코드와 같고 b95ba96은 설정 예시만 더했다. #134·135는 닫고 브랜치를 보존했다. 아래 이전 SHA는 당시 검증 근거다.
+- 보안 점검(security-guidance)은 수동 검토만 수행했다. 운영 전 Claude Code 플러그인 확인이 필요하다. 운영 DB 실이력은 미확인이다. [운영 전 절차](P1-P5-RELEASE-RUNBOOK.md)와 [운영 진단 기록](https://github.com/diverkyu/personal-branding/pull/137)을 함께 본다.
 
 ## 기존 검증 요약
 
@@ -55,7 +51,7 @@
 
 ## 운영 반영 순서
 
-- **병합.** P1 #125 → P2(보류 해제 버튼 수정 포함) → P3 → P4(수정 발행 시각 보정 포함) → P5(수동 실행) → 문서 #124. 검토용 초안은 이미 열었다. 실제 통합 시 기준 브랜치와 포함 커밋을 다시 확인한다.
+- **병합**은 상단 8단계와 운영 전 절차를 따른다. 문서 #124는 별도 검토한다.
 - **운영 DB.** P1 병합 직전에 `0013`, P4 병합 직전에 `0014`를 승인된 운영 DB에 적용한다. 각 후보 커밋에서 해당 단계의 적용 이력·해시·스키마를 대조한 뒤 병합한다. 저장소 이력은 13 → 14 → 15개다. 실제 운영 이력은 적용 전 별도로 확인한다.
 - **롤백.** 배포에 문제가 생기면 직전 정상 앱 배포로 돌리고 추가된 DB 스키마와 데이터를 보존한다. DB 데이터 손상은 Neon의 복구 가능 시점에서 차이를 확인하고 별도로 승인받아 복구한다. [상황별 절차와 중단 기준](P1-P5-RELEASE-RUNBOOK.md#롤백과-복구)
 
@@ -129,3 +125,4 @@
 | 2026-12-18 · P6-02 개발 DB 검증 | Codex · [개발 DB 검증](P6-SOURCES.md#p6-02-개발-db-검증) · [보강 커밋](https://github.com/diverkyu/personal-branding/commit/f19897f5d454227fd367831a45a74a83d94229b5) | 비밀번호·TOTP 로그인 후 보홀 노출 40·클릭 2, AI 노출 17·클릭 3 확인. 페이지·사이트·다른 속성 행 제외. 명시적 0과 자료 없음, 지연·오류와 마지막 성공 자료 확인. 타입·린트·테스트 816건·빌드 통과. 브라우저 회귀 테스트 51건 통과. 시험 자료와 임시 계정 정리 | P5·P6-01 병합 후 최신 main에서 기능 커밋 2개 적용·재검사 |
 | 2026-12-18 · P6-03 | Codex · [P6-03 개발 커밋](https://github.com/diverkyu/personal-branding/commit/5e21a6108ed1bb0c689c23f77753749a547fb591) | f19897f 기준 네이버 서버 호출과 관리자 표 연결. 합성 시험 포함 844건 통과, DB 1건 생략, 기존 Travel 경고 1건. 빌드와 비로그인 차단 21건 통과. 실제 조회·운영 반영 없음 | P7-01, 실연동 전 권한·한도 확인 |
 | 2026-12-19 · GitHub 인수인계 | Codex · #124·125·128·130~137 | P6-03에서 중단. 기준 SHA와 당시 시험 결과를 정리했다. 운영 변경 없음 | #135 모의 검증 재현 |
+| 2026-12-19 · #140 | #124·125·130·132·143·144 | 문서 충돌과 명세 보정, 8단계 모의 통합, 대체 PR 확인 | #138 확인 후 #141 |
