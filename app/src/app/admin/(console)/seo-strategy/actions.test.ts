@@ -16,13 +16,13 @@ import { createStrategyCandidate, createStrategyPlan, getStrategyCandidate, open
 import { listStrategyPublicContent } from "@/data/seo/strategyWorkspace";
 import { requireAdmin } from "@/lib/auth/session";
 import { redirect } from "next/navigation";
-import { briefAction, candidateAction, contentEditorAction, planAction, reviewAction } from "./actions";
+import { briefAction, candidateAction, contentEditorAction, followUpAction, planAction, reviewAction } from "./actions";
 
 beforeEach(() => { vi.resetAllMocks(); });
 
 it("모든 쓰기 경로는 관리자 확인이 실패하면 DB에 접근하지 않는다", async () => {
   vi.mocked(requireAdmin).mockRejectedValue(new Error("NEXT_REDIRECT"));
-  for (const action of [candidateAction, reviewAction, planAction, briefAction, contentEditorAction]) {
+  for (const action of [candidateAction, reviewAction, planAction, briefAction, contentEditorAction, followUpAction]) {
     await expect(action({}, new FormData())).rejects.toThrow("NEXT_REDIRECT");
   }
   expect(adminDb).not.toHaveBeenCalled();

@@ -3,7 +3,7 @@
 import { useActionState, useId, useRef, useState } from "react";
 import type { StrategyContentOption } from "@/data/seo/strategyWorkspace";
 import { STRATEGY_ACTIONS, STRATEGY_FIELDS, STRATEGY_SOURCES } from "@/seo/strategy/view";
-import { briefAction, candidateAction, contentEditorAction, planAction, reviewAction, type StrategyFormState } from "./actions";
+import { briefAction, candidateAction, contentEditorAction, followUpAction, planAction, reviewAction, type StrategyFormState } from "./actions";
 import styles from "./strategy.module.css";
 
 type Mutation = (state: StrategyFormState, form: FormData) => Promise<StrategyFormState>;
@@ -138,4 +138,22 @@ export function PlanEditorButton({ plan, intent, label }: { plan: Identity; inte
     <button className={styles.primary} type="submit" disabled={pending}>{pending ? "편집기 여는 중…" : label}</button>
     <Feedback state={state} />
   </form>;
+}
+
+export function FollowUpForm({ plan }: { plan: Identity }) {
+  const [state, submit, pending] = useActionState(followUpAction, {});
+  const [inputs, setInputs] = useState({ title: "", question: "", evidence: "" });
+  const update = (key: keyof typeof inputs, value: string) => setInputs(rows => ({ ...rows, [key]: value }));
+  return <details className={styles.disclosure}>
+    <summary>개선 후보 다시 검토</summary>
+    <p className={styles.note}>공개 글을 다시 읽고 다음에 확인할 질문과 근거를 남겨 주세요. 저장한 후보는 확인·보류에 표시됩니다.</p>
+    <form action={submit} className={styles.editor}>
+      <RecordFields row={plan} />
+      <label>개선 후보 제목<input name="title" required maxLength={160} value={inputs.title} onChange={e => update("title", e.target.value)} /></label>
+      <label>새로 확인할 독자 질문<input name="question" required maxLength={240} value={inputs.question} onChange={e => update("question", e.target.value)} /></label>
+      <label>이번에 확인한 근거<textarea name="evidence" required maxLength={2000} rows={3} value={inputs.evidence} onChange={e => update("evidence", e.target.value)} /></label>
+      <div className={styles.actions}><button type="submit" className={styles.primary} disabled={pending}>{pending ? "저장 중…" : "확인 목록에 후보 추가"}</button></div>
+      <Feedback state={state} />
+    </form>
+  </details>;
 }

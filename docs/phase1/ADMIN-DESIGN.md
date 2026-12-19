@@ -906,3 +906,13 @@ Phase 1 범위 밖이던 AI 영상 섹션을 앞당겨 구현하는 계획이다
 - SettingsPanels는 기존 레지스트리/설정값/버전으로 폼을 조립한다. SettingsTabs는 hidden 패널을 계속 마운트하여 입력·검증 오류·Instagram 추가 상태를 보존한다. 저장은 각 기존 묶음별이며 한 탭의 저장이 다른 탭의 입력을 제출하지 않는다.
 - #g-story 등 직접 링크와 기존 #g-travel→Freediving 지원. 키보드 좌우/Home/End와 선택 탭의 포커스·ARIA 연결. 모바일은 2열 탭과 접을 수 있는 상위 메뉴. 콘텐츠가 짧아도 메뉴 행은 늘어나지 않는다.
 - DB·환경변수·의존성·API·검색 자동화 변경 없음. [검증 기록](../operations/2026-12-01-admin-navigation.md).
+
+## SEO 콘텐츠 전략 · P4 성과 비교 증보
+
+| 명세 버전 | 날짜 | 변경 |
+| --- | --- | --- |
+| 0.84.0 · P4 | 2026-12-19 | 0014 개선 후보 연결 및 성과 비교 |
+
+[0014](../../app/drizzle/0014_seo_strategy_followup.sql)는 0013의 `seo_strategy_candidates`에 선택적 `follow_up_plan_id`를 추가한다. `seo_strategy_plans.id`를 참조하고 원기획이 삭제되면 참조만 비운다. 새 테이블 생성은 없다. 기존 후보와 기획은 보존한다.
+
+관리자 `/admin/seo-strategy?view=performance`에서 저장된 Google 페이지 성과를 비교하고 원기획을 연결한 개선 후보를 재검토한다. 자료 부족 시 성과를 단정하지 않는다. 운영 반영 전 0014 적용 이력을 확인한다.

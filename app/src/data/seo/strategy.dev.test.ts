@@ -4,7 +4,7 @@ import { randomUUID } from "node:crypto";
 import { eq } from "drizzle-orm";
 import { it, vi } from "vitest";
 import type { AdminDb } from "@/data/admin/db";
-import { createStrategyCandidate, createStrategyPlan, openStrategyPlanContent, readStrategyGooglePage, reviewStrategyCandidate, saveStrategyBrief } from "@/data/seo/strategy";
+import { createStrategyCandidate, createStrategyFollowUp, createStrategyPlan, openStrategyPlanContent, readStrategyGooglePage, reviewStrategyCandidate, saveStrategyBrief } from "@/data/seo/strategy";
 import { getDb } from "@/db/client";
 import { EMPTY_BODY } from "@/content/body";
 import { auditLog, contents, seoStrategyCandidates, seoStrategyPlans } from "@/db/schema";
@@ -88,6 +88,18 @@ it.runIf(process.env.SEO_STRATEGY_DEV_SMOKE === "1")("Neon dev 후보·기획·S
     assert.deepEqual((await db.select().from(contents).where(eq(contents.id, existing!.id)))[0], existing);
     assert.equal((await db.select({ id: contents.id }).from(contents).where(eq(contents.createdBy, actor))).length, 2);
 
+    const checked = new Set([existing!.id]);
+    const next = { title: "P4 후속 검토", question: actor + " 보홀 후속", evidence: "야간 이용 조건 검증" };
+    const followUps = await allWrites(Array.from({ length: 4 }, () =>
+      createStrategyFollowUp(db, admin, boholPlan.id, boholPlan.version, next, checked)));
+    assert.equal(new Set(followUps.map(item => item.id)).size, 1);
+    assert.equal(followUps.filter(item => item.created).length, 1);
+    const [followUp] = await db.select().from(seoStrategyCandidates).where(eq(seoStrategyCandidates.id, followUps[0]!.id));
+    assert.equal(followUp?.followUpPlanId, boholPlan.id);
+    assert.equal(followUp.status, "pending");
+    const held = await reviewStrategyCandidate(db, admin, followUp.id, followUp.version, { status: "held", reason: "요금표 확인 전" });
+    await reviewStrategyCandidate(db, admin, held.id, held.version, { status: "pending" });
+
     const race = await createStrategyCandidate(db, admin, { ...input, question: actor + " 검토" });
     const outcomes = await Promise.allSettled([
       reviewStrategyCandidate(db, admin, race.id, race.version, { status: "held", reason: "근거 확인" }),
@@ -106,6 +118,7 @@ it.runIf(process.env.SEO_STRATEGY_DEV_SMOKE === "1")("Neon dev 후보·기획·S
     const observed = await readStrategyGooglePage(db, admin, site.origin, "/");
     process.stdout.write("PASS: Neon dev 후보 4회 → 1건, 채택 8회 → 1건, 재요청, 낡은 저장 거부, 채택·보류 충돌, 활동 기록\n");
     process.stdout.write("PASS: Neon dev 보홀 기존 Story 보존, 생성 8회 → Story 초안 1건, 같은 Story 다시 열기, 활동 기록 각 1건\n");
+    process.stdout.write("PASS: Neon dev 개선 후보 4회 → 1건, 이전 기획 연결, 보류 후 재검토\n");
     process.stdout.write("Google dev 저장본 있음: " + observed.hasSnapshot + "\n");
   } finally {
     await db.delete(seoStrategyPlans).where(eq(seoStrategyPlans.createdBy, actor));

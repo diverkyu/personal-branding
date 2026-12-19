@@ -9,9 +9,10 @@ import type { AdminDb } from "@/data/admin/db";
 import { auditLog, contents, seoStrategyCandidates, seoStrategyPlans, seoSync } from "@/db/schema";
 import { connection } from "./providers";
 import {
-  createStrategyCandidate, createStrategyPlan, listStrategyCandidates, listStrategyPlans,
+  createStrategyCandidate, createStrategyFollowUp, createStrategyPlan, listStrategyCandidates, listStrategyPlans,
   openStrategyPlanContent, readStrategyGooglePage, reviewStrategyCandidate, saveStrategyBrief, saveStrategyCandidate,
 } from "./strategy";
+import { readStrategyPublicChange } from "./strategyPerformance";
 
 vi.mock("server-only", () => ({}));
 
@@ -158,4 +159,44 @@ it("Google 저장본에서 같은 페이지의 행만 읽고 미관측과 실제
   expect(await readStrategyGooglePage(db, admin, origin, "/story/one", 28, now, {})).toMatchObject({ hasSnapshot: false, metrics: null });
   await expect(readStrategyGooglePage(db, admin, origin, "https://other.test/story/one", 28, now, env)).rejects.toThrow("허용되지 않은");
   expect((await db.select().from(seoSync).where(eq(seoSync.scope, scope)))[0]?.snapshot).toEqual(snapshot);
+});
+
+it("공개·수정 반영 기록만 선택하고 기획에서 검토 대기 후보를 한 건만 등록한다", async () => {
+  const publishedAt = new Date("2026-10-05T09:00Z");
+  const [story] = await db.insert(contents).values({
+    type: "story", slug: "test-followup", title: "보홀 교통편", body: {}, status: "published", publishedAt,
+    createdBy: admin.userId, updatedBy: admin.userId,
+  }).returning();
+  const context = { id: story!.id, status: "published", publishedAt, publishAt: null };
+  const plannedAt = new Date("2026-11-01T09:00Z");
+  expect(await readStrategyPublicChange(db, context, plannedAt, now)).toBeNull();
+  const savedDraftAt = new Date("2026-11-28T09:00Z");
+  const modifiedAt = new Date("2026-11-15T09:00Z");
+  await db.insert(auditLog).values([
+    { actorId: admin.userId, action: "content.save", targetType: "content", targetId: story!.id, at: savedDraftAt, meta: { draft: true } },
+    { actorId: admin.userId, action: "content.publish_draft", targetType: "content", targetId: story!.id, at: modifiedAt },
+  ]);
+  expect(await readStrategyPublicChange(db, context, plannedAt, now)).toEqual({ kind: "updated", at: modifiedAt, previous: publishedAt });
+  const scheduled = { id: story!.id, status: "scheduled", publishedAt: null, publishAt: savedDraftAt };
+  expect(await readStrategyPublicChange(db, scheduled, plannedAt, now)).toEqual({ kind: "published", at: savedDraftAt, previous: null });
+  expect(await readStrategyPublicChange(db, { ...context, status: "archived" }, plannedAt, now)).toBeNull();
+
+  const owner = await createStrategyCandidate(db, admin, {
+    ...input, field: "freediving", question: "보홀 공항 이동은?", action: "improve", source: "public_review", targetContentId: story!.id,
+  }, now);
+  const reviewed = await reviewStrategyCandidate(db, admin, owner.id, owner.version, { status: "reviewed" });
+  const plan = await createStrategyPlan(db, admin, owner.id, reviewed.version, "요금 비교", now);
+  const next = { title: "저녁 교통편 점검", question: "늦은 도착에는?", evidence: "야간 요금 안내가 빠져 있다." };
+  const allowed = new Set([story!.id]);
+  await expect(createStrategyFollowUp(db, admin, plan.id, plan.version, next, new Set(), now)).rejects.toThrow("공개된");
+  const results = await Promise.all(Array.from({ length: 4 }, () => createStrategyFollowUp(db, admin, plan.id, plan.version, next, allowed, now)));
+  expect(results.filter(result => result.created)).toHaveLength(1);
+  const id = results[0]!.id;
+  expect(new Set(results.map(result => result.id))).toEqual(new Set([id]));
+  const [followUp] = await db.select().from(seoStrategyCandidates).where(eq(seoStrategyCandidates.id, id));
+  expect(followUp).toMatchObject({ action: "improve", targetContentId: story!.id, followUpPlanId: plan.id, status: "pending" });
+  const held = await reviewStrategyCandidate(db, admin, id, followUp!.version, { status: "held", reason: "요금 확인 전" });
+  await reviewStrategyCandidate(db, admin, id, held.version, { status: "pending" });
+  const [earlier] = await db.select().from(seoStrategyPlans).where(eq(seoStrategyPlans.id, plan.id));
+  expect(earlier).toMatchObject({ brief: "요금 비교", version: plan.version });
 });
