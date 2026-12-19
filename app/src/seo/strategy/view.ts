@@ -7,7 +7,7 @@ export const STRATEGY_FIELDS = {
 } as const;
 
 export const STRATEGY_VIEWS = {
-  recommendations: "추천", review: "확인·보류", plans: "콘텐츠 기획", performance: "성과 비교",
+  recommendations: "추천", review: "확인·보류", plans: "콘텐츠 기획", performance: "성과 비교", routines: "정기 점검",
 } as const;
 
 export const STRATEGY_ACTIONS = { improve: "기존 글 보완", link: "내부 링크 개선", new: "신규 글 검토" } as const;
@@ -35,7 +35,7 @@ export function strategyHref(view: StrategyView = "recommendations", field: Stra
   return query ? STRATEGY_PATH + "?" + query : STRATEGY_PATH;
 }
 
-interface CandidateForRecommendation {
+export interface CandidateForRecommendation {
   id: string;
   status: string;
   field: string;

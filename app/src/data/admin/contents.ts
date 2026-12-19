@@ -450,19 +450,20 @@ export async function publishDraft(db: AdminDb, admin: AdminSession, id: string,
   const problems = await publishProblems(db, admin, row, true);
   if (problems.length > 0) throw new AppError("validation", problems.join(" "));
   const clean = cleanEdit({ ...editableView(row), slug: row.slug }, row.type);
+  const appliedAt = new Date();
   const updated = await db
     .update(contents)
     .set({
       ...columnsOf(clean),
       draft: null,
       version: version + 1,
-      updatedAt: new Date(),
+      updatedAt: appliedAt,
       updatedBy: admin.userId,
     })
     .where(and(eq(contents.id, id), eq(contents.version, version), eq(contents.status, "published")))
     .returning({ version: contents.version });
   if (updated.length === 0) throw new AppError("validation", "다른 곳에서 먼저 저장했습니다. 새로고침한 뒤 다시 시도해 주세요.");
-  await recordAudit(db, admin, { action: "content.publish_draft", targetType: "content", targetId: id });
+  await recordAudit(db, admin, { action: "content.publish_draft", targetType: "content", targetId: id, at: appliedAt });
   return { version: version + 1 };
 }
 
