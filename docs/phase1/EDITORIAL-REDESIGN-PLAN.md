@@ -1,6 +1,6 @@
 # DIVERKYU 디자인 개편 작업 계획
 
-작성·갱신: 2026-12-13 (한국 시간) · 담당: Codex · 검토: 규강, Lucia
+작성·갱신: 2026-12-15 (한국 시간) · 담당: Codex · 검토: 규강, Lucia
 
 **이 문서가 이번 개편의 진행 기준이다. 작업 시작·재개·맥락 전환 때 먼저 읽고, 완료 증거와 다음 행동을 갱신한다.** 채팅의 기억이나 오래된 시안만으로 구현을 시작하지 않는다. 사용자 후속 결정이 있으면 이 문서에 먼저 반영한다.
 
@@ -18,7 +18,7 @@
 
 **운영 상태** — 승인 범위의 v6, A안 파비콘·홈 아이콘, Travel 목록·상세를 운영에 반영했다. [아이콘 검증](#5-파비콘-개편-범위)과 [Travel 운영 확인](#travel-후속-구현--2026-12-11)을 참고한다.
 
-**다음 행동** — Travel 첫 글은 운영 어드민에 임시저장했고 규강이 내용을 확인했다. 어드민 공개 안내와 요약 라벨 정리는 [이슈 #122](https://github.com/diverkyu/personal-branding/issues/122)를 따른다. 첫 글은 발행 지시를 받은 뒤 공개 상세·목록·사이트맵을 확인한다. [첫 글 검수와 후속 순서](../operations/2026-12-13-travel-first-draft.md)
+**다음 행동** — 규강이 발행한 Travel 첫 글의 공개 상세·목록·사이트맵을 확인했다. 두 지역의 여행 글이 공개되면 지역·난이도 조합과 목록 복귀를 운영에서 확인한다. [첫 글 공개 확인](../operations/2026-12-13-travel-first-draft.md#공개-확인--2026-12-15)
 
 ## 2. 작업할 때마다 확인할 순서
 
@@ -223,6 +223,7 @@ Chrome 100%에서 밝은·어두운 탭 예시 8개의 아이콘이 모두 16×1
 | 2026-12-11 | Travel 목록·상세 시안 승인. 지역·난이도 필터와 어드민 입력을 유지하고 예시는 운영에 발행하지 않는다 | 아래 후속 구현 |
 | 2026-12-10 | 홈·소개에서 포스터와 카피 사이의 과도한 가로 여백 수정 요청 | 두 섹션의 중심·간격을 320~1920px의 16개 폭에서 확인. [PC 전후 비교](../operations/assets/2026-12-10-editorial-navigation-layout/dive-spacing-1440.jpg) |
 | 2026-12-13 | Travel 발리카삭 초안의 내용 확인 | [임시저장·미리보기·미발행 확인](../operations/2026-12-13-travel-first-draft.md) |
+| 2026-12-15 | 규강이 Travel 첫 글 발행을 알림 | [공개 목록·상세·사이트맵 확인](../operations/2026-12-13-travel-first-draft.md#공개-확인--2026-12-15) |
 
 **이번 문서화의 기준** — 2026-12-10 규강이 시안 수정을 여기서 멈추고 승인된 재료·동작의 문서화를 요청했다. [검토 시안](https://kyu-journal-design-20261128.energizer629.chatgpt.site/#home) Sites **v6** (소스 `54d4b233f7ed2eb3b7ddcbce53b92ef6354da2e1`), [GitHub 고정 원본](https://github.com/diverkyu/personal-branding/tree/e85a44851924c0f72c386e1c77f2a3037ef5b36e/docs/phase1/mockup/editorial-2026-11-28). 비교 캡처는 [#101](https://github.com/diverkyu/personal-branding/pull/101)의 장비·후기·About, [#103](https://github.com/diverkyu/personal-branding/pull/103)의 Travel·현재 항목 표시, [#104](https://github.com/diverkyu/personal-branding/pull/104)의 포스터 배치 순으로 최신 결정을 읽는다.
 
