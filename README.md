@@ -38,7 +38,7 @@ PR #84를 운영에 반영했습니다. 항목별 분석·네이버 수동 기�
 
 홈·Story에서 시작해 Freediving·Tours·Films·About·Contact로 확장한 **18개 화면의 독립 시안**을 [시안 폴더](docs/phase1/mockup/editorial-2026-11-28/README.md)에 보관했습니다. 이미지와 글꼴을 포함하므로 공동개발자가 내려받아 볼 수 있습니다. [완료한 내용·남은 작업·검증 기록](docs/operations/2026-11-28-editorial-redesign-handoff.md)을 함께 확인해 주세요. 운영 앱에 적용하기 전의 검토안입니다.
 
-Travel 목록·상세는 운영에 반영했습니다. 발리카삭 첫 글은 관리자에서 임시저장했고 PC·모바일 미리보기를 확인했습니다. [Travel 후속 구현](docs/phase1/EDITORIAL-REDESIGN-PLAN.md#travel-후속-구현--2026-12-11) · [첫 글 검수 기록과 다음 순서](docs/operations/2026-12-13-travel-first-draft.md)
+Travel 목록·상세가 운영 중이며 규강이 첫 글 발리카삭을 발행했습니다. PC·모바일 공개 화면과 사이트맵을 확인했습니다. [발리카삭 글](https://www.diverkyu.com/freediving/travel/bohol-balicasag-freediving) · [첫 글 검수 기록과 다음 순서](docs/operations/2026-12-13-travel-first-draft.md#공개-확인--2026-12-15)
 
 ## 지금 있는 것
 

@@ -157,6 +157,14 @@ test.describe("필터와 상태별 화면", () => {
     await expect(page.locator("article", { hasText: "스노클 예시 D" }).getByText("수수료")).toHaveCount(0);
   });
 
+  test("장비 상세: 문의 버튼의 메일 제목에 장비명이 들어간다", async ({ page }) => {
+    await page.goto("/freediving/equipment/sample-fins");
+    const inquiry = page.getByRole("link", { name: "문의하기", exact: true });
+    await expect(inquiry).toHaveAttribute("href", /^mailto:contact@example\.com\?subject=/);
+    const href = new URL(await inquiry.getAttribute("href") ?? "");
+    expect(href.searchParams.get("subject")).toBe("[KYU] 핀 예시 B 문의");
+  });
+
   test("후기: 원문 줄바꿈 유지, 평점 없음, 연결 투어 링크", async ({ page }) => {
     await page.goto("/freediving/reviews");
     const card = page.locator("figure", { hasText: "예시 후기 원문입니다." });
