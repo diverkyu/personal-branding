@@ -1,0 +1,84 @@
+/** Exercise the P1 mutations against a confirmed Neon dev branch. Test records are tagged per run. */
+import assert from "node:assert/strict";
+import { randomUUID } from "node:crypto";
+import { eq } from "drizzle-orm";
+import { it, vi } from "vitest";
+import type { AdminDb } from "@/data/admin/db";
+import { createStrategyCandidate, createStrategyPlan, readStrategyGooglePage, reviewStrategyCandidate, saveStrategyBrief } from "@/data/seo/strategy";
+import { getDb } from "@/db/client";
+import { auditLog, seoStrategyCandidates, seoStrategyPlans } from "@/db/schema";
+
+async function allWrites<T>(writes: Promise<T>[]): Promise<T[]> {
+  // Wait for all concurrent calls before cleanup, including on failure.
+  const settled = await Promise.allSettled(writes);
+  return settled.map(result => {
+    if (result.status === "rejected") throw result.reason;
+    return result.value;
+  });
+}
+
+vi.mock("server-only", () => ({}));
+
+it.runIf(process.env.SEO_STRATEGY_DEV_SMOKE === "1")("Neon dev P1 저장과 동시 요청", async () => {
+  const url = new URL(process.env.DATABASE_URL ?? "");
+  const site = new URL(process.env.SITE_URL ?? "");
+  if (process.env.SEO_TEST_DB_BRANCH !== "dev" || process.env.VERCEL_ENV === "production" ||
+      !url.hostname.endsWith(".neon.tech") || !["127.0.0.1", "localhost"].includes(site.hostname)) {
+    throw new Error("Neon dev only");
+  }
+  const db = getDb(url.href) as unknown as AdminDb;
+  const actor = "seo-strategy-smoke-" + randomUUID();
+  const admin = { userId: actor, name: "개발 검증", email: "strategy@example.test" };
+  const input = {
+    field: "ai", title: "P1 개발 시험", question: actor,
+    action: "new", source: "operator_question", evidence: "개발용 가상 질문",
+    checkedOn: new Date().toLocaleDateString("sv-SE", { timeZone: "Asia/Seoul" }),
+  };
+
+  try {
+    const candidates = await allWrites(Array.from({ length: 4 }, (_, index) =>
+      createStrategyCandidate(db, admin, { ...input, question: index % 2 === 0 ? actor : actor.toUpperCase() })));
+    assert.equal(new Set(candidates.map(candidate => candidate.id)).size, 1);
+    assert.equal(candidates.filter(candidate => candidate.created).length, 1);
+    const candidate = candidates[0]!;
+    const attempts = await allWrites(Array.from({ length: 8 }, () =>
+      createStrategyPlan(db, admin, candidate.id, candidate.version, "개발용 브리프")));
+    assert.equal(new Set(attempts.map(plan => plan.id)).size, 1);
+    assert.equal(attempts.filter(plan => plan.created).length, 1);
+    const plan = attempts[0]!;
+    await saveStrategyBrief(db, admin, plan.id, plan.version, "수정한 개발용 브리프");
+    await assert.rejects(saveStrategyBrief(db, admin, plan.id, plan.version, "낡은 입력"), /새로고침/);
+    const replay = await createStrategyPlan(db, admin, candidate.id, candidate.version, "이전 요청");
+    assert.deepEqual(replay, { id: plan.id, version: plan.version + 1, created: false });
+    const [persisted] = await db.select().from(seoStrategyPlans).where(eq(seoStrategyPlans.id, plan.id));
+    assert.equal(persisted?.brief, "수정한 개발용 브리프");
+
+    const race = await createStrategyCandidate(db, admin, { ...input, question: actor + " 검토" });
+    const outcomes = await Promise.allSettled([
+      reviewStrategyCandidate(db, admin, race.id, race.version, { status: "held", reason: "근거 확인" }),
+      createStrategyPlan(db, admin, race.id, race.version, "충돌 확인"),
+    ]);
+    assert.equal(outcomes.filter(outcome => outcome.status === "fulfilled").length, 1);
+    const loser = outcomes.find(outcome => outcome.status === "rejected");
+    assert.ok(loser?.reason instanceof Error && /새로고침/.test(loser.reason.message));
+    const racePlans = await db.select({ id: seoStrategyPlans.id }).from(seoStrategyPlans).where(eq(seoStrategyPlans.candidateId, race.id));
+    assert.equal(racePlans.length, outcomes[1]?.status === "fulfilled" ? 1 : 0);
+    const events = await db.select({ kind: auditLog.action, target: auditLog.targetId }).from(auditLog).where(eq(auditLog.actorId, actor));
+    assert.equal(events.filter(event => event.kind === "seo.strategy.candidate.create" && event.target === candidate.id).length, 1);
+    assert.equal(events.filter(event => event.kind === "seo.strategy.plan.create" && event.target === plan.id).length, 1);
+    const observed = await readStrategyGooglePage(db, admin, site.origin, "/");
+    process.stdout.write("PASS: Neon dev 후보 4회 → 1건, 채택 8회 → 1건, 재요청, 낡은 저장 거부, 채택·보류 충돌, 활동 기록\n");
+    process.stdout.write("Google dev 저장본 있음: " + observed.hasSnapshot + "\n");
+  } finally {
+    await db.delete(seoStrategyPlans).where(eq(seoStrategyPlans.createdBy, actor));
+    await db.delete(seoStrategyCandidates).where(eq(seoStrategyCandidates.createdBy, actor));
+    await db.delete(auditLog).where(eq(auditLog.actorId, actor));
+    const leftovers = await Promise.all([
+      db.select({ id: seoStrategyPlans.id }).from(seoStrategyPlans).where(eq(seoStrategyPlans.createdBy, actor)),
+      db.select({ id: seoStrategyCandidates.id }).from(seoStrategyCandidates).where(eq(seoStrategyCandidates.createdBy, actor)),
+      db.select({ id: auditLog.id }).from(auditLog).where(eq(auditLog.actorId, actor)),
+    ]);
+    assert.ok(leftovers.every(rows => rows.length === 0));
+    process.stdout.write("PASS: 이 실행에서 생성한 개발 시험 행 정리\n");
+  }
+}, 60_000);

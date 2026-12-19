@@ -275,6 +275,56 @@ export const contents = pgTable(
   ],
 );
 
+export const seoStrategyCandidates = pgTable("seo_strategy_candidates", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  field: text("field").notNull(),
+  title: text("title").notNull(),
+  question: text("question").notNull(),
+  questionKey: text("question_key").notNull(),
+  action: text("action").notNull(),
+  source: text("source").notNull(),
+  evidence: text("evidence").notNull(),
+  checkedOn: date("checked_on").notNull(),
+  targetContentId: uuid("target_content_id").references(() => contents.id, { onDelete: "set null" }),
+  relatedContentId: uuid("related_content_id").references(() => contents.id, { onDelete: "set null" }),
+  status: text("status").notNull().default("pending"),
+  reviewReason: text("review_reason"),
+  revisitOn: date("revisit_on"),
+  version: integer("version").notNull().default(1),
+  createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
+  createdBy: text("created_by").notNull(),
+  updatedBy: text("updated_by").notNull(),
+}, t => [
+  unique("seo_strategy_candidate_question").on(t.field, t.questionKey),
+  check("seo_strategy_candidate_field", sql`${t.field} in ('freediving', 'ai', 'brand')`),
+  check("seo_strategy_candidate_action", sql`${t.action} in ('improve', 'link', 'new')`),
+  check("seo_strategy_candidate_source", sql`${t.source} in ('public_review', 'operator_question')`),
+  check("seo_strategy_candidate_status", sql`${t.status} in ('pending', 'reviewed', 'held', 'excluded')`),
+  check("seo_strategy_candidate_version", sql`${t.version} >= 1`),
+  check("seo_strategy_candidate_review_reason", sql`(${t.status} in ('held','excluded')) = (${t.reviewReason} is not null) and (${t.revisitOn} is null or ${t.status} = 'held')`),
+  index("seo_strategy_candidate_queue").on(t.status, t.checkedOn, t.id),
+]);
+
+export const seoStrategyPlans = pgTable("seo_strategy_plans", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  candidateId: uuid("candidate_id").notNull().references(() => seoStrategyCandidates.id),
+  contentId: uuid("content_id").references(() => contents.id, { onDelete: "set null" }),
+  everLinked: boolean("ever_linked").notNull().default(false),
+  brief: text("brief").notNull(),
+  evidenceSource: text("evidence_source").notNull(),
+  evidenceCheckedOn: date("evidence_checked_on").notNull(),
+  version: integer("version").notNull().default(1),
+  createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
+  createdBy: text("created_by").notNull(),
+  updatedBy: text("updated_by").notNull(),
+}, t => [
+  unique("seo_strategy_plan_candidate").on(t.candidateId),
+  check("seo_strategy_plan_reference", sql`${t.contentId} is null or ${t.everLinked}`),
+  check("seo_strategy_plan_version", sql`${t.version} >= 1`),
+]);
+
 /**
  * 예약 발행 작업 (ADMIN-DESIGN §14.3). 예약한 콘텐츠마다 활성 작업이 하나다.
  * 실행은 멱등이다: 선점(pending→running)을 조건부 갱신으로 하고, 이미 발행된 것은 건너뛴다.
